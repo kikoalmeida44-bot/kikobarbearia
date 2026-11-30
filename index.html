@@ -7,8 +7,8 @@
     
     <!-- Configuração do PWA / Aplicativo -->
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="https://i.postimg.cc/TY1sfwPS/1795826354947.jpg" type="image/jpeg">
-    <link rel="apple-touch-icon" href="https://i.postimg.cc/TY1sfwPS/1795826354947.jpg">
+    <link rel="icon" href="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" type="image/png">
+    <link rel="apple-touch-icon" href="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png">
     <meta name="theme-color" content="#050505">
 
     <!-- ATIVADOR DO APLICATIVO (SERVICE WORKER) -->
@@ -52,7 +52,7 @@
         :root {
             --cor-principal: #d4af37;
             --fonte-principal: 'Montserrat', sans-serif;
-            --logo-sistema: url("https://i.postimg.cc/TY1sfwPS/1795826354947.jpg");
+            --logo-sistema: url("https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png");
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -989,7 +989,7 @@
     <!-- TELA DE INICIALIZAÇÃO COM LOGO PULSANTE -->
     <div id="splash-screen">
         <div class="splash-logo-container">
-            <img src="https://i.postimg.cc/TY1sfwPS/1795826354947.jpg" alt="Logo Pulsante">
+            <img src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="Logo Pulsante">
         </div>
     </div>
 
@@ -1004,7 +1004,7 @@
 
     <header>
         <div class="header-brand">
-            <img id="logo-header" src="https://i.postimg.cc/TY1sfwPS/1795826354947.jpg" alt="Logo Sistema">
+            <img id="logo-header" src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="Logo Sistema">
             <h1 id="header-title">Kiko Barbearia</h1>
         </div>
         <nav id="nav-padrao">
@@ -1058,7 +1058,7 @@
         <div class="kbs-zap-modal">
             <div style="background:linear-gradient(135deg,#075e54,#16a34a); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <img src="https://i.postimg.cc/TY1sfwPS/1795826354947.jpg" alt="Logo" style="width:28px; height:28px; border-radius:8px; object-fit:cover;">
+                    <img src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="Logo" style="width:28px; height:28px; border-radius:8px; object-fit:cover;">
                     <div>
                         <strong style="font-size:0.95em;">⚡ zap.html • Agendamento Online</strong>
                         <div style="font-size:0.74em; opacity:0.92;">Integrado ao WhatsApp e Agenda em Tempo Real</div>
@@ -1129,7 +1129,7 @@
 
             <div class="kbs-phone">
                 <div class="kbs-wa-top">
-                    <span class="kbs-wa-brand"><img src="https://i.postimg.cc/TY1sfwPS/1795826354947.jpg" alt="KBS Bot"> KBS Bot • WhatsApp</span>
+                    <span class="kbs-wa-brand"><img src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="KBS Bot"> KBS Bot • WhatsApp</span>
                     <button type="button" onclick="kbsIniciarOi()" style="background:rgba(255,255,255,0.18); color:#fff; border:none; border-radius:6px; padding:4px 9px; font-size:0.74em; cursor:pointer; font-weight:700;">Reiniciar</button>
                 </div>
                 <div class="kbs-wa-body" id="kbsWaBody"></div>
@@ -1240,7 +1240,7 @@
             <div class="form-agendamento card-granulado zap-3d-padrao">
                 <div class="zap-topo-badge-wrap">
                     <span class="zap-topo-pill">
-                        <img id="zap-badge-logo" src="https://i.postimg.cc/TY1sfwPS/1795826354947.jpg" alt="Logo">
+                        <img id="zap-badge-logo" src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="Logo">
                         <span id="zap-badge-tag">KBS</span>
                     </span>
                     <div class="zap-barra-progresso"></div>
@@ -1318,20 +1318,20 @@
 
     <script>
         const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
-        const LOGO_PADRAO_URL = 'https://i.postimg.cc/TY1sfwPS/1795826354947.jpg';
+        const LOGO_PADRAO_URL = 'https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png';
 
         function aplicarLogoGlobal(urlLogo) {
             const urlFinal = (urlLogo && urlLogo.trim()) ? urlLogo.trim() : LOGO_PADRAO_URL;
             document.documentElement.style.setProperty('--logo-sistema', `url("${urlFinal}")`);
 
             const iconLink = document.querySelector('link[rel="icon"]');
-            if (iconLink) iconLink.href = urlFinal;
+            if (iconLink) { iconLink.href = urlFinal; iconLink.type = urlFinal.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg'; }
 
             const appleIconLink = document.querySelector('link[rel="apple-touch-icon"]');
             if (appleIconLink) appleIconLink.href = urlFinal;
 
             document.querySelectorAll('img').forEach(img => {
-                if (img.id === 'logo-header' || img.closest('.splash-logo-container') || img.closest('.kbs-wa-brand') || img.closest('.kbs-zap-modal') || img.src.includes('Icone-kbs-em-3D') || img.src.includes('1795826354947')) {
+                if (img.id === 'logo-header' || img.closest('.splash-logo-container') || img.closest('.kbs-wa-brand') || img.closest('.kbs-zap-modal') || img.src.includes('Icone-kbs-em-3D') || img.src.includes('1795826354947') || img.src.includes('Emblema-futurista-dourado-kbs')) {
                     img.src = urlFinal;
                 }
             });
