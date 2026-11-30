@@ -553,6 +553,8 @@
             scroll-behavior: smooth;
         }
 
+
+
         #bg-video {
             position: fixed !important;
             top: 0 !important;
@@ -687,189 +689,215 @@
             box-shadow: 0 22px 42px rgba(0, 0, 0, 0.8);
         }
 
-        /* Estilo padronizado zap.html + profundidade 3D marcante */
+        /* Estilo fiel ao zap.html (tons escuros translúcidos) + efeito 3D marcante */
         #agendamento {
-            perspective: 1400px;
+            perspective: 1500px;
         }
         .form-agendamento.zap-3d-padrao {
             position: relative;
-            max-width: 560px;
-            padding: 26px 24px 30px 24px;
-            border-radius: 18px;
-            background: linear-gradient(165deg, rgba(24, 24, 27, 0.78) 0%, rgba(12, 12, 15, 0.88) 100%);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 42%, transparent);
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 36px 24px 28px 24px;
+            border-radius: 20px;
+            background: rgba(5, 5, 5, 0.24);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid color-mix(in srgb, var(--cor-principal) 30%, transparent);
             transform-style: preserve-3d;
             box-shadow:
-                0 28px 60px -14px rgba(0, 0, 0, 0.88),
-                0 10px 24px -6px rgba(0, 0, 0, 0.72),
+                0 28px 65px -12px rgba(0, 0, 0, 0.85),
+                0 12px 28px -6px rgba(0, 0, 0, 0.7),
                 0 1px 0 rgba(255, 255, 255, 0.14) inset,
-                0 -3px 0 color-mix(in srgb, var(--cor-principal) 32%, #000000) inset;
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+                0 -4px 0 color-mix(in srgb, var(--cor-principal) 28%, #050505) inset;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
         }
         .form-agendamento.zap-3d-padrao:hover {
-            border-color: color-mix(in srgb, var(--cor-principal) 68%, transparent);
+            border-color: color-mix(in srgb, var(--cor-principal) 60%, transparent);
             box-shadow:
-                0 36px 72px -14px rgba(0, 0, 0, 0.94),
-                0 0 28px color-mix(in srgb, var(--cor-principal) 18%, transparent),
-                0 1px 0 rgba(255, 255, 255, 0.18) inset,
-                0 -3px 0 color-mix(in srgb, var(--cor-principal) 45%, #000000) inset;
+                0 38px 78px -12px rgba(0, 0, 0, 0.92),
+                0 0 32px color-mix(in srgb, var(--cor-principal) 22%, transparent),
+                0 1px 0 rgba(255, 255, 255, 0.2) inset,
+                0 -4px 0 color-mix(in srgb, var(--cor-principal) 42%, #050505) inset;
         }
         .zap-topo-badge-wrap {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
             margin-bottom: 14px;
-            transform: translateZ(18px);
+            transform: translateZ(20px);
         }
         .zap-topo-pill {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            background: rgba(20, 20, 24, 0.9);
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 38%, transparent);
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.36);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid color-mix(in srgb, var(--cor-principal) 26%, transparent);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             color: var(--cor-principal);
-            font-size: 0.72em;
-            font-weight: 800;
+            font-size: 9px;
             letter-spacing: 1px;
+            font-weight: 700;
             text-transform: uppercase;
         }
         .zap-topo-pill img {
             width: 18px;
             height: 18px;
-            border-radius: 50%;
-            object-fit: cover;
+            object-fit: contain;
+            border-radius: 4px;
         }
         .zap-barra-progresso {
             width: 100%;
-            height: 3px;
-            margin-top: 10px;
+            height: 4px;
+            margin-top: 12px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.12);
             overflow: hidden;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
         }
         .zap-barra-progresso::after {
             content: "";
             display: block;
-            width: 58%;
+            width: 45%;
             height: 100%;
-            background: linear-gradient(90deg, color-mix(in srgb, var(--cor-principal) 75%, #fff), var(--cor-principal));
-            box-shadow: 0 0 10px color-mix(in srgb, var(--cor-principal) 65%, transparent);
+            background: var(--cor-principal);
+            box-shadow: 0 0 12px color-mix(in srgb, var(--cor-principal) 75%, transparent);
         }
         .zap-cabecalho-form {
             text-align: center;
-            margin-bottom: 22px;
-            transform: translateZ(24px);
+            margin-bottom: 20px;
+            transform: translateZ(28px);
         }
         .zap-cabecalho-titulo {
-            margin: 0;
-            font-size: 1.45em;
-            font-weight: 900;
-            letter-spacing: 1.5px;
+            margin: 0 0 6px 0;
+            font-size: 1.5em;
+            font-weight: 800;
+            letter-spacing: 3px;
             text-transform: uppercase;
             color: var(--cor-principal);
-            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8), 0 0 18px color-mix(in srgb, var(--cor-principal) 28%, transparent);
+            text-shadow:
+                0 2px 0 rgba(0, 0, 0, 0.75),
+                0 6px 16px rgba(0, 0, 0, 0.9),
+                0 0 22px color-mix(in srgb, var(--cor-principal) 35%, transparent);
         }
         .zap-cabecalho-sub {
-            margin: 5px 0 0 0;
-            font-size: 0.72em;
-            font-weight: 700;
-            letter-spacing: 1.4px;
+            margin: 0;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: #d4d4d8;
+            color: #d0d0d0;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
         }
         .zap-3d-padrao .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 20px;
             transform-style: preserve-3d;
         }
         .zap-3d-padrao .form-group label {
-            transform: translateZ(14px);
-            font-size: 0.78em;
+            transform: translateZ(16px);
+            font-size: 0.8em;
             letter-spacing: 0.8px;
-            color: #f4f4f5;
+            color: #f0f0f0;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
         }
         .zap-3d-padrao .form-group input,
         .zap-3d-padrao .form-group select {
-            background-color: rgba(14, 14, 18, 0.72) !important;
-            border: 1px solid rgba(255, 255, 255, 0.14) !important;
-            border-radius: 10px;
-            padding: 13px 14px;
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.35) !important;
             color: #ffffff;
-            transform: translateZ(18px);
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            border-radius: 12px;
+            font-size: 15px;
+            transform: translateZ(20px);
             box-shadow:
-                0 10px 22px -6px rgba(0, 0, 0, 0.75),
-                0 2px 0 rgba(0, 0, 0, 0.65) inset,
-                0 1px 0 rgba(255, 255, 255, 0.08);
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+                0 12px 24px -6px rgba(0, 0, 0, 0.8),
+                0 2px 0 rgba(0, 0, 0, 0.7) inset,
+                0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, box-shadow 0.18s ease, background 0.15s ease;
         }
         .zap-3d-padrao .form-group input:hover,
         .zap-3d-padrao .form-group select:hover {
-            border-color: color-mix(in srgb, var(--cor-principal) 45%, transparent) !important;
-            transform: translateZ(24px) translateY(-1px);
+            border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent) !important;
+            transform: translateZ(26px) translateY(-2px);
             box-shadow:
-                0 14px 26px -6px rgba(0, 0, 0, 0.85),
-                0 2px 0 rgba(0, 0, 0, 0.65) inset;
+                0 16px 30px -6px rgba(0, 0, 0, 0.88),
+                0 2px 0 rgba(0, 0, 0, 0.7) inset;
         }
         .zap-3d-padrao .form-group input:focus,
         .zap-3d-padrao .form-group select:focus {
-            background-color: rgba(18, 18, 22, 0.86) !important;
+            background: rgba(0, 0, 0, 0.55) !important;
             border-color: var(--cor-principal) !important;
-            transform: translateZ(28px) translateY(-2px);
+            transform: translateZ(32px) translateY(-2px);
             box-shadow:
-                0 16px 30px -6px rgba(0, 0, 0, 0.9),
-                0 0 0 1px color-mix(in srgb, var(--cor-principal) 35%, transparent),
-                0 2px 0 rgba(0, 0, 0, 0.7) inset;
+                0 18px 34px -6px rgba(0, 0, 0, 0.94),
+                0 0 14px color-mix(in srgb, var(--cor-principal) 35%, transparent),
+                0 2px 0 rgba(0, 0, 0, 0.75) inset;
         }
         .zap-3d-padrao .checkbox-group {
+            display: flex;
+            flex-direction: column;
             gap: 10px;
+            max-height: 220px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: y proximity;
             padding: 12px;
             border-radius: 12px;
-            background: rgba(10, 10, 14, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
-            transform: translateZ(16px);
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                0 10px 22px -6px rgba(0, 0, 0, 0.75),
+                inset 0 2px 10px rgba(0, 0, 0, 0.65);
+            transform: translateZ(18px);
+        }
+        .zap-3d-padrao .checkbox-group::-webkit-scrollbar {
+            width: 6px;
+        }
+        .zap-3d-padrao .checkbox-group::-webkit-scrollbar-thumb {
+            background: color-mix(in srgb, var(--cor-principal) 45%, transparent);
+            border-radius: 10px;
         }
         .zap-3d-padrao .checkbox-item {
             display: flex;
             align-items: center;
-            background: rgba(18, 18, 22, 0.68) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            background: rgba(255, 255, 255, 0.04) !important;
+            padding: 13px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
             border-radius: 10px;
-            padding: 14px 16px;
-            transform: translateZ(12px);
+            transform: translateZ(14px);
             box-shadow:
-                0 10px 20px -6px rgba(0, 0, 0, 0.75),
+                0 10px 20px -6px rgba(0, 0, 0, 0.78),
                 0 1px 0 rgba(255, 255, 255, 0.08) inset;
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, box-shadow 0.18s ease, background 0.15s ease;
         }
         .zap-3d-padrao .checkbox-item:hover {
-            background: rgba(24, 24, 29, 0.82) !important;
-            border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent) !important;
-            transform: translateZ(24px) translateY(-3px) scale(1.01);
+            border-color: var(--cor-principal) !important;
+            background: color-mix(in srgb, var(--cor-principal) 12%, rgba(0, 0, 0, 0.25)) !important;
+            transform: translateZ(26px) translateY(-3px) scale(1.015);
             box-shadow:
-                0 16px 28px -6px rgba(0, 0, 0, 0.88),
-                0 1px 0 rgba(255, 255, 255, 0.14) inset;
+                0 18px 32px -6px rgba(0, 0, 0, 0.9),
+                0 1px 0 rgba(255, 255, 255, 0.16) inset;
         }
         .zap-3d-padrao .checkbox-item.selecionado,
         .zap-3d-padrao .checkbox-item:has(input:checked) {
-            background: rgba(28, 25, 16, 0.84) !important;
             border-color: var(--cor-principal) !important;
-            transform: translateZ(28px) translateY(-3px) scale(1.015);
+            background: color-mix(in srgb, var(--cor-principal) 18%, rgba(0, 0, 0, 0.3)) !important;
+            transform: translateZ(30px) translateY(-3px) scale(1.02);
             box-shadow:
-                0 18px 32px -6px rgba(0, 0, 0, 0.9),
-                0 0 0 1px color-mix(in srgb, var(--cor-principal) 45%, transparent),
-                0 1px 0 rgba(255, 255, 255, 0.16) inset;
+                0 20px 36px -6px rgba(0, 0, 0, 0.94),
+                0 0 14px color-mix(in srgb, var(--cor-principal) 25%, transparent),
+                0 1px 0 rgba(255, 255, 255, 0.18) inset;
         }
         .zap-3d-padrao .checkbox-item input {
             order: 2;
-            margin: 0 12px;
-            width: 17px;
-            height: 17px;
+            margin: 0 14px;
+            width: 18px;
+            height: 18px;
             transform: none;
             accent-color: var(--cor-principal);
             cursor: pointer;
@@ -882,33 +910,34 @@
             flex: 1 1 0;
             text-align: left;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-size: 0.84em;
-            font-weight: 800;
-            color: #f4f4f5;
+            letter-spacing: 0.6px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
         }
         .zap-3d-padrao .checkbox-price {
             order: 3;
             min-width: 68px;
             text-align: right;
-            font-size: 0.88em;
-            font-weight: 800;
+            font-size: 0.95em;
+            font-weight: 700;
             color: var(--cor-principal);
         }
         .zap-3d-padrao .resumo-box {
-            transform: translateZ(20px);
-            background: rgba(16, 16, 20, 0.75);
+            transform: translateZ(22px);
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid color-mix(in srgb, var(--cor-principal) 35%, transparent);
             border-left: 4px solid var(--cor-principal);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            border-right: 1px solid rgba(255, 255, 255, 0.08);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.85);
         }
         .zap-3d-padrao .btn-gold {
-            transform: translateZ(26px);
+            transform: translateZ(30px);
+            padding: 16px;
+            border-radius: 12px;
         }
         .zap-3d-padrao .btn-gold:hover {
-            transform: translateZ(34px) translateY(-3px) scale(1.015);
+            transform: translateZ(38px) translateY(-3px) scale(1.015);
         }
 
         /* Botões flutuantes com profundidade */
@@ -1089,7 +1118,7 @@
                 <div class="kbs-link-box">
                     <strong style="color:#0f172a;">🌐 Seu Site Principal + Nome Exclusivo no Link</strong>
                     <div style="margin-top:4px;">Receba seu site principal completo e seu identificador exclusivo na URL:</div>
-                    <div class="kbs-link-code">sua-empresa.kikobarbearia.com.br  |  ?id=nome-da-empresa</div>
+                    <div class="kbs-link-code">sua-empresa.kikobarbearia.com.br &nbsp;|&nbsp; ?id=nome-da-empresa</div>
                 </div>
             </div>
 
@@ -1213,7 +1242,7 @@
                 </div>
                 <div class="zap-cabecalho-form">
                     <h3 class="zap-cabecalho-titulo" id="zap-form-titulo">Kiko Barbearia</h3>
-                    <p class="zap-cabecalho-sub">Agendamento Rápido via WhatsApp</p>
+                    <p class="zap-cabecalho-sub">Agendamento Online</p>
                 </div>
                 <form id="formAgendamento">
                     <div class="form-group">
