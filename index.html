@@ -518,6 +518,223 @@
             .hero { padding: 125px 15px 50px 15px; }
             .hero-content h2 { font-size: 1.6em; }
         }
+
+        /* =====================================================================
+           MOTOR VISUAL 3D DE PROFUNDIDADE, PERSPECTIVA E PARALLAX (SEM ALTERAR LÓGICA)
+        ===================================================================== */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            perspective: 1400px;
+        }
+
+        #bg-video {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .overlay-global {
+            background:
+                radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--cor-principal) 12%, transparent) 0%, transparent 55%),
+                radial-gradient(circle at 50% 85%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.32) 100%);
+        }
+
+        header {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 1px 0 color-mix(in srgb, var(--cor-principal) 35%, transparent);
+        }
+
+        .header-brand img {
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 12px color-mix(in srgb, var(--cor-principal) 40%, transparent);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .header-brand:hover img {
+            transform: rotateY(14deg) scale(1.06);
+        }
+
+        .hero {
+            perspective: 1200px;
+        }
+        .hero-content {
+            transform-style: preserve-3d;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .hero-content h2 {
+            transform: translateZ(36px);
+            text-shadow:
+                0 2px 0 rgba(0, 0, 0, 0.65),
+                0 6px 14px rgba(0, 0, 0, 0.8),
+                0 0 26px color-mix(in srgb, var(--cor-principal) 32%, transparent);
+        }
+        .hero-content p {
+            transform: translateZ(20px);
+        }
+        .hero-buttons {
+            transform: translateZ(44px);
+        }
+
+        .btn-gold {
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow:
+                0 6px 0 color-mix(in srgb, var(--cor-principal) 58%, #000000),
+                0 14px 26px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.42);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .btn-gold:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow:
+                0 9px 0 color-mix(in srgb, var(--cor-principal) 58%, #000000),
+                0 20px 34px rgba(0, 0, 0, 0.68),
+                0 0 20px color-mix(in srgb, var(--cor-principal) 45%, transparent),
+                inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        }
+        .btn-gold:active {
+            transform: translateY(3px) scale(0.99);
+            box-shadow:
+                0 2px 0 color-mix(in srgb, var(--cor-principal) 58%, #000000),
+                0 6px 14px rgba(0, 0, 0, 0.5);
+        }
+
+        .section {
+            perspective: 1200px;
+        }
+        .section-title {
+            text-shadow:
+                0 2px 0 rgba(0, 0, 0, 0.6),
+                0 8px 20px rgba(0, 0, 0, 0.85);
+        }
+        .section-title::after {
+            box-shadow: 0 0 14px color-mix(in srgb, var(--cor-principal) 75%, transparent);
+        }
+
+        /* Cartões com camadas de profundidade 3D, reflexo dinâmico e elevação */
+        .card-granulado {
+            position: relative;
+            transform-style: preserve-3d;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(10, 14, 24, 0.38) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid color-mix(in srgb, var(--cor-principal) 34%, transparent);
+            box-shadow:
+                0 18px 38px -12px rgba(0, 0, 0, 0.78),
+                0 2px 0 rgba(255, 255, 255, 0.07) inset,
+                0 -2px 0 rgba(0, 0, 0, 0.45) inset;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+            will-change: transform;
+        }
+        .card-granulado::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(
+                circle at var(--mx, 50%) var(--my, 50%),
+                color-mix(in srgb, var(--cor-principal) 22%, rgba(255, 255, 255, 0.14)) 0%,
+                transparent 62%
+            );
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .card-granulado:hover::before {
+            opacity: 1;
+        }
+        .card-granulado:hover {
+            border-color: color-mix(in srgb, var(--cor-principal) 72%, transparent);
+            box-shadow:
+                0 28px 52px -12px rgba(0, 0, 0, 0.88),
+                0 0 24px color-mix(in srgb, var(--cor-principal) 24%, transparent),
+                0 1px 0 rgba(255, 255, 255, 0.14) inset;
+        }
+
+        .service-card h3 {
+            transform: translateZ(22px);
+        }
+        .service-card p {
+            transform: translateZ(14px);
+        }
+        .service-card .service-price {
+            transform: translateZ(28px);
+            text-shadow: 0 2px 12px color-mix(in srgb, var(--cor-principal) 45%, transparent);
+        }
+
+        /* Galeria com profundidade e inclinação suave */
+        .galeria-grid {
+            perspective: 1200px;
+        }
+        .galeria-grid img, .galeria-grid video {
+            transform-style: preserve-3d;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72), 0 0 0 1px color-mix(in srgb, var(--cor-principal) 28%, transparent);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+            will-change: transform;
+        }
+        .galeria-grid img:hover, .galeria-grid video:hover {
+            transform: translateY(-6px) scale(1.025) rotateX(2deg) rotateY(-2deg);
+            border-color: var(--cor-principal);
+            box-shadow: 0 26px 48px rgba(0, 0, 0, 0.85), 0 0 22px color-mix(in srgb, var(--cor-principal) 35%, transparent);
+        }
+
+        /* Campos de formulário e opções com relevo 3D */
+        .form-group input, .form-group select {
+            background-color: rgba(5, 8, 16, 0.42);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        .checkbox-item {
+            background: rgba(8, 12, 22, 0.36);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .checkbox-item:hover {
+            transform: translateY(-2px) translateZ(8px);
+            box-shadow: 0 12px 22px rgba(0, 0, 0, 0.5), 0 0 14px color-mix(in srgb, var(--cor-principal) 22%, transparent);
+        }
+        .checkbox-item.selecionado,
+        .checkbox-item:has(input:checked) {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px color-mix(in srgb, var(--cor-principal) 45%, transparent);
+        }
+
+        /* Botões flutuantes com profundidade */
+        .chat-btn-toggle, .whatsapp-btn-float {
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+        }
+        .chat-btn-toggle:hover, .whatsapp-btn-float:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.68);
+        }
+
+        /* Animação de entrada em profundidade ao rolar a página */
+        .reveal-3d {
+            opacity: 0;
+            transform: perspective(1000px) translateY(28px) rotateX(8deg) scale(0.97);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-3d.visivel-3d {
+            opacity: 1;
+            transform: perspective(1000px) translateY(0) rotateX(0deg) scale(1);
+        }
+
+        /* Tema claro também ganha profundidade 3D suave */
+        body.tema-claro-ativo .kbs-card-claro,
+        body.tema-claro-ativo .kbs-phone {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        body.tema-claro-ativo .kbs-card-claro:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 42px rgba(15, 23, 42, 0.12);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .card-granulado, .hero-content, #bg-video, .reveal-3d, .btn-gold {
+                transition: none !important;
+                transform: none !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1420,6 +1637,86 @@
                 if (statusEl) statusEl.textContent = "";
             }
         }
+
+        /* =====================================================================
+           MOTOR INTERATIVO DE PROFUNDIDADE 3D (TILT, PARALLAX E REVELAÇÃO)
+        ===================================================================== */
+        (function iniciarEfeito3DProfundidade() {
+            const reduzMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduzMovimento) return;
+
+            function vincularTilt3D(el, maxTilt, elevacaoZ) {
+                if (!el || el.dataset.tilt3dAtivo === '1') return;
+                el.dataset.tilt3dAtivo = '1';
+
+                el.addEventListener('mousemove', function(e) {
+                    const rect = el.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+                    const px = (e.clientX - rect.left) / rect.width;
+                    const py = (e.clientY - rect.top) / rect.height;
+                    const rotY = ((px - 0.5) * 2 * maxTilt).toFixed(2);
+                    const rotX = ((0.5 - py) * 2 * maxTilt).toFixed(2);
+
+                    el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+                    el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+                    el.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(${elevacaoZ}px)`;
+                });
+
+                el.addEventListener('mouseleave', function() {
+                    el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+                });
+            }
+
+            function aplicar3DNosElementos() {
+                document.querySelectorAll('.service-card').forEach(card => vincularTilt3D(card, 9, 14));
+                document.querySelectorAll('.horarios-box').forEach(box => vincularTilt3D(box, 5, 10));
+                document.querySelectorAll('.form-agendamento').forEach(formBox => vincularTilt3D(formBox, 2.5, 6));
+                document.querySelectorAll('.kbs-card-claro').forEach(kCard => vincularTilt3D(kCard, 3, 8));
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visivel-3d');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+
+                document.querySelectorAll('.section, .service-card, .horarios-box').forEach(sec => {
+                    if (!sec.dataset.reveal3dInit) {
+                        sec.dataset.reveal3dInit = '1';
+                        sec.classList.add('reveal-3d');
+                        observer.observe(sec);
+                    }
+                });
+            }
+
+            // Parallax sutil de profundidade no Hero e no Vídeo de Fundo
+            const heroContent = document.querySelector('.hero-content');
+            const bgVideo = document.getElementById('bg-video');
+            window.addEventListener('mousemove', function(e) {
+                const nx = (e.clientX / window.innerWidth) - 0.5;
+                const ny = (e.clientY / window.innerHeight) - 0.5;
+                if (heroContent && window.scrollY < 450) {
+                    heroContent.style.transform = `perspective(1200px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg)`;
+                }
+                if (bgVideo) {
+                    bgVideo.style.transform = `translate(calc(-50% + ${(-nx * 18).toFixed(1)}px), calc(-50% + ${(-ny * 18).toFixed(1)}px)) scale(1.04)`;
+                }
+            }, { passive: true });
+
+            // Observa cards de serviços e galeria carregados dinamicamente via API
+            const mutObserver = new MutationObserver(() => {
+                aplicar3DNosElementos();
+            });
+            mutObserver.observe(document.body, { childList: true, subtree: true });
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', aplicar3DNosElementos);
+            } else {
+                aplicar3DNosElementos();
+            }
+        })();
     </script>
 </body>
 </html>
