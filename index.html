@@ -55,7 +55,9 @@
             --logo-sistema: url("https://i.postimg.cc/TY1sfwPS/1795826354947.jpg");
         }
 
-        body { font-family: var(--fonte-principal); margin: 0; padding: 0; color: #ffffff; line-height: 1.6; overflow-x: hidden; background-color: #050505; }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { font-family: var(--fonte-principal); margin: 0; padding: 0; width: 100%; max-width: 100%; color: #ffffff; line-height: 1.6; overflow-x: hidden; background-color: #050505; }
+        #conteudo-padrao, .hero, .section, footer { width: 100%; max-width: 100%; overflow-x: clip; }
         
         /* TELA DE INICIALIZAÇÃO COM LOGO PULSANTE */
         #splash-screen {
@@ -527,6 +529,7 @@
                 justify-content: center;
                 align-items: center;
                 width: 100%;
+                max-width: 100%;
                 box-sizing: border-box;
                 gap: 6px 8px;
                 padding: 4px 10px 4px 10px;
@@ -539,8 +542,8 @@
                 gap: 5px;
                 order: 99;
                 width: auto;
-                min-width: 170px;
-                margin: 4px calc(50% - 95px) 0 calc(50% - 95px);
+                max-width: 90%;
+                margin: 4px auto 0 auto;
                 padding: 5px 14px;
                 font-size: 0.72em !important;
             }
