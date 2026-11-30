@@ -104,17 +104,20 @@
         }
 
         #bg-video {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            min-width: 100vw;
-            min-height: 100vh;
-            width: 100%;
-            height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            min-width: 100%;
+            min-height: 100%;
+            max-width: none;
             object-fit: cover;
             opacity: 0.48;
             z-index: -3;
+            pointer-events: none;
+            transform: translate3d(0, 0, 0) scale(1.06);
+            transform-origin: center center;
         }
         
         /* TRANSPARENTE COM MOLDURA SUAVE NA COR DO SISTEMA (IGUAL AO zap.html) */
@@ -531,6 +534,14 @@
         }
 
         #bg-video {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            min-width: 100vw !important;
+            min-height: 100vh !important;
+            object-fit: cover !important;
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
@@ -1701,7 +1712,9 @@
                     heroContent.style.transform = `perspective(1200px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg)`;
                 }
                 if (bgVideo) {
-                    bgVideo.style.transform = `translate(calc(-50% + ${(-nx * 18).toFixed(1)}px), calc(-50% + ${(-ny * 18).toFixed(1)}px)) scale(1.04)`;
+                    const px = (-nx * 12).toFixed(1);
+                    const py = (-ny * 12).toFixed(1);
+                    bgVideo.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.08)`;
                 }
             }, { passive: true });
 
