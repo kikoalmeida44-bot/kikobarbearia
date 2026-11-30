@@ -644,55 +644,33 @@
             box-shadow: 0 0 14px color-mix(in srgb, var(--cor-principal) 75%, transparent);
         }
 
-        /* Cartões com camadas de profundidade 3D, reflexo dinâmico e elevação */
+        /* Cartões com profundidade 3D suave e fundo transparente */
         .card-granulado {
             position: relative;
             transform-style: preserve-3d;
-            background: linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(10, 14, 24, 0.38) 100%);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 34%, transparent);
-            box-shadow:
-                0 18px 38px -12px rgba(0, 0, 0, 0.78),
-                0 2px 0 rgba(255, 255, 255, 0.07) inset,
-                0 -2px 0 rgba(0, 0, 0, 0.45) inset;
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+            background: transparent;
+            border: 1px solid color-mix(in srgb, var(--cor-principal) 24%, transparent);
+            box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.65);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
             will-change: transform;
         }
         .card-granulado::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            background: radial-gradient(
-                circle at var(--mx, 50%) var(--my, 50%),
-                color-mix(in srgb, var(--cor-principal) 22%, rgba(255, 255, 255, 0.14)) 0%,
-                transparent 62%
-            );
-            opacity: 0;
-            transition: opacity 0.25s ease;
-        }
-        .card-granulado:hover::before {
-            opacity: 1;
+            display: none;
         }
         .card-granulado:hover {
-            border-color: color-mix(in srgb, var(--cor-principal) 72%, transparent);
-            box-shadow:
-                0 28px 52px -12px rgba(0, 0, 0, 0.88),
-                0 0 24px color-mix(in srgb, var(--cor-principal) 24%, transparent),
-                0 1px 0 rgba(255, 255, 255, 0.14) inset;
+            background: transparent;
+            border-color: color-mix(in srgb, var(--cor-principal) 45%, transparent);
+            box-shadow: 0 20px 38px -12px rgba(0, 0, 0, 0.78);
         }
 
         .service-card h3 {
-            transform: translateZ(22px);
+            transform: translateZ(18px);
         }
         .service-card p {
-            transform: translateZ(14px);
+            transform: translateZ(12px);
         }
         .service-card .service-price {
-            transform: translateZ(28px);
-            text-shadow: 0 2px 12px color-mix(in srgb, var(--cor-principal) 45%, transparent);
+            transform: translateZ(24px);
         }
 
         /* Galeria com profundidade e inclinação suave */
@@ -701,34 +679,50 @@
         }
         .galeria-grid img, .galeria-grid video {
             transform-style: preserve-3d;
-            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72), 0 0 0 1px color-mix(in srgb, var(--cor-principal) 28%, transparent);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.68), 0 0 0 1px color-mix(in srgb, var(--cor-principal) 24%, transparent);
             transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
             will-change: transform;
         }
         .galeria-grid img:hover, .galeria-grid video:hover {
-            transform: translateY(-6px) scale(1.025) rotateX(2deg) rotateY(-2deg);
-            border-color: var(--cor-principal);
-            box-shadow: 0 26px 48px rgba(0, 0, 0, 0.85), 0 0 22px color-mix(in srgb, var(--cor-principal) 35%, transparent);
+            transform: translateY(-5px) scale(1.02) rotateX(1.5deg) rotateY(-1.5deg);
+            border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent);
+            box-shadow: 0 22px 42px rgba(0, 0, 0, 0.8);
         }
 
-        /* Campos de formulário e opções com relevo 3D */
+        /* Campos e itens de serviço: fundo transparente, só o risquinho discreto em volta */
+        .form-agendamento.card-granulado:hover {
+            background: transparent;
+            border-color: color-mix(in srgb, var(--cor-principal) 28%, transparent);
+            box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.7);
+        }
         .form-group input, .form-group select {
-            background-color: rgba(5, 8, 16, 0.42);
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.06);
+            background-color: transparent !important;
+            border: 1px solid color-mix(in srgb, var(--cor-principal) 28%, transparent) !important;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+        }
+        .form-group input:focus, .form-group select:focus {
+            background-color: transparent !important;
+            border-color: color-mix(in srgb, var(--cor-principal) 65%, transparent) !important;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
         }
         .checkbox-item {
-            background: rgba(8, 12, 22, 0.36);
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            background: transparent !important;
+            border: 1px solid color-mix(in srgb, var(--cor-principal) 24%, transparent) !important;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .checkbox-item:hover {
-            transform: translateY(-2px) translateZ(8px);
-            box-shadow: 0 12px 22px rgba(0, 0, 0, 0.5), 0 0 14px color-mix(in srgb, var(--cor-principal) 22%, transparent);
+            background: transparent !important;
+            border-color: color-mix(in srgb, var(--cor-principal) 52%, transparent) !important;
+            transform: translateY(-2px) translateZ(6px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.38);
         }
         .checkbox-item.selecionado,
         .checkbox-item:has(input:checked) {
-            transform: translateY(-2px) scale(1.01);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px color-mix(in srgb, var(--cor-principal) 45%, transparent);
+            background: transparent !important;
+            border-color: color-mix(in srgb, var(--cor-principal) 75%, transparent) !important;
+            transform: translateY(-2px) translateZ(8px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.42);
         }
 
         /* Botões flutuantes com profundidade */
@@ -1703,7 +1697,7 @@
             function aplicar3DNosElementos() {
                 document.querySelectorAll('.service-card').forEach(card => vincularTilt3D(card, 9, 14));
                 document.querySelectorAll('.horarios-box').forEach(box => vincularTilt3D(box, 5, 10));
-                document.querySelectorAll('.form-agendamento').forEach(formBox => vincularTilt3D(formBox, 2.5, 6));
+                document.querySelectorAll('.form-agendamento').forEach(formBox => vincularTilt3D(formBox, 1.2, 4));
                 document.querySelectorAll('.kbs-card-claro').forEach(kCard => vincularTilt3D(kCard, 3, 8));
 
                 const observer = new IntersectionObserver((entries) => {
