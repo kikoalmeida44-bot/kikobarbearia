@@ -1,2008 +1,2086 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kiko Barbearia | Estilo e Tradição</title>
-    
-    <!-- Configuração do PWA / Aplicativo -->
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" type="image/png">
-    <link rel="apple-touch-icon" href="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png">
-    <meta name="theme-color" content="#050505">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kiko Barbearia | Estilo e Tradição</title>
 
-    <!-- ATIVADOR DO APLICATIVO (SERVICE WORKER) -->
-    <script>
-      if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !window.location.hostname.includes('onecompiler')) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').then(reg => {
-            console.log('App PWA ativada com sucesso!', reg);
-          }).catch(err => {
-            console.log('Erro ao ativar App PWA', err);
-          });
+  <!-- Preconnect para carregar fontes e imagens mais rápido -->
+  <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Configuração do PWA / Aplicativo -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" type="image/jpeg">
+  <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u">
+  <meta name="theme-color" content="#050505">
+
+  <!-- ATIVADOR DO APLICATIVO (SERVICE WORKER) -->
+  <script>
+    if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !window.location.hostname.includes('onecompiler')) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').then(function(reg) {
+          console.log('App PWA ativada com sucesso!', reg);
+        }).catch(function(err) {
+          console.log('Erro ao ativar App PWA', err);
         });
-      }
-    </script>
-
-    <!-- OneSignal Web SDK Integration (protegido contra erro em preview/iframe) -->
-    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-    <script>
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-      OneSignalDeferred.push(async function(OneSignal) {
-        try {
-          if (window.self !== window.top) return;
-          await OneSignal.init({
-            appId: "1e83688c-48b1-41f4-ac01-110152c17e6e",
-            allowLocalhostAsSecureOrigin: true,
-            notifyButton: {
-              enable: true,
-            },
-          });
-          OneSignal.Slidedown.promptPush();
-        } catch (err) {
-          console.log('OneSignal ignorado neste ambiente de teste:', err);
-        }
       });
-    </script>
+    }
+  </script>
 
-    <!-- Importando paleta de fontes profissionais para o White-Label -->
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&family=Roboto:wght@400;500;700&family=Oswald:wght@400;600&family=Poppins:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --cor-principal: #d4af37;
-            --fonte-principal: 'Montserrat', sans-serif;
-            --logo-sistema: url("https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png");
-        }
+  <!-- OneSignal Web SDK Integration (carregamento leve e não bloqueante) -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        if (window.self !== window.top) return;
+        await OneSignal.init({
+          appId: "1e83688c-48b1-41f4-ac01-110152c17e6e",
+          allowLocalhostAsSecureOrigin: true,
+          notifyButton: { enable: true }
+        });
+        OneSignal.Slidedown.promptPush();
+      } catch (err) {
+        console.log('OneSignal ignorado neste ambiente:', err);
+      }
+    });
+  </script>
 
-        *, *::before, *::after { box-sizing: border-box; }
-        html, body { font-family: var(--fonte-principal); margin: 0; padding: 0; width: 100%; max-width: 100%; min-height: 100%; color: #ffffff; line-height: 1.6; overflow-x: hidden; background-color: transparent; }
-        #conteudo-padrao { position: relative; z-index: 1; width: 100%; max-width: 100%; overflow-x: clip; background: transparent; }
-        .hero, .section, footer { position: relative; z-index: 2; width: 100%; max-width: 100%; overflow-x: clip; background: transparent; }
-        
-        /* TELA DE INICIALIZAÇÃO COM LOGO PULSANTE */
-        #splash-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: #050505;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 99999;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
-        }
+  <!-- Fontes principais -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-        .splash-logo-container {
-            text-align: center;
-            animation: pulseLogoPulsante 1.4s infinite alternate ease-in-out;
-        }
+  <style>
+    :root {
+      --cor-principal: #d4af37;
+      --fonte-principal: 'Montserrat', sans-serif;
+      --logo-sistema: url("https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u");
+    }
 
-        .splash-logo-container img {
-            width: 110px;
-            height: 110px;
-            object-fit: contain;
-            border-radius: 20px;
-            box-shadow: 0 0 30px color-mix(in srgb, var(--cor-principal) 50%, transparent);
-        }
+    html {
+      scroll-behavior: smooth;
+    }
 
-        @keyframes pulseLogoPulsante {
-            0% { transform: scale(0.92); filter: brightness(0.9); box-shadow: 0 0 15px color-mix(in srgb, var(--cor-principal) 30%, transparent); }
-            100% { transform: scale(1.08); filter: brightness(1.15); box-shadow: 0 0 45px color-mix(in srgb, var(--cor-principal) 80%, transparent); }
-        }
+    body {
+      font-family: var(--fonte-principal);
+      margin: 0;
+      padding: 0;
+      color: #ffffff;
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-color: #050505;
+    }
 
-        /* VÍDEO DE FUNDO IMERSIVO EM TELA CHEIA */
-        .video-background-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 0;
-            overflow: hidden;
-            background-color: #050505;
-            pointer-events: none;
-        }
+    /* TELA DE INICIALIZAÇÃO RÁPIDA (NÃO TRAVA CLIQUE) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #050505;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 99999;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
 
-        #bg-video {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            min-width: 100vw;
-            min-height: 100vh;
-            max-width: none;
-            object-fit: cover;
-            opacity: 0.52;
-            z-index: 0;
-            pointer-events: none;
-            transform: translate3d(0, 0, 0) scale(1.04);
-            transform-origin: center center;
-        }
-        
-        /* TRANSPARENTE COM MOLDURA SUAVE NA COR DO SISTEMA (IGUAL AO zap.html) */
-        .overlay-global { 
-            position: fixed; 
-            top: 0; 
-            left: 0; 
-            width: 100vw; 
-            height: 100vh; 
-            background: rgba(0, 0, 0, 0.22); 
-            z-index: 0; 
-            pointer-events: none;
-        }
+    #splash-screen.oculto {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-        header { position: fixed; top: 0; left: 0; right: 0; width: 100%; max-width: 100vw; box-sizing: border-box; overflow-x: hidden; background-color: rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); padding: 10px 0; text-align: center; border-bottom: 1px solid color-mix(in srgb, var(--cor-principal) 28%, transparent); z-index: 1000; }
-        
-        .header-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 2px; }
-        .header-brand img { height: 30px; border-radius: 6px; }
-        h1 { color: var(--cor-principal); margin: 0; font-size: 1.25em; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; font-family: var(--fonte-principal); }
-        
-        nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; padding: 4px 12px 0 12px; gap: 6px 10px; box-sizing: border-box; max-width: 100%; }
-        nav a { color: #ffffff; text-decoration: none; font-weight: 600; text-transform: uppercase; font-size: 0.68em; letter-spacing: 0.5px; font-family: var(--fonte-principal); transition: 0.2s; white-space: nowrap; }
-        nav a:hover { color: var(--cor-principal); }
-        
-        .login-empresa-link {
-            color: var(--cor-principal) !important;
-            font-size: 0.66em !important;
-            font-weight: 700 !important;
-            text-transform: none !important;
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 65%, transparent);
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: color-mix(in srgb, var(--cor-principal) 12%, rgba(0, 0, 0, 0.45));
-            white-space: nowrap;
-        }
+    .splash-logo-container {
+      text-align: center;
+      animation: pulseLogoRapido 1s infinite alternate ease-in-out;
+    }
 
-        .hero { position: relative; text-align: center; padding: 135px 20px 60px 20px; overflow: hidden; border-bottom: 1px solid color-mix(in srgb, var(--cor-principal) 26%, transparent); background: transparent; }
-        .hero-content { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
-        .hero-content h2 { font-size: 2em; margin-bottom: 10px; color: #ffffff; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,0.75); }
-        .hero-content p { font-size: 0.95em; margin-bottom: 25px; color: #f8fafc; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
-        .hero-buttons { display: flex; flex-direction: column; gap: 12px; align-items: center; max-width: 260px; margin: 0 auto; }
-        
-        .btn-gold { 
-            background-color: var(--cor-principal); 
-            color: #050505; 
-            padding: 11px 18px; 
-            text-decoration: none; 
-            font-size: 0.85em; 
-            font-weight: 800; 
-            text-transform: uppercase; 
-            border-radius: 6px; 
-            border: 2px solid var(--cor-principal); 
-            text-align: center; 
-            cursor: pointer; 
-            font-family: var(--fonte-principal); 
-            transition: 0.2s; 
-            box-sizing: border-box; 
-        }
-        .btn-gold:hover { transform: scale(1.02); }
-        
-        .section { padding: 70px 20px; max-width: 1200px; margin: auto; text-align: center; position: relative; z-index: 1; background: transparent; }
-        .section-title { color: #ffffff; font-size: 1.8em; margin-bottom: 35px; text-transform: uppercase; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.75); }
-        .section-title::after { content: ''; display: block; width: 45px; height: 3px; background: var(--cor-principal); margin: 12px auto 0 auto; }
-        .sobre-texto { font-size: 1em; color: #f8fafc; max-width: 800px; margin: 0 auto; line-height: 1.8; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
-        
-        /* MOLDURA FINA E QUASE TRANSPARENTE NA COR DO SISTEMA */
-        .card-granulado {
-            background: transparent;
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 28%, transparent);
-            border-radius: 14px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-            transition: border-color 0.2s ease, background 0.2s ease;
-        }
-        .card-granulado:hover {
-            border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent);
-            background: color-mix(in srgb, var(--cor-principal) 5%, transparent);
-        }
+    .splash-logo-container img {
+      width: 104px;
+      height: 104px;
+      object-fit: cover;
+      border-radius: 18px;
+      box-shadow: 0 0 22px color-mix(in srgb, var(--cor-principal) 45%, transparent);
+    }
 
-        .services { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; }
-        .service-card { padding: 30px 20px; width: 260px; display: flex; flex-direction: column; justify-content: space-between; }
-        .service-card h3 { color: #ffffff; font-size: 1.1em; text-transform: uppercase; margin-top: 0; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
-        .service-card p { color: #e2e8f0; font-size: 0.85em; text-shadow: 0 1px 5px rgba(0,0,0,0.75); }
-        .service-price { font-size: 1.15em; color: var(--cor-principal); margin-top: 15px; font-weight: 700; }
-        
-        .galeria-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 35px; }
-        .galeria-grid img, .galeria-grid video { width: 100%; height: 320px; object-fit: cover; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--cor-principal) 30%, transparent); }
-        
-        .form-agendamento { padding: 35px; max-width: 600px; margin: 0 auto; text-align: left; }
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 8px; color: #ffffff; font-size: 0.85em; text-transform: uppercase; font-weight: 700; text-shadow: 0 1px 5px rgba(0,0,0,0.75); }
-        .form-group input, .form-group select {
-            width: 100%;
-            padding: 12px;
-            background-color: transparent;
-            color: #ffffff;
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 32%, transparent);
-            box-sizing: border-box;
-            border-radius: 8px;
-            font-family: var(--fonte-principal);
-            transition: border-color 0.2s ease, background 0.2s ease;
-        }
-        .form-group input:focus, .form-group select:focus {
-            outline: none;
-            border-color: var(--cor-principal);
-            background-color: color-mix(in srgb, var(--cor-principal) 10%, transparent);
-        }
-        .form-group select option { background-color: #111827; color: #ffffff; }
-        
-        .checkbox-group { display: flex; flex-direction: column; gap: 8px; }
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            background: transparent;
-            padding: 12px 15px;
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 28%, transparent);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-        }
-        .checkbox-item:hover {
-            border-color: color-mix(in srgb, var(--cor-principal) 60%, transparent);
-            background: color-mix(in srgb, var(--cor-principal) 8%, transparent);
-        }
-        .checkbox-item.selecionado,
-        .checkbox-item:has(input:checked) {
-            background: color-mix(in srgb, var(--cor-principal) 18%, transparent);
-            border-color: var(--cor-principal);
-            box-shadow: 0 0 0 1px color-mix(in srgb, var(--cor-principal) 35%, transparent);
-        }
-        .checkbox-item input { margin-right: 12px; transform: scale(1.2); accent-color: var(--cor-principal); }
-        .checkbox-details { display: flex; justify-content: space-between; flex-grow: 1; align-items: center; }
-        .checkbox-title { font-weight: 700; color: #fff; font-size: 0.9em; text-shadow: 0 1px 5px rgba(0,0,0,0.75); }
-        .checkbox-price { color: var(--cor-principal); font-weight: 700; font-size: 0.95em; }
-        
-        .resumo-box { margin-top: 15px; padding: 15px; background: color-mix(in srgb, var(--cor-principal) 12%, transparent); border-left: 4px solid var(--cor-principal); display: none; border-radius: 6px; }
-        .horarios-box { text-align: center; color: #ffffff; font-size: 1em; line-height: 1.8; padding: 25px; max-width: 600px; margin: 0 auto; text-shadow: 0 1px 5px rgba(0,0,0,0.75); }
-        .horarios-box span { color: var(--cor-principal); font-weight: 700; }
-        .mapa-link { color: var(--cor-principal); text-decoration: none; font-weight: 700; font-size: 0.95em; border-bottom: 1px dashed var(--cor-principal); }
+    @keyframes pulseLogoRapido {
+      0% { transform: scale(0.96); }
+      100% { transform: scale(1.04); }
+    }
 
-        /* FLUTUANTES PADRÃO */
-        .chat-widget { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
-        .chat-btn-toggle { background-color: var(--cor-principal); color: #050505; border: none; border-radius: 50px; padding: 10px 18px; font-weight: 700; font-size: 0.85em; cursor: pointer; text-transform: uppercase; }
-        .chat-janela { display: none; position: absolute; bottom: 55px; right: 0; width: 310px; background: rgba(15, 23, 42, 0.96); border: 1px solid var(--cor-principal); border-radius: 10px; overflow: hidden; }
-        .chat-header { background: #1e293b; padding: 10px 15px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; color: var(--cor-principal); font-weight: bold; font-size: 0.85em; }
-        .chat-mensagens { height: 240px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.85em; }
-        .msg { padding: 8px 10px; border-radius: 6px; max-width: 85%; line-height: 1.4; }
-        .msg-bot { background: #1e293b; color: #fff; align-self: flex-start; border-left: 3px solid var(--cor-principal); }
-        .msg-user { background: var(--cor-principal); color: #050505; align-self: flex-end; font-weight: 600; }
-        .chat-input-area { display: flex; border-top: 1px solid #334155; background: #0f172a; padding: 8px; }
-        .chat-input { flex: 1; background: #1e293b; border: 1px solid #475569; color: white; padding: 8px 12px; border-radius: 20px; outline: none; font-size: 0.8rem; }
-        .chat-send-btn { background: transparent; border: none; color: var(--cor-principal); font-size: 1.1rem; cursor: pointer; padding: 0 8px; }
-        .chat-opcoes { padding: 8px; background: #0f172a; display: flex; flex-direction: column; gap: 5px; }
-        .chat-opcao-btn { background: #1e293b; color: var(--cor-principal); border: 1px solid var(--cor-principal); padding: 6px 10px; text-align: left; border-radius: 4px; cursor: pointer; font-size: 0.75em; font-weight: 600; }
+    /* VÍDEO DE FUNDO IMERSIVO E LEVE */
+    .video-background-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -3;
+      overflow: hidden;
+      background-color: #050505;
+      pointer-events: none;
+    }
 
-        .whatsapp-widget { position: fixed; bottom: 20px; left: 20px; z-index: 9998; }
-        .whatsapp-btn-float { background-color: #25d366; color: #ffffff; border: none; border-radius: 50px; padding: 10px 18px; font-weight: 700; font-size: 0.85em; text-transform: uppercase; text-decoration: none; display: inline-block; }
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      min-width: 100%;
+      min-height: 100%;
+      object-fit: cover;
+      opacity: 0.48;
+      z-index: -3;
+      pointer-events: none;
+      transform: scale(1.04);
+    }
 
-        /* =====================================================================
-           FUNÇÃO TEMA CLARO (PADRÃO DO KBS SISTEMA E NOVOS CADASTROS)
-        ===================================================================== */
-        body.tema-claro-ativo {
-            background-color: #f4f7fb !important;
-            color: #0f172a !important;
-        }
-        body.tema-claro-ativo .video-background-container,
-        body.tema-claro-ativo .overlay-global {
-            display: none !important;
-        }
-        body.tema-claro-ativo header {
-            background-color: rgba(255, 255, 255, 0.96) !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-        }
-        body.tema-claro-ativo h1 {
-            color: #1d4ed8 !important;
-        }
-        body.tema-claro-ativo nav a {
-            color: #334155 !important;
-        }
-        body.tema-claro-ativo footer {
-            background-color: #ffffff !important;
-            color: #475569 !important;
-            border-top: 1px solid #e2e8f0 !important;
-        }
+    .overlay-global {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--cor-principal) 12%, transparent) 0%, transparent 55%),
+        rgba(0, 0, 0, 0.34);
+      z-index: -2;
+      pointer-events: none;
+    }
 
-        #kbs-sistema-showcase {
-            display: none;
-            padding: 112px 16px 56px 16px;
-            max-width: 1160px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 2;
-            text-align: left;
-            font-family: 'Plus Jakarta Sans', 'Montserrat', sans-serif;
-            color: #0f172a;
-        }
-        .kbs-card-claro {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            padding: 22px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
-        }
-        .kbs-pill {
-            display: inline-block;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1d4ed8;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 0.74em;
-            font-weight: 800;
-            text-transform: uppercase;
-        }
-        .kbs-grid-2 {
-            display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
-            gap: 24px;
-            align-items: start;
-        }
-        .kbs-grid-3 {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-            margin-top: 20px;
-        }
-        .kbs-link-box {
-            margin-top: 14px;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-left: 4px solid #1d4ed8;
-            border-radius: 12px;
-            padding: 13px;
-            font-size: 0.84em;
-            color: #334155;
-        }
-        .kbs-link-code {
-            display: inline-block;
-            margin-top: 6px;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1e3a8a;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-family: monospace;
-            font-size: 0.86em;
-            font-weight: 700;
-            word-break: break-all;
-        }
-        .kbs-phone {
-            width: 100%;
-            max-width: 395px;
-            margin: 0 auto;
-            background: #efeae2;
-            border: 5px solid #1e293b;
-            border-radius: 30px;
-            overflow: hidden;
-            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.2);
-        }
-        .kbs-wa-top {
-            background: #075e54;
-            color: #ffffff;
-            padding: 11px 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.84em;
-            font-weight: 800;
-        }
-        .kbs-wa-brand {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .kbs-wa-brand img {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-        .kbs-wa-body {
-            height: 430px;
-            overflow-y: auto;
-            padding: 13px;
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-            background-color: #efeae2;
-        }
-        .kbs-msg-u {
-            align-self: flex-end;
-            background: #d9fdd3;
-            color: #111b21;
-            padding: 8px 12px;
-            border-radius: 12px 12px 2px 12px;
-            font-size: 0.82em;
-            max-width: 82%;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-        }
-        .kbs-msg-b {
-            align-self: flex-start;
-            background: #ffffff;
-            color: #111b21;
-            padding: 10px 12px;
-            border-radius: 12px 12px 12px 2px;
-            font-size: 0.82em;
-            max-width: 94%;
-            white-space: pre-line;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-        }
-        .kbs-opt-btn {
-            display: block;
-            width: 100%;
-            text-align: left;
-            margin-top: 6px;
-            background: #f0fdf4;
-            border: 1px solid #86efac;
-            color: #166534;
-            padding: 9px 11px;
-            border-radius: 9px;
-            font-size: 0.79em;
-            font-weight: 800;
-            cursor: pointer;
-        }
-        .kbs-opt-btn:hover { background: #dcfce7; }
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-width: 100vw;
+      box-sizing: border-box;
+      overflow-x: hidden;
+      background-color: rgba(5, 5, 5, 0.78);
+      backdrop-filter: blur(6px);
+      padding: 10px 0;
+      text-align: center;
+      border-bottom: 1px solid color-mix(in srgb, var(--cor-principal) 28%, transparent);
+      z-index: 1000;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
 
-        /* MODAL DEDICADO DO zap.html */
-        .kbs-zap-modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(6px);
-            z-index: 100000;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .kbs-zap-modal {
-            width: 100%;
-            max-width: 440px;
-            background: #ffffff;
-            color: #0f172a;
-            border: 1px solid #cbd5e1;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
-        }
-        .kbs-zap-field {
-            width: 100%;
-            padding: 9px 11px;
-            background: #f8fafc;
-            color: #0f172a;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 0.84em;
-            box-sizing: border-box;
-            margin-bottom: 10px;
-        }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 2px;
+    }
 
-        .kbs-list {
-            list-style: none;
-            padding: 0;
-            margin: 10px 0 0;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            font-size: 0.83em;
-            color: #334155;
-        }
-        .kbs-list li::before {
-            content: "✓ ";
-            color: #16a34a;
-            font-weight: 900;
-        }
+    .header-brand img {
+      width: 32px;
+      height: 32px;
+      object-fit: cover;
+      border-radius: 7px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
 
-        .kbs-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-        .kbs-chip {
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            color: #1e293b;
-            padding: 7px 12px;
-            border-radius: 9px;
-            font-size: 0.78em;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .kbs-chip.active, .kbs-chip:hover { border-color: #1d4ed8; color: #1d4ed8; background: #eff6ff; }
+    h1 {
+      color: var(--cor-principal);
+      margin: 0;
+      font-size: 1.25em;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 700;
+      font-family: var(--fonte-principal);
+    }
 
-        footer { background-color: rgba(0, 0, 0, 0.45); text-align: center; padding: 28px 20px; border-top: 1px solid color-mix(in srgb, var(--cor-principal) 24%, transparent); color: #e2e8f0; position: relative; z-index: 1;}
-        
-        .skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.08) 75%); background-size: 200% 100%; animation: pulseSkeleton 1.5s infinite ease-in-out; border-radius: 4px; color: transparent !important; }
-        @keyframes pulseSkeleton { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-        .skel-text { height: 18px; width: 100%; margin-bottom: 6px; display: inline-block; }
-        .skel-title { height: 30px; width: 50%; display: inline-block; margin-bottom: 8px; }
-        .skel-card { width: 260px; height: 140px; border-radius: 8px; margin: 0 auto; display: inline-block; }
-        .skel-input { width: 100%; height: 45px; border-radius: 4px; margin-bottom: 8px; }
-        .skel-galeria { width: 100%; height: 320px; border-radius: 8px; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 12px 0 12px;
+      gap: 6px 10px;
+      box-sizing: border-box;
+      max-width: 100%;
+    }
 
-        @media (max-width: 860px) {
-            .kbs-grid-2, .kbs-grid-3 { grid-template-columns: 1fr; }
-            #kbs-sistema-showcase { padding-top: 118px; }
-            .hero { padding: 145px 15px 50px 15px; }
-            .hero-content h2 { font-size: 1.6em; }
-            nav {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: center;
-                align-items: center;
-                width: 100%;
-                max-width: 100%;
-                box-sizing: border-box;
-                gap: 6px 8px;
-                padding: 4px 10px 4px 10px;
-            }
-            nav a { font-size: 0.63em; letter-spacing: 0.3px; }
-            .login-empresa-link {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 5px;
-                order: 99;
-                width: auto;
-                max-width: 90%;
-                margin: 4px auto 0 auto;
-                padding: 5px 14px;
-                font-size: 0.72em !important;
-            }
-        }
+    nav a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.68em;
+      letter-spacing: 0.5px;
+      font-family: var(--fonte-principal);
+      transition: color 0.15s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
 
-        /* =====================================================================
-           MOTOR VISUAL 3D DE PROFUNDIDADE, PERSPECTIVA E PARALLAX (SEM ALTERAR LÓGICA)
-        ===================================================================== */
-        html {
-            scroll-behavior: smooth;
-        }
+    nav a:hover {
+      color: var(--cor-principal);
+    }
 
+    .login-empresa-link {
+      color: var(--cor-principal) !important;
+      font-size: 0.66em !important;
+      font-weight: 700 !important;
+      text-transform: none !important;
+      border: 1px solid color-mix(in srgb, var(--cor-principal) 65%, transparent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--cor-principal) 12%, rgba(0, 0, 0, 0.45));
+      white-space: nowrap;
+    }
 
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 135px 20px 60px 20px;
+      overflow: hidden;
+      border-bottom: 1px solid color-mix(in srgb, var(--cor-principal) 26%, transparent);
+      background: transparent;
+    }
 
-        #bg-video {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            min-width: 100vw;
-            min-height: 100vh;
-            object-fit: cover;
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
-        }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+    }
 
-        .overlay-global {
-            background:
-                radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--cor-principal) 12%, transparent) 0%, transparent 55%),
-                radial-gradient(circle at 50% 85%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.32) 100%);
-        }
+    .hero-content h2 {
+      font-size: 2em;
+      margin-bottom: 10px;
+      color: #ffffff;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    }
 
-        header {
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 1px 0 color-mix(in srgb, var(--cor-principal) 35%, transparent);
-        }
+    .hero-content p {
+      font-size: 0.95em;
+      margin-bottom: 25px;
+      color: #f8fafc;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
 
-        .header-brand img {
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 12px color-mix(in srgb, var(--cor-principal) 40%, transparent);
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .header-brand:hover img {
-            transform: rotateY(14deg) scale(1.06);
-        }
+    .hero-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      max-width: 260px;
+      margin: 0 auto;
+    }
 
-        .hero {
-            perspective: 1200px;
-        }
-        .hero-content {
-            transform-style: preserve-3d;
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
-        }
-        .hero-content h2 {
-            transform: translateZ(36px);
-            text-shadow:
-                0 2px 0 rgba(0, 0, 0, 0.65),
-                0 6px 14px rgba(0, 0, 0, 0.8),
-                0 0 26px color-mix(in srgb, var(--cor-principal) 32%, transparent);
-        }
-        .hero-content p {
-            transform: translateZ(20px);
-        }
-        .hero-buttons {
-            transform: translateZ(44px);
-        }
+    .btn-gold {
+      position: relative;
+      background-color: var(--cor-principal);
+      color: #050505;
+      padding: 11px 18px;
+      text-decoration: none;
+      font-size: 0.85em;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-radius: 6px;
+      border: 2px solid var(--cor-principal);
+      text-align: center;
+      cursor: pointer;
+      font-family: var(--fonte-principal);
+      box-shadow: 0 5px 0 color-mix(in srgb, var(--cor-principal) 58%, #000000), 0 10px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-sizing: border-box;
+    }
 
-        .btn-gold {
-            position: relative;
-            transform-style: preserve-3d;
-            box-shadow:
-                0 6px 0 color-mix(in srgb, var(--cor-principal) 58%, #000000),
-                0 14px 26px rgba(0, 0, 0, 0.55),
-                inset 0 1px 0 rgba(255, 255, 255, 0.42);
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
-        }
-        .btn-gold:hover {
-            transform: translateY(-3px) scale(1.02);
-            box-shadow:
-                0 9px 0 color-mix(in srgb, var(--cor-principal) 58%, #000000),
-                0 20px 34px rgba(0, 0, 0, 0.68),
-                0 0 20px color-mix(in srgb, var(--cor-principal) 45%, transparent),
-                inset 0 1px 0 rgba(255, 255, 255, 0.55);
-        }
-        .btn-gold:active {
-            transform: translateY(3px) scale(0.99);
-            box-shadow:
-                0 2px 0 color-mix(in srgb, var(--cor-principal) 58%, #000000),
-                0 6px 14px rgba(0, 0, 0, 0.5);
-        }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 color-mix(in srgb, var(--cor-principal) 58%, #000000), 0 14px 24px rgba(0, 0, 0, 0.55);
+    }
 
-        .section {
-            perspective: 1200px;
-        }
-        .section-title {
-            text-shadow:
-                0 2px 0 rgba(0, 0, 0, 0.6),
-                0 8px 20px rgba(0, 0, 0, 0.85);
-        }
-        .section-title::after {
-            box-shadow: 0 0 14px color-mix(in srgb, var(--cor-principal) 75%, transparent);
-        }
+    .btn-gold:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 color-mix(in srgb, var(--cor-principal) 58%, #000000), 0 5px 10px rgba(0, 0, 0, 0.4);
+    }
 
-        /* Cartões com profundidade 3D suave e fundo transparente */
-        .card-granulado {
-            position: relative;
-            transform-style: preserve-3d;
-            background: transparent;
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 24%, transparent);
-            box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.65);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
-            will-change: transform;
-        }
-        .card-granulado::before {
-            display: none;
-        }
-        .card-granulado:hover {
-            background: transparent;
-            border-color: color-mix(in srgb, var(--cor-principal) 45%, transparent);
-            box-shadow: 0 20px 38px -12px rgba(0, 0, 0, 0.78);
-        }
+    .section {
+      padding: 70px 20px;
+      max-width: 1200px;
+      margin: auto;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      background: transparent;
+    }
 
-        .service-card h3 {
-            transform: translateZ(18px);
-        }
-        .service-card p {
-            transform: translateZ(12px);
-        }
-        .service-card .service-price {
-            transform: translateZ(24px);
-        }
+    .section-title {
+      color: #ffffff;
+      font-size: 1.8em;
+      margin-bottom: 35px;
+      text-transform: uppercase;
+      font-weight: 700;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    }
 
-        /* Galeria com profundidade e inclinação suave */
-        .galeria-grid {
-            perspective: 1200px;
-        }
-        .galeria-grid img, .galeria-grid video {
-            transform-style: preserve-3d;
-            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.68), 0 0 0 1px color-mix(in srgb, var(--cor-principal) 24%, transparent);
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-            will-change: transform;
-        }
-        .galeria-grid img:hover, .galeria-grid video:hover {
-            transform: translateY(-5px) scale(1.02) rotateX(1.5deg) rotateY(-1.5deg);
-            border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent);
-            box-shadow: 0 22px 42px rgba(0, 0, 0, 0.8);
-        }
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 45px;
+      height: 3px;
+      background: var(--cor-principal);
+      margin: 12px auto 0 auto;
+    }
 
-        /* Estilo fiel ao zap.html (tons escuros translúcidos) + efeito 3D marcante */
-        #agendamento {
-            perspective: 1500px;
-        }
-        .form-agendamento.zap-3d-padrao {
-            position: relative;
-            max-width: 480px;
-            margin: 0 auto;
-            padding: 36px 24px 28px 24px;
-            border-radius: 20px;
-            background: rgba(5, 5, 5, 0.24);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 30%, transparent);
-            transform-style: preserve-3d;
-            box-shadow:
-                0 28px 65px -12px rgba(0, 0, 0, 0.85),
-                0 12px 28px -6px rgba(0, 0, 0, 0.7),
-                0 1px 0 rgba(255, 255, 255, 0.14) inset,
-                0 -4px 0 color-mix(in srgb, var(--cor-principal) 28%, #050505) inset;
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
-        }
-        .form-agendamento.zap-3d-padrao:hover {
-            border-color: color-mix(in srgb, var(--cor-principal) 60%, transparent);
-            box-shadow:
-                0 38px 78px -12px rgba(0, 0, 0, 0.92),
-                0 0 32px color-mix(in srgb, var(--cor-principal) 22%, transparent),
-                0 1px 0 rgba(255, 255, 255, 0.2) inset,
-                0 -4px 0 color-mix(in srgb, var(--cor-principal) 42%, #050505) inset;
-        }
-        .zap-topo-badge-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            margin-bottom: 14px;
-            transform: translateZ(20px);
-        }
-        .zap-topo-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(0, 0, 0, 0.36);
-            padding: 4px 10px;
-            border-radius: 20px;
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 26%, transparent);
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            color: var(--cor-principal);
-            font-size: 9px;
-            letter-spacing: 1px;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-        .zap-topo-pill img {
-            width: 18px;
-            height: 18px;
-            object-fit: contain;
-            border-radius: 4px;
-        }
-        .zap-barra-progresso {
-            width: 100%;
-            height: 4px;
-            margin-top: 12px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.12);
-            overflow: hidden;
-            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
-        }
-        .zap-barra-progresso::after {
-            content: "";
-            display: block;
-            width: 45%;
-            height: 100%;
-            background: var(--cor-principal);
-            box-shadow: 0 0 12px color-mix(in srgb, var(--cor-principal) 75%, transparent);
-        }
-        .zap-cabecalho-form {
-            text-align: center;
-            margin-bottom: 20px;
-            transform: translateZ(28px);
-        }
-        .zap-cabecalho-titulo {
-            margin: 0 0 6px 0;
-            font-size: 1.5em;
-            font-weight: 800;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--cor-principal);
-            text-shadow:
-                0 2px 0 rgba(0, 0, 0, 0.75),
-                0 6px 16px rgba(0, 0, 0, 0.9),
-                0 0 22px color-mix(in srgb, var(--cor-principal) 35%, transparent);
-        }
-        .zap-cabecalho-sub {
-            margin: 0;
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: #d0d0d0;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-        }
-        .zap-3d-padrao .form-group {
-            margin-bottom: 20px;
-            transform-style: preserve-3d;
-        }
-        .zap-3d-padrao .form-group label {
-            transform: translateZ(16px);
-            font-size: 0.8em;
-            letter-spacing: 0.8px;
-            color: #f0f0f0;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-        }
-        .zap-3d-padrao .form-group input,
-        .zap-3d-padrao .form-group select {
-            width: 100%;
-            padding: 14px 16px;
-            background: rgba(0, 0, 0, 0.35) !important;
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.2) !important;
-            border-radius: 12px;
-            font-size: 15px;
-            transform: translateZ(20px);
-            box-shadow:
-                0 12px 24px -6px rgba(0, 0, 0, 0.8),
-                0 2px 0 rgba(0, 0, 0, 0.7) inset,
-                0 1px 0 rgba(255, 255, 255, 0.1);
-            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, box-shadow 0.18s ease, background 0.15s ease;
-        }
-        .zap-3d-padrao .form-group input:hover,
-        .zap-3d-padrao .form-group select:hover {
-            border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent) !important;
-            transform: translateZ(26px) translateY(-2px);
-            box-shadow:
-                0 16px 30px -6px rgba(0, 0, 0, 0.88),
-                0 2px 0 rgba(0, 0, 0, 0.7) inset;
-        }
-        .zap-3d-padrao .form-group input:focus,
-        .zap-3d-padrao .form-group select:focus {
-            background: rgba(0, 0, 0, 0.55) !important;
-            border-color: var(--cor-principal) !important;
-            transform: translateZ(32px) translateY(-2px);
-            box-shadow:
-                0 18px 34px -6px rgba(0, 0, 0, 0.94),
-                0 0 14px color-mix(in srgb, var(--cor-principal) 35%, transparent),
-                0 2px 0 rgba(0, 0, 0, 0.75) inset;
-        }
-        .zap-3d-padrao .checkbox-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-height: 220px;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            -webkit-overflow-scrolling: touch;
-            scroll-snap-type: y proximity;
-            padding: 12px;
-            border-radius: 12px;
-            background: rgba(0, 0, 0, 0.22);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow:
-                0 10px 22px -6px rgba(0, 0, 0, 0.75),
-                inset 0 2px 10px rgba(0, 0, 0, 0.65);
-            transform: translateZ(18px);
-        }
-        .zap-3d-padrao .checkbox-group::-webkit-scrollbar {
-            width: 6px;
-        }
-        .zap-3d-padrao .checkbox-group::-webkit-scrollbar-thumb {
-            background: color-mix(in srgb, var(--cor-principal) 45%, transparent);
-            border-radius: 10px;
-        }
-        .zap-3d-padrao .checkbox-item {
-            display: flex;
-            align-items: center;
-            flex-shrink: 0;
-            scroll-snap-align: start;
-            background: rgba(255, 255, 255, 0.04) !important;
-            padding: 13px 15px;
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-            border-radius: 10px;
-            transform: translateZ(14px);
-            box-shadow:
-                0 10px 20px -6px rgba(0, 0, 0, 0.78),
-                0 1px 0 rgba(255, 255, 255, 0.08) inset;
-            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, box-shadow 0.18s ease, background 0.15s ease;
-        }
-        .zap-3d-padrao .checkbox-item:hover {
-            border-color: var(--cor-principal) !important;
-            background: color-mix(in srgb, var(--cor-principal) 12%, rgba(0, 0, 0, 0.25)) !important;
-            transform: translateZ(26px) translateY(-3px) scale(1.015);
-            box-shadow:
-                0 18px 32px -6px rgba(0, 0, 0, 0.9),
-                0 1px 0 rgba(255, 255, 255, 0.16) inset;
-        }
-        .zap-3d-padrao .checkbox-item.selecionado,
-        .zap-3d-padrao .checkbox-item:has(input:checked) {
-            border-color: var(--cor-principal) !important;
-            background: color-mix(in srgb, var(--cor-principal) 18%, rgba(0, 0, 0, 0.3)) !important;
-            transform: translateZ(30px) translateY(-3px) scale(1.02);
-            box-shadow:
-                0 20px 36px -6px rgba(0, 0, 0, 0.94),
-                0 0 14px color-mix(in srgb, var(--cor-principal) 25%, transparent),
-                0 1px 0 rgba(255, 255, 255, 0.18) inset;
-        }
-        .zap-3d-padrao .checkbox-item input {
-            order: 2;
-            margin: 0 14px;
-            width: 18px;
-            height: 18px;
-            transform: none;
-            accent-color: var(--cor-principal);
-            cursor: pointer;
-        }
-        .zap-3d-padrao .checkbox-details {
-            display: contents;
-        }
-        .zap-3d-padrao .checkbox-title {
-            order: 1;
-            flex: 1 1 0;
-            text-align: left;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            font-size: 0.9em;
-            font-weight: 600;
-            color: #fff;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-        }
-        .zap-3d-padrao .checkbox-price {
-            order: 3;
-            min-width: 68px;
-            text-align: right;
-            font-size: 0.95em;
-            font-weight: 700;
-            color: var(--cor-principal);
-        }
-        .zap-3d-padrao .resumo-box {
-            transform: translateZ(22px);
-            background: rgba(0, 0, 0, 0.38);
-            border: 1px solid color-mix(in srgb, var(--cor-principal) 35%, transparent);
-            border-left: 4px solid var(--cor-principal);
-            box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.85);
-        }
-        .zap-3d-padrao .btn-gold {
-            transform: translateZ(30px);
-            padding: 16px;
-            border-radius: 12px;
-        }
-        .zap-3d-padrao .btn-gold:hover {
-            transform: translateZ(38px) translateY(-3px) scale(1.015);
-        }
+    .sobre-texto {
+      font-size: 1em;
+      color: #f8fafc;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.8;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
 
-        /* Botões flutuantes com profundidade */
-        .chat-btn-toggle, .whatsapp-btn-float {
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
-        }
-        .chat-btn-toggle:hover, .whatsapp-btn-float:hover {
-            transform: translateY(-3px) scale(1.04);
-            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.68);
-        }
+    .card-granulado {
+      position: relative;
+      background: rgba(5, 5, 5, 0.28);
+      border: 1px solid color-mix(in srgb, var(--cor-principal) 28%, transparent);
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
 
-        /* Animação de entrada em profundidade ao rolar a página */
-        .reveal-3d {
-            opacity: 0;
-            transform: perspective(1000px) translateY(28px) rotateX(8deg) scale(0.97);
-            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .reveal-3d.visivel-3d {
-            opacity: 1;
-            transform: perspective(1000px) translateY(0) rotateX(0deg) scale(1);
-        }
+    .card-granulado:hover {
+      border-color: color-mix(in srgb, var(--cor-principal) 55%, transparent);
+      transform: translateY(-2px);
+    }
 
-        /* Tema claro também ganha profundidade 3D suave */
-        body.tema-claro-ativo .kbs-card-claro,
-        body.tema-claro-ativo .kbs-phone {
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-        }
-        body.tema-claro-ativo .kbs-card-claro:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 42px rgba(15, 23, 42, 0.12);
-        }
+    .services {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+    }
 
-        @media (prefers-reduced-motion: reduce) {
-            .card-granulado, .hero-content, #bg-video, .reveal-3d, .btn-gold {
-                transition: none !important;
-                transform: none !important;
-            }
-        }
-    </style>
+    .service-card {
+      padding: 30px 20px;
+      width: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .service-card h3 {
+      color: #ffffff;
+      font-size: 1.1em;
+      text-transform: uppercase;
+      margin-top: 0;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .service-card p {
+      color: #e2e8f0;
+      font-size: 0.85em;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
+    }
+
+    .service-price {
+      font-size: 1.15em;
+      color: var(--cor-principal);
+      margin-top: 15px;
+      font-weight: 700;
+    }
+
+    .galeria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 35px;
+    }
+
+    .galeria-grid img,
+    .galeria-grid video {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--cor-principal) 30%, transparent);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
+    }
+
+    .form-agendamento {
+      padding: 35px;
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .form-agendamento.card-granulado:hover {
+      transform: none;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #ffffff;
+      font-size: 0.85em;
+      text-transform: uppercase;
+      font-weight: 700;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      background-color: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+      border: 1px solid color-mix(in srgb, var(--cor-principal) 32%, transparent);
+      box-sizing: border-box;
+      border-radius: 8px;
+      font-family: var(--fonte-principal);
+      transition: border-color 0.15s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--cor-principal);
+    }
+
+    .form-group select option {
+      background-color: #111827;
+      color: #ffffff;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 12px 15px;
+      border: 1px solid color-mix(in srgb, var(--cor-principal) 28%, transparent);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .checkbox-item:hover {
+      border-color: color-mix(in srgb, var(--cor-principal) 60%, transparent);
+    }
+
+    .checkbox-item.selecionado,
+    .checkbox-item:has(input:checked) {
+      background: color-mix(in srgb, var(--cor-principal) 16%, rgba(0, 0, 0, 0.3));
+      border-color: var(--cor-principal);
+    }
+
+    .checkbox-item input {
+      margin-right: 12px;
+      transform: scale(1.2);
+      accent-color: var(--cor-principal);
+    }
+
+    .checkbox-details {
+      display: flex;
+      justify-content: space-between;
+      flex-grow: 1;
+      align-items: center;
+    }
+
+    .checkbox-title {
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.9em;
+    }
+
+    .checkbox-price {
+      color: var(--cor-principal);
+      font-weight: 700;
+      font-size: 0.95em;
+    }
+
+    .resumo-box {
+      margin-top: 15px;
+      padding: 15px;
+      background: color-mix(in srgb, var(--cor-principal) 12%, transparent);
+      border-left: 4px solid var(--cor-principal);
+      display: none;
+      border-radius: 6px;
+    }
+
+    .horarios-box {
+      text-align: center;
+      color: #ffffff;
+      font-size: 1em;
+      line-height: 1.8;
+      padding: 25px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .horarios-box span {
+      color: var(--cor-principal);
+      font-weight: 700;
+    }
+
+    .mapa-link {
+      color: var(--cor-principal);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95em;
+      border-bottom: 1px dashed var(--cor-principal);
+    }
+
+    /* FLUTUANTES PADRÃO */
+    .chat-widget {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+    }
+
+    .chat-btn-toggle {
+      background-color: var(--cor-principal);
+      color: #050505;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.85em;
+      cursor: pointer;
+      text-transform: uppercase;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .chat-janela {
+      display: none;
+      position: absolute;
+      bottom: 55px;
+      right: 0;
+      width: 310px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid var(--cor-principal);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .chat-header {
+      background: #1e293b;
+      padding: 10px 15px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--cor-principal);
+      font-weight: bold;
+      font-size: 0.85em;
+    }
+
+    .chat-mensagens {
+      height: 240px;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85em;
+    }
+
+    .msg {
+      padding: 8px 10px;
+      border-radius: 6px;
+      max-width: 85%;
+      line-height: 1.4;
+    }
+
+    .msg-bot {
+      background: #1e293b;
+      color: #fff;
+      align-self: flex-start;
+      border-left: 3px solid var(--cor-principal);
+    }
+
+    .msg-user {
+      background: var(--cor-principal);
+      color: #050505;
+      align-self: flex-end;
+      font-weight: 600;
+    }
+
+    .chat-input-area {
+      display: flex;
+      border-top: 1px solid #334155;
+      background: #0f172a;
+      padding: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 20px;
+      outline: none;
+      font-size: 0.8rem;
+    }
+
+    .chat-send-btn {
+      background: transparent;
+      border: none;
+      color: var(--cor-principal);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+
+    .chat-opcoes {
+      padding: 8px;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .chat-opcao-btn {
+      background: #1e293b;
+      color: var(--cor-principal);
+      border: 1px solid var(--cor-principal);
+      padding: 6px 10px;
+      text-align: left;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.75em;
+      font-weight: 600;
+    }
+
+    .whatsapp-widget {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9998;
+    }
+
+    .whatsapp-btn-float {
+      background-color: #25d366;
+      color: #ffffff;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.85em;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-block;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    /* TEMA CLARO / KBS SISTEMA */
+    body.tema-claro-ativo {
+      background-color: #f4f7fb !important;
+      color: #0f172a !important;
+    }
+
+    body.tema-claro-ativo .video-background-container,
+    body.tema-claro-ativo .overlay-global {
+      display: none !important;
+    }
+
+    body.tema-claro-ativo header {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    body.tema-claro-ativo h1 {
+      color: #1d4ed8 !important;
+    }
+
+    body.tema-claro-ativo nav a {
+      color: #334155 !important;
+    }
+
+    body.tema-claro-ativo footer {
+      background-color: #ffffff !important;
+      color: #475569 !important;
+      border-top: 1px solid #e2e8f0 !important;
+    }
+
+    #kbs-sistema-showcase {
+      display: none;
+      padding: 112px 16px 56px 16px;
+      max-width: 1160px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      text-align: left;
+      font-family: 'Plus Jakarta Sans', 'Montserrat', sans-serif;
+      color: #0f172a;
+    }
+
+    .kbs-card-claro {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+    }
+
+    .kbs-pill {
+      display: inline-block;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74em;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .kbs-grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .kbs-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .kbs-link-box {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 0.84em;
+      color: #334155;
+    }
+
+    .kbs-link-code {
+      display: inline-block;
+      margin-top: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.86em;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .kbs-phone {
+      width: 100%;
+      max-width: 395px;
+      margin: 0 auto;
+      background: #efeae2;
+      border: 5px solid #1e293b;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    .kbs-wa-top {
+      background: #075e54;
+      color: #ffffff;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84em;
+      font-weight: 800;
+    }
+
+    .kbs-wa-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kbs-wa-brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .kbs-wa-body {
+      height: 430px;
+      overflow-y: auto;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background-color: #efeae2;
+    }
+
+    .kbs-msg-u {
+      align-self: flex-end;
+      background: #d9fdd3;
+      color: #111b21;
+      padding: 8px 12px;
+      border-radius: 12px 12px 2px 12px;
+      font-size: 0.82em;
+      max-width: 82%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .kbs-msg-b {
+      align-self: flex-start;
+      background: #ffffff;
+      color: #111b21;
+      padding: 10px 12px;
+      border-radius: 12px 12px 12px 2px;
+      font-size: 0.82em;
+      max-width: 94%;
+      white-space: pre-line;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .kbs-opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-top: 6px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #166534;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.79em;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .kbs-opt-btn:hover {
+      background: #dcfce7;
+    }
+
+    .kbs-zap-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .kbs-zap-modal {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.35);
+    }
+
+    .kbs-zap-field {
+      width: 100%;
+      padding: 9px 11px;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.84em;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+
+    .kbs-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.83em;
+      color: #334155;
+    }
+
+    .kbs-list li::before {
+      content: "✓ ";
+      color: #16a34a;
+      font-weight: 900;
+    }
+
+    .kbs-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kbs-chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.78em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kbs-chip.active,
+    .kbs-chip:hover {
+      border-color: #1d4ed8;
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+
+    footer {
+      background-color: rgba(0, 0, 0, 0.55);
+      text-align: center;
+      padding: 28px 20px;
+      border-top: 1px solid color-mix(in srgb, var(--cor-principal) 24%, transparent);
+      color: #e2e8f0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.08) 75%);
+      background-size: 200% 100%;
+      animation: pulseSkeleton 1.2s infinite ease-in-out;
+      border-radius: 4px;
+      color: transparent !important;
+    }
+
+    @keyframes pulseSkeleton {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skel-input {
+      width: 100%;
+      height: 45px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .skel-galeria {
+      width: 100%;
+      height: 320px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .kbs-grid-2,
+      .kbs-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      #kbs-sistema-showcase {
+        padding-top: 118px;
+      }
+
+      .hero {
+        padding: 145px 15px 50px 15px;
+      }
+
+      .hero-content h2 {
+        font-size: 1.6em;
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+        gap: 6px 8px;
+        padding: 4px 10px;
+      }
+
+      nav a {
+        font-size: 0.63em;
+        letter-spacing: 0.3px;
+      }
+
+      .login-empresa-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        order: 99;
+        width: auto;
+        min-width: 170px;
+        margin: 4px calc(50% - 95px) 0 calc(50% - 95px);
+        padding: 5px 14px;
+        font-size: 0.72em !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- TELA DE INICIALIZAÇÃO COM LOGO PULSANTE -->
-    <div id="splash-screen">
-        <div class="splash-logo-container">
-            <img src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="Logo Pulsante">
+  <!-- TELA DE INICIALIZAÇÃO RÁPIDA -->
+  <div id="splash-screen" onclick="esconderSplashComSeguranca()">
+    <div class="splash-logo-container">
+      <img id="logo-splash" src="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" alt="Logo Kiko Barbearia" loading="eager" decoding="async">
+    </div>
+  </div>
+
+  <!-- VÍDEO DE FUNDO IMERSIVO EM TELA CHEIA -->
+  <div class="video-background-container">
+    <video autoplay loop muted playsinline preload="metadata" id="bg-video">
+      Seu navegador não suporta vídeos em HTML5.
+    </video>
+  </div>
+
+  <div class="overlay-global"></div>
+
+  <header>
+    <div class="header-brand">
+      <img id="logo-header" src="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" alt="Logo Kiko Barbearia" loading="eager" decoding="async">
+      <h1 id="header-title">Kiko Barbearia</h1>
+    </div>
+    <nav id="nav-padrao">
+      <a href="#sobre" onclick="irParaSecao('sobre')">Sobre Nós</a>
+      <a href="#servicos" onclick="irParaSecao('servicos')">Serviços</a>
+      <a href="#galeria" onclick="irParaSecao('galeria')">Galeria</a>
+      <a href="#agendamento" onclick="irParaSecao('agendamento')">Agendar</a>
+      <a id="nav-facebook" href="https://www.facebook.com/share/1JepNxcz5b/" target="_blank" rel="noopener">Facebook</a>
+      <a id="nav-instagram" href="https://www.instagram.com/kikobarbearias?stkn=MTgxOHhzcjlqNmxjMw==" target="_blank" rel="noopener">Instagram</a>
+      <a href="login.html" id="link-admin" class="login-empresa-link">🔒 Login da Empresa</a>
+    </nav>
+    <nav id="nav-kbs" style="display:none;">
+      <a href="#kbs-sistema-showcase" onclick="irParaSecao('kbs-sistema-showcase')">Simulador</a>
+      <a href="#kbs-estudio" onclick="irParaSecao('kbs-estudio')">Vídeo & Foto</a>
+      <a href="#kbs-patrao" onclick="irParaSecao('kbs-patrao')">Modo Patrão</a>
+      <a href="https://wa.me/5567999673200?text=Ol%C3%A1!%20Quero%20conhecer%20e%20ativar%20o%20KBS%20Sistema!" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="login.html" id="link-admin-kbs" class="login-empresa-link">🔒 Painel</a>
+    </nav>
+  </header>
+
+  <!-- BOTÃO FLUTUANTE DO WHATSAPP -->
+  <div class="whatsapp-widget" id="wppWidget">
+    <a id="whatsappFloatBtn" href="https://wa.me/5567999673200?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20tirar%20uma%20d%C3%BAvida." target="_blank" rel="noopener" class="whatsapp-btn-float">
+      🟢 WhatsApp
+    </a>
+  </div>
+
+  <!-- CHAT ATENDIMENTO RÁPIDO -->
+  <div class="chat-widget" id="chatWidget">
+    <button type="button" class="chat-btn-toggle" onclick="alternarChat()">💬 Atendimento</button>
+    <div class="chat-janela" id="chatJanela">
+      <div class="chat-header">
+        <span>⚡ Assistente Virtual</span>
+        <span style="cursor:pointer; color:#aaa; font-size: 1.1em;" onclick="alternarChat()">✕</span>
+      </div>
+      <div class="chat-mensagens" id="chatMensagens">
+        <div class="msg msg-bot">Olá, chefe! 💈 Como posso dar um talento no seu visual hoje?</div>
+      </div>
+      <div class="chat-opcoes" id="chatOpcoes">
+        <button type="button" class="chat-opcao-btn" onclick="enviarOpcao('📅 Quero agendar um horário')">📅 Quero agendar um horário</button>
+        <button type="button" class="chat-opcao-btn" onclick="enviarOpcao('✂️ Quais são os preços?')">✂️ Quais são os preços?</button>
+        <button type="button" class="chat-opcao-btn" onclick="abrirWhatsAppDireto()">📲 Falar no WhatsApp</button>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Escreva sua dúvida..." onkeypress="verificarEnter(event)">
+        <button type="button" class="chat-send-btn" onclick="processarMensagemUsuario()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DEDICADO DO zap.html -->
+  <div class="kbs-zap-modal-backdrop" id="kbsZapModal" onclick="if(event.target===this)kbsFecharZapModal()">
+    <div class="kbs-zap-modal">
+      <div style="background:linear-gradient(135deg,#075e54,#16a34a); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img id="logo-zap-modal" src="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" alt="Logo" style="width:28px; height:28px; border-radius:8px; object-fit:cover;" loading="eager" decoding="async">
+          <div>
+            <strong style="font-size:0.95em;">⚡ zap.html • Agendamento Online</strong>
+            <div style="font-size:0.74em; opacity:0.92;">Integrado ao WhatsApp e Agenda em Tempo Real</div>
+          </div>
         </div>
+        <button type="button" onclick="kbsFecharZapModal()" style="background:rgba(255,255,255,0.2); color:#fff; border:none; border-radius:8px; padding:5px 10px; font-weight:800; cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:16px 18px;">
+        <label style="display:block; font-size:0.76em; font-weight:800; color:#334155; margin-bottom:4px;">Serviço</label>
+        <select id="kbsZapServ" class="kbs-zap-field">
+          <option value="Combo Corte + Barba — R$ 85">Combo Corte + Barba — R$ 85</option>
+          <option value="Corte — R$ 50">Corte — R$ 50</option>
+          <option value="Barba — R$ 45">Barba — R$ 45</option>
+        </select>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label style="display:block; font-size:0.76em; font-weight:800; color:#334155; margin-bottom:4px;">Dia</label>
+            <input type="text" id="kbsZapDia" class="kbs-zap-field" value="Hoje">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.76em; font-weight:800; color:#334155; margin-bottom:4px;">Horário</label>
+            <select id="kbsZapHora" class="kbs-zap-field">
+              <option value="14:20">14:20</option>
+              <option value="15:00" selected>15:00</option>
+              <option value="16:20">16:20</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:block; font-size:0.76em; font-weight:800; color:#334155; margin-bottom:4px;">Nome do Cliente</label>
+        <input type="text" id="kbsZapNome" class="kbs-zap-field" value="Carlos">
+
+        <button type="button" class="btn-gold" style="width:100%; background:#16a34a; border-color:#16a34a; color:#fff;" onclick="kbsConfirmarZapModal()">
+          ✅ Confirmar no zap.html
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APRESENTAÇÃO COMPLETA DO KBS SISTEMA -->
+  <section id="kbs-sistema-showcase">
+    <div class="kbs-grid-2">
+      <div class="kbs-card-claro">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="kbs-pill">⚡ KBS SISTEMA • TEMA CLARO</span>
+          <button type="button" onclick="alternarTemaClaro()" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; padding:5px 10px; border-radius:8px; font-size:0.75em; font-weight:800; cursor:pointer;">
+            ☀️ Alternar Tema
+          </button>
+        </div>
+        <h2 style="font-size: 1.8em; line-height: 1.16; margin: 10px 0 12px; color: #0f172a; font-weight: 800;">
+          Site Exclusivo, Link Próprio, ZapBot + zap.html e Gestão Completa
+        </h2>
+        <p style="color: #475569; font-size: 0.92em; margin-bottom: 14px;">
+          Cada empresa ganha seu <strong>site principal</strong> com <strong>nome exclusivo no link</strong>, <strong>ZapBot</strong> integrado ao <strong>zap.html</strong>, <strong>editor de vídeo (estilo CapCut)</strong>, <strong>editor de fotos/artes (estilo Canva)</strong> e <strong>Modo Patrão</strong> no WhatsApp.
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn-gold" style="background:#1d4ed8; border-color:#1d4ed8; color:#fff;" onclick="kbsIniciarOi()">▶ Reiniciar Conversa ("Oi")</button>
+          <button type="button" class="btn-gold" style="background:#16a34a; border-color:#16a34a; color:#fff;" onclick="kbsAbrirZapModal()">⚡ Entrar no zap.html</button>
+        </div>
+
+        <div class="kbs-link-box">
+          <strong style="color:#0f172a;">🌐 Seu Site Principal + Nome Exclusivo no Link</strong>
+          <div style="margin-top:4px;">Receba seu site principal completo e seu identificador exclusivo na URL:</div>
+          <div class="kbs-link-code">sua-empresa.kikobarbearia.com.br &nbsp;|&nbsp; ?id=nome-da-empresa</div>
+        </div>
+      </div>
+
+      <div class="kbs-phone">
+        <div class="kbs-wa-top">
+          <span class="kbs-wa-brand">
+            <img id="logo-kbs-bot" src="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" alt="KBS Bot" loading="eager" decoding="async">
+            KBS Bot • WhatsApp
+          </span>
+          <button type="button" onclick="kbsIniciarOi()" style="background:rgba(255,255,255,0.18); color:#fff; border:none; border-radius:6px; padding:4px 9px; font-size:0.74em; cursor:pointer; font-weight:700;">Reiniciar</button>
+        </div>
+        <div class="kbs-wa-body" id="kbsWaBody"></div>
+      </div>
     </div>
 
-    <!-- VÍDEO DE FUNDO IMERSIVO EM TELA CHEIA -->
-    <div class="video-background-container">
-        <video autoplay muted loop playsinline id="bg-video">
-            Seu navegador não suporta vídeos em HTML5.
-        </video>
+    <div class="kbs-grid-3" id="kbs-estudio">
+      <div class="kbs-card-claro">
+        <span class="kbs-pill">🎬 ESTÚDIO DE VÍDEO • CAPCUT</span>
+        <h3 style="color: #0f172a; font-size: 1.02em; margin: 8px 0 6px; font-weight: 800;">Reels, TikTok e Status (9:16)</h3>
+        <p style="color: #475569; font-size: 0.84em; margin: 0;">
+          Corte clipes, junte cenas, coloque legendas, trilha sonora e exporte vídeos verticais direto do sistema.
+        </p>
+        <ul class="kbs-list">
+          <li>Cortes, transições e antes & depois</li>
+          <li>Legendas e chamada para agendar no link</li>
+        </ul>
+      </div>
+
+      <div class="kbs-card-claro">
+        <span class="kbs-pill">🎨 EDITOR DE FOTOS & ARTES • CANVA</span>
+        <h3 style="color: #0f172a; font-size: 1.02em; margin: 8px 0 6px; font-weight: 800;">Tabelas de Preços e Promoções</h3>
+        <p style="color: #475569; font-size: 0.84em; margin: 0;">
+          Monte tabelas de preços, banners de promoção e artes com logotipo, cores e fontes da empresa.
+        </p>
+        <ul class="kbs-list">
+          <li>Artes prontas para WhatsApp e Instagram</li>
+          <li>Divulgação de horários livres e combos</li>
+        </ul>
+      </div>
+
+      <div class="kbs-card-claro">
+        <span class="kbs-pill">📊 TODAS AS FUNÇÕES DO SISTEMA</span>
+        <h3 style="color: #0f172a; font-size: 1.02em; margin: 8px 0 6px; font-weight: 800;">Automação, Caixa, Comissões e Estoque</h3>
+        <p style="color: #475569; font-size: 0.84em; margin: 0;">
+          Lembretes automáticos (24h, 1h e 30min), recuperação de sumidos (25+ dias), aniversário, avaliação, caixa e estoque.
+        </p>
+        <ul class="kbs-list">
+          <li>Enquete + zap.html sem conflito de horário</li>
+          <li>Gestão multi-empresas com link exclusivo</li>
+        </ul>
+      </div>
     </div>
-    
-    <div class="overlay-global"></div>
 
-    <header>
-        <div class="header-brand">
-            <img id="logo-header" src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="Logo Sistema">
-            <h1 id="header-title">Kiko Barbearia</h1>
+    <div class="kbs-card-claro" style="margin-top: 20px;" id="kbs-patrao">
+      <span class="kbs-pill">👑 MODO PATRÃO NO WHATSAPP</span>
+      <h3 style="color: #0f172a; font-size: 1.04em; margin: 8px 0 10px; font-weight: 800;">Comande a agenda, o caixa e o estoque por mensagem</h3>
+      <div class="kbs-chips" id="kbsPatraoChips">
+        <button type="button" class="kbs-chip active" data-cmd="agenda">agenda</button>
+        <button type="button" class="kbs-chip" data-cmd="marcar">marcar João 15:00 Corte</button>
+        <button type="button" class="kbs-chip" data-cmd="bloquear">bloquear 12:00 as 14:00 almoço</button>
+        <button type="button" class="kbs-chip" data-cmd="caixa">caixa</button>
+        <button type="button" class="kbs-chip" data-cmd="estoque">entrada estoque Pomada 10</button>
+        <button type="button" class="kbs-chip" data-cmd="sumidos">sumidos</button>
+      </div>
+      <div id="kbsPatraoSaida" style="display: flex; flex-direction: column; gap: 8px; background:#efeae2; padding:14px; border-radius:12px; border:1px solid #cbd5e1;"></div>
+    </div>
+
+    <div class="kbs-card-claro" style="margin-top: 20px; text-align: center;">
+      <p style="margin: 0 0 12px; font-size: 0.98em; color: #0f172a;">
+        <strong>Plano Completo KBS Sistema: R$ 60/mês</strong> — Site com Link Exclusivo + ZapBot + zap.html + Painel + Modo Patrão + CapCut & Canva
+      </p>
+      <a href="https://wa.me/5567999673200?text=Ol%C3%A1!%20Vi%20o%20KBS%20Sistema%20e%20quero%20ativar!" target="_blank" rel="noopener" class="btn-gold" style="display:inline-block; background:#16a34a; border-color:#16a34a; color:#fff;">
+        📲 Ativar no WhatsApp (67) 99967-3200
+      </a>
+    </div>
+  </section>
+
+  <!-- CONTEÚDO PADRÃO DA BARBEARIA / EMPRESAS -->
+  <div id="conteudo-padrao">
+    <div class="hero" id="hero-padrao">
+      <div class="hero-content">
+        <h2 id="txt_titulo">Kiko Barbearia</h2>
+        <p id="txt_subtitulo">"Chegue mais! O café está pronto, a resenha é garantida e o seu visual impecável é compromisso nosso."</p>
+        <div class="hero-buttons">
+          <a href="#agendamento" onclick="irParaSecao('agendamento')" class="btn-gold">Agendar Horário</a>
         </div>
-        <nav id="nav-padrao">
-            <a href="#sobre">Sobre Nós</a>
-            <a href="#servicos">Serviços</a>
-            <a href="#galeria">Galeria</a>
-            <a href="#agendamento">Agendar</a>
-            <a id="nav-facebook" href="https://www.facebook.com/share/1JepNxcz5b/" target="_blank">Facebook</a>
-            <a id="nav-instagram" href="https://www.instagram.com/kikobarbearias?stkn=MTgxOHhzcjlqNmxjMw==" target="_blank">Instagram</a>
-            <a href="login.html" id="link-admin" class="login-empresa-link">🔐 Login da Empresa</a>
-        </nav>
-        <nav id="nav-kbs" style="display:none;">
-            <a href="#kbs-sistema-showcase">Simulador</a>
-            <a href="#kbs-estudio">Vídeo & Foto</a>
-            <a href="#kbs-patrao">Modo Patrão</a>
-            <a href="https://wa.me/5567999673200?text=Ol%C3%A1!%20Quero%20conhecer%20e%20ativar%20o%20KBS%20Sistema!" target="_blank">WhatsApp</a>
-            <a href="login.html" id="link-admin-kbs" class="login-empresa-link">🔐 Painel</a>
-        </nav>
-    </header>
+      </div>
+    </div>
 
-    <!-- BOTÃO FLUTUANTE DO WHATSAPP (OCULTO NO MODO kbssistema) -->
-    <div class="whatsapp-widget" id="wppWidget">
-        <a id="whatsappFloatBtn" href="https://wa.me/5567999673200?text=Olá!%20Vim%20pelo%20site%20e%20gostaria%20de%20tirar%20uma%20dúvida." target="_blank" class="whatsapp-btn-float">
-            🟢 WhatsApp
+    <div id="sobre" class="section">
+      <h2 class="section-title">Sobre Nós</h2>
+      <p class="sobre-texto" id="txt_sobre">
+        Desde 2020 em Coxim - MS, na Avenida Mato Grosso do Sul 207, unindo tradição, cuidado no detalhe e atendimento de primeira para cada cliente.
+      </p>
+    </div>
+
+    <div id="servicos" class="section">
+      <h2 class="section-title">Nossos Serviços</h2>
+      <div class="services" id="quadro_servicos_dinamicos">
+        <div class="service-card card-granulado"><h3>Corte Masculino</h3><p>Cuidado profissional na barbearia.</p><div class="service-price">R$ 50</div></div>
+        <div class="service-card card-granulado"><h3>Barba</h3><p>Cuidado profissional na barbearia.</p><div class="service-price">R$ 45</div></div>
+        <div class="service-card card-granulado"><h3>Corte + Barba</h3><p>Cuidado profissional na barbearia.</p><div class="service-price">R$ 85</div></div>
+      </div>
+    </div>
+
+    <div id="galeria" class="section">
+      <h2 class="section-title">Nossa Galeria e Vídeos</h2>
+      <div class="galeria-grid" id="galeriaDinamica">
+        <div class="skeleton skel-galeria"></div>
+        <div class="skeleton skel-galeria"></div>
+        <div class="skeleton skel-galeria"></div>
+      </div>
+    </div>
+
+    <div id="agendamento" class="section">
+      <h2 class="section-title">Agendar Horário</h2>
+      <div class="form-agendamento card-granulado">
+        <form id="formAgendamento">
+          <div class="form-group">
+            <label for="telefone">O Seu WhatsApp (Com DDD):</label>
+            <input type="tel" id="telefone" name="telefone" placeholder="+55 67 99999-9999" required oninput="mascaraTelefone(this)" maxlength="17">
+            <div id="statusClienteIndex" style="font-size: 0.8em; margin-top: 6px; color: var(--cor-principal); font-weight: 700;"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="nome">O Seu Nome:</label>
+            <input type="text" id="nome" name="nome" placeholder="Digite o seu nome completo" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">O Seu E-mail (Opcional):</label>
+            <input type="email" id="email" name="email" placeholder="exemplo@gmail.com">
+          </div>
+
+          <div class="form-group">
+            <label>Quais serviços deseja hoje?</label>
+            <div class="checkbox-group" id="caixinhas_servicos_dinamicos">
+              <div class="skeleton skel-input"></div>
+              <div class="skeleton skel-input"></div>
+            </div>
+            <div id="resumo-pedido" class="resumo-box">
+              <p>Total Estimado: <strong id="total-valor">R$ 0</strong></p>
+              <p>Tempo Estimado: <strong id="total-tempo">0 min</strong></p>
+            </div>
+            <input type="hidden" id="duracao_total" name="duracao_total" value="0">
+            <input type="hidden" id="valor_total_enviar" name="valor_total" value="0">
+          </div>
+
+          <div class="form-group">
+            <label for="profissional">Profissional de Preferência:</label>
+            <select id="profissional" name="profissional" required onchange="verificarHorarios()">
+              <option value="" disabled selected>Carregando profissionais...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="data">Data de Preferência:</label>
+            <input type="date" id="data" name="data" required onchange="verificarHorarios()">
+          </div>
+
+          <div class="form-group">
+            <label for="hora">Horário de Preferência:</label>
+            <select id="hora" name="hora" required disabled>
+              <option value="" disabled selected>Selecione a data primeiro...</option>
+            </select>
+          </div>
+
+          <button type="submit" id="btnSubmit" class="btn-gold" style="width:100%; margin-top:10px;">Confirmar Agendamento</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="section" id="atendimento">
+      <h2 class="section-title">Atendimento</h2>
+      <div class="horarios-box card-granulado">
+        <p id="txt-dias-info" style="color:#fff; margin-bottom: 6px;">
+          Dias de atendimento: <span>Seg a Sáb</span>
+        </p>
+        <p id="txt-horarios-info" style="color:#fff;">
+          Aberto das <span>08:00 às 11:40 e das 13:00 às 19:40</span>
+        </p>
+        <a id="link-mapa" href="https://www.google.com/maps/search/?api=1&query=Avenida+Mato+Grosso+do+Sul+207+Coxim+MS" target="_blank" rel="noopener" class="mapa-link">
+          📍 Avenida Mato Grosso do Sul, 207 — Coxim/MS
         </a>
+      </div>
     </div>
+  </div>
 
-    <div class="chat-widget" id="chatWidget">
-        <button class="chat-btn-toggle" onclick="alternarChat()">💬 Atendimento</button>
-        <div class="chat-janela" id="chatJanela">
-            <div class="chat-header">
-                <span>⚡ Assistente Virtual</span>
-                <span style="cursor:pointer; color:#aaa; font-size: 1.1em;" onclick="alternarChat()">✕</span>
-            </div>
-            <div class="chat-mensagens" id="chatMensagens">
-                <div class="msg msg-bot">Olá, chefe! 💈 Como posso dar um talento no seu visual hoje?</div>
-            </div>
-            <div class="chat-opcoes" id="chatOpcoes">
-                <button class="chat-opcao-btn" onclick="enviarOpcao('📅 Quero agendar um horário')">📅 Quero agendar um horário</button>
-                <button class="chat-opcao-btn" onclick="enviarOpcao('✂ Quais são os preços?')">✂️ Quais são os preços?</button>
-            </div>
-            <div class="chat-input-area">
-                <input type="text" id="chatInput" class="chat-input" placeholder="Escreva sua dúvida..." onkeypress="verificarEnter(event)">
-                <button class="chat-send-btn" onclick="processarMensagemUsuario()">➤</button>
-            </div>
-        </div>
-    </div>
+  <footer>
+    <p>© 2026 <span id="rodape-nome">Kiko Barbearia</span>. Todos os direitos reservados.</p>
+    <p style="margin-top: 12px; font-size: 0.85em;">👀 Visitantes online hoje: <span id="contadorVisitas" style="color: var(--cor-principal); font-weight: bold;">142</span></p>
+  </footer>
 
-    <!-- MODAL DEDICADO DO zap.html -->
-    <div class="kbs-zap-modal-backdrop" id="kbsZapModal">
-        <div class="kbs-zap-modal">
-            <div style="background:linear-gradient(135deg,#075e54,#16a34a); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <img src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="Logo" style="width:28px; height:28px; border-radius:8px; object-fit:cover;">
-                    <div>
-                        <strong style="font-size:0.95em;">⚡ zap.html • Agendamento Online</strong>
-                        <div style="font-size:0.74em; opacity:0.92;">Integrado ao WhatsApp e Agenda em Tempo Real</div>
-                    </div>
-                </div>
-                <button type="button" onclick="kbsFecharZapModal()" style="background:rgba(255,255,255,0.2); color:#fff; border:none; border-radius:8px; padding:5px 10px; font-weight:800; cursor:pointer;">✕</button>
-            </div>
-            <div style="padding:16px 18px;">
-                <label style="display:block; font-size:0.76em; font-weight:800; color:#334155; margin-bottom:4px;">Serviço</label>
-                <select id="kbsZapServ" class="kbs-zap-field">
-                    <option value="Combo Corte + Barba — R$ 85">Combo Corte + Barba — R$ 85</option>
-                    <option value="Corte — R$ 50">Corte — R$ 50</option>
-                    <option value="Barba — R$ 45">Barba — R$ 45</option>
-                </select>
+  <script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
+    const LOGO_PADRAO_URL = 'https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u';
 
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                    <div>
-                        <label style="display:block; font-size:0.76em; font-weight:800; color:#334155; margin-bottom:4px;">Dia</label>
-                        <input type="text" id="kbsZapDia" class="kbs-zap-field" value="Hoje">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:0.76em; font-weight:800; color:#334155; margin-bottom:4px;">Horário</label>
-                        <select id="kbsZapHora" class="kbs-zap-field">
-                            <option value="14:20">14:20</option>
-                            <option value="15:00" selected>15:00</option>
-                            <option value="16:20">16:20</option>
-                        </select>
-                    </div>
-                </div>
+    function esconderSplashComSeguranca() {
+      const splash = document.getElementById('splash-screen');
+      if (splash && !splash.classList.contains('oculto')) {
+        splash.classList.add('oculto');
+        setTimeout(() => {
+          splash.style.display = 'none';
+        }, 260);
+      }
+    }
 
-                <label style="display:block; font-size:0.76em; font-weight:800; color:#334155; margin-bottom:4px;">Nome do Cliente</label>
-                <input type="text" id="kbsZapNome" class="kbs-zap-field" value="Carlos">
+    // Esconde splash rapidamente para não travar a abertura do site
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(esconderSplashComSeguranca, 250);
+    });
+    window.addEventListener('load', () => {
+      setTimeout(esconderSplashComSeguranca, 150);
+    });
+    setTimeout(esconderSplashComSeguranca, 900);
 
-                <button type="button" class="btn-gold" style="width:100%; background:#16a34a; border-color:#16a34a; color:#fff;" onclick="kbsConfirmarZapModal()">
-                    ✅ Confirmar no zap.html
-                </button>
-            </div>
-        </div>
-    </div>
+    function irParaSecao(idSecao) {
+      esconderSplashComSeguranca();
+      const alvo = document.getElementById(idSecao);
+      if (alvo) {
+        alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
 
-    <!-- APRESENTAÇÃO COMPLETA E CLARA DO KBS SISTEMA -->
-    <section id="kbs-sistema-showcase">
-        <div class="kbs-grid-2">
-            <div class="kbs-card-claro">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <span class="kbs-pill">⚡ KBS SISTEMA • TEMA CLARO</span>
-                    <button type="button" onclick="alternarTemaClaro()" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; padding:5px 10px; border-radius:8px; font-size:0.75em; font-weight:800; cursor:pointer;">
-                        ☀️ Tema Claro: ATIVO
-                    </button>
-                </div>
-                <h2 style="font-size: 1.8em; line-height: 1.16; margin: 10px 0 12px; color: #0f172a; font-weight: 800;">
-                    Site Exclusivo, Link Próprio, ZapBot + zap.html e Gestão Completa
-                </h2>
-                <p style="color: #475569; font-size: 0.92em; margin-bottom: 14px;">
-                    Cada empresa ganha seu <strong>site principal</strong> com <strong>nome exclusivo no link</strong>, <strong>ZapBot</strong> integrado ao <strong>zap.html</strong>, <strong>editor de vídeo (estilo CapCut)</strong>, <strong>editor de fotos/artes (estilo Canva)</strong> e <strong>Modo Patrão</strong> no WhatsApp.
-                </p>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button type="button" class="btn-gold" style="background:#1d4ed8; border-color:#1d4ed8; color:#fff;" onclick="kbsIniciarOi()">▶ Reiniciar Conversa ("Oi")</button>
-                    <button type="button" class="btn-gold" style="background:#16a34a; border-color:#16a34a; color:#fff;" onclick="kbsAbrirZapModal()">⚡ Entrar no zap.html</button>
-                </div>
+    function aplicarLogoGlobal(urlLogo) {
+      const urlFinal = (urlLogo && urlLogo.trim()) ? urlLogo.trim() : LOGO_PADRAO_URL;
+      document.documentElement.style.setProperty('--logo-sistema', `url("${urlFinal}")`);
 
-                <div class="kbs-link-box">
-                    <strong style="color:#0f172a;">🌐 Seu Site Principal + Nome Exclusivo no Link</strong>
-                    <div style="margin-top:4px;">Receba seu site principal completo e seu identificador exclusivo na URL:</div>
-                    <div class="kbs-link-code">sua-empresa.kikobarbearia.com.br &nbsp;|&nbsp; ?id=nome-da-empresa</div>
-                </div>
-            </div>
+      const iconLink = document.querySelector('link[rel="icon"]');
+      if (iconLink) iconLink.href = urlFinal;
 
-            <div class="kbs-phone">
-                <div class="kbs-wa-top">
-                    <span class="kbs-wa-brand"><img src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="KBS Bot"> KBS Bot • WhatsApp</span>
-                    <button type="button" onclick="kbsIniciarOi()" style="background:rgba(255,255,255,0.18); color:#fff; border:none; border-radius:6px; padding:4px 9px; font-size:0.74em; cursor:pointer; font-weight:700;">Reiniciar</button>
-                </div>
-                <div class="kbs-wa-body" id="kbsWaBody"></div>
-            </div>
-        </div>
+      const appleIconLink = document.querySelector('link[rel="apple-touch-icon"]');
+      if (appleIconLink) appleIconLink.href = urlFinal;
 
-        <div class="kbs-grid-3" id="kbs-estudio">
-            <div class="kbs-card-claro">
-                <span class="kbs-pill">🎬 ESTÚDIO DE VÍDEO • CAPCUT</span>
-                <h3 style="color: #0f172a; font-size: 1.02em; margin: 8px 0 6px; font-weight: 800;">Reels, TikTok e Status (9:16)</h3>
-                <p style="color: #475569; font-size: 0.84em; margin: 0;">
-                    Corte clipes, junte cenas, coloque legendas, trilha sonora e exporte vídeos verticais direto do sistema.
-                </p>
-                <ul class="kbs-list">
-                    <li>Cortes, transições e antes & depois</li>
-                    <li>Legendas e chamada para agendar no link</li>
-                </ul>
-            </div>
+      ['logo-splash', 'logo-header', 'logo-zap-modal', 'logo-kbs-bot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.decoding = 'async';
+          el.loading = 'eager';
+          if (el.src !== urlFinal) el.src = urlFinal;
+        }
+      });
+    }
 
-            <div class="kbs-card-claro">
-                <span class="kbs-pill">🎨 EDITOR DE FOTOS & ARTES • CANVA</span>
-                <h3 style="color: #0f172a; font-size: 1.02em; margin: 8px 0 6px; font-weight: 800;">Tabelas de Preços e Promoções</h3>
-                <p style="color: #475569; font-size: 0.84em; margin: 0;">
-                    Monte tabelas de preços, banners de promoção e artes com logotipo, cores e fontes da empresa.
-                </p>
-                <ul class="kbs-list">
-                    <li>Artes prontas para WhatsApp e Instagram</li>
-                    <li>Divulgação de horários livres e combos</li>
-                </ul>
-            </div>
+    // Aplica logo imediatamente na inicialização
+    aplicarLogoGlobal(LOGO_PADRAO_URL);
 
-            <div class="kbs-card-claro">
-                <span class="kbs-pill">📊 TODAS AS FUNÇÕES DO SISTEMA</span>
-                <h3 style="color: #0f172a; font-size: 1.02em; margin: 8px 0 6px; font-weight: 800;">Automação, Caixa, Comissões e Estoque</h3>
-                <p style="color: #475569; font-size: 0.84em; margin: 0;">
-                    Lembretes automáticos (24h, 1h e 30min), recuperação de sumidos (25+ dias), aniversário, avaliação, caixa e estoque.
-                </p>
-                <ul class="kbs-list">
-                    <li>Enquete + zap.html sem conflito de horário</li>
-                    <li>Gestão multi-empresas com link exclusivo</li>
-                </ul>
-            </div>
-        </div>
+    function detectarIdBarbeariaSaaS() {
+      const urlParams = new URLSearchParams(window.location.search);
+      let idParam = urlParams.get('id') || urlParams.get('id_barbearia');
+      if (idParam) {
+        if (idParam.includes('http')) idParam = idParam.split('http')[0];
+        if (idParam.includes(']')) idParam = idParam.split(']')[0];
+        return idParam.replace(/[^a-zA-Z0-9_-]/g, '');
+      }
 
-        <div class="kbs-card-claro" style="margin-top: 20px;" id="kbs-patrao">
-            <span class="kbs-pill">👑 MODO PATRÃO NO WHATSAPP</span>
-            <h3 style="color: #0f172a; font-size: 1.04em; margin: 8px 0 10px; font-weight: 800;">Comande a agenda, o caixa e o estoque por mensagem</h3>
-            <div class="kbs-chips" id="kbsPatraoChips">
-                <button type="button" class="kbs-chip active" data-cmd="agenda">agenda</button>
-                <button type="button" class="kbs-chip" data-cmd="marcar">marcar João 15:00 Corte</button>
-                <button type="button" class="kbs-chip" data-cmd="bloquear">bloquear 12:00 as 14:00 almoço</button>
-                <button type="button" class="kbs-chip" data-cmd="caixa">caixa</button>
-                <button type="button" class="kbs-chip" data-cmd="estoque">entrada estoque Pomada 10</button>
-                <button type="button" class="kbs-chip" data-cmd="sumidos">sumidos</button>
-            </div>
-            <div id="kbsPatraoSaida" style="display: flex; flex-direction: column; gap: 8px; background:#efeae2; padding:14px; border-radius:12px; border:1px solid #cbd5e1;"></div>
-        </div>
+      const host = window.location.hostname.toLowerCase();
+      const partes = host.split('.');
+      if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && !host.endsWith('github.io') && !host.endsWith('workers.dev') && !host.includes('onecompiler')) {
+        return partes[0].replace(/[^a-zA-Z0-9_-]/g, '');
+      }
 
-        <div class="kbs-card-claro" style="margin-top: 20px; text-align: center;">
-            <p style="margin: 0 0 12px; font-size: 0.98em; color: #0f172a;">
-                <strong>Plano Completo KBS Sistema: R$ 60/mês</strong> — Site com Link Exclusivo + ZapBot + zap.html + Painel + Modo Patrão + CapCut & Canva
-            </p>
-            <a href="https://wa.me/5567999673200?text=Ol%C3%A1!%20Vi%20o%20KBS%20Sistema%20e%20quero%20ativar!" target="_blank" class="btn-gold" style="display:inline-block; background:#16a34a; border-color:#16a34a; color:#fff;">
-                📲 Ativar no WhatsApp (67) 99967-3200
-            </a>
-        </div>
-    </section>
+      return '';
+    }
 
-    <!-- CONTEÚDO PADRÃO DA BARBEARIA / EMPRESAS -->
-    <div id="conteudo-padrao">
-        <div class="hero" id="hero-padrao">
-            <div class="hero-content">
-                <h2 id="txt_titulo">Kiko Barbearia</h2>
-                <p id="txt_subtitulo">"Chegue mais! O café está pronto, a resenha é garantida e o seu visual impecável é compromisso nosso."</p>
-                <div class="hero-buttons">
-                    <a href="#agendamento" class="btn-gold">Agendar Horário</a>
-                </div>
-            </div>
-        </div>
+    let idBarbearia = detectarIdBarbeariaSaaS();
+    if (idBarbearia) {
+      localStorage.setItem('id_barbearia_ativo', idBarbearia);
+    } else {
+      localStorage.removeItem('id_barbearia_ativo');
+    }
 
-        <div id="sobre" class="section">
-            <h2 class="section-title">Sobre Nós</h2>
-            <p class="sobre-texto" id="txt_sobre">
-                Desde 2020 em Coxim - MS, na Avenida Mato Grosso do Sul 207, unindo tradição, cuidado no detalhe e atendimento de primeira para cada cliente.
-            </p>
-        </div>
+    let numeroWhatsappDono = "5567999673200";
+    document.getElementById('link-admin').href = idBarbearia ? `login.html?id=${idBarbearia}` : `login.html`;
+    document.getElementById('link-admin-kbs').href = idBarbearia ? `login.html?id=${idBarbearia}` : `login.html`;
 
-        <div id="servicos" class="section">
-            <h2 class="section-title">Nossos Serviços</h2>
-            <div class="services" id="quadro_servicos_dinamicos">
-                <div class="service-card card-granulado"><h3>Corte Masculino</h3><p>Cuidado profissional na barbearia.</p><div class="service-price">R$ 50</div></div>
-                <div class="service-card card-granulado"><h3>Barba</h3><p>Cuidado profissional na barbearia.</p><div class="service-price">R$ 45</div></div>
-                <div class="service-card card-granulado"><h3>Corte + Barba</h3><p>Cuidado profissional na barbearia.</p><div class="service-price">R$ 85</div></div>
-            </div>
-        </div>
+    function abrirWhatsAppDireto() {
+      const msg = encodeURIComponent("Olá! Vim pelo site e gostaria de agendar ou tirar uma dúvida.");
+      window.open(`https://wa.me/${numeroWhatsappDono}?text=${msg}`, '_blank', 'noopener');
+    }
 
-        <div id="galeria" class="section">
-            <h2 class="section-title">Nossa Galeria e Vídeos</h2>
-            <div class="galeria-grid" id="galeriaDinamica">
-                <div class="skeleton skel-galeria"></div>
-                <div class="skeleton skel-galeria"></div>
-                <div class="skeleton skel-galeria"></div>
-            </div>
-        </div>
+    let agendamentosDaNuvem = [];
+    let configHorarios = {
+      abre: "08:00",
+      fecha: "19:40",
+      almoco_inicio: "11:40",
+      almoco_fim: "13:00",
+      dias_abertos: [1, 2, 3, 4, 5, 6],
+      datas_fechadas: []
+    };
+    window.listaProfissionaisGlobal = [];
 
-        <div id="agendamento" class="section">
-            <h2 class="section-title">Agendar Horário</h2>
-            <div class="form-agendamento card-granulado zap-3d-padrao">
-                <div class="zap-topo-badge-wrap">
-                    <span class="zap-topo-pill">
-                        <img id="zap-badge-logo" src="https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png" alt="Logo">
-                        <span id="zap-badge-tag">KBS</span>
-                    </span>
-                    <div class="zap-barra-progresso"></div>
-                </div>
-                <div class="zap-cabecalho-form">
-                    <h3 class="zap-cabecalho-titulo" id="zap-form-titulo">Kiko Barbearia</h3>
-                    <p class="zap-cabecalho-sub">Agendamento Online</p>
-                </div>
-                <form id="formAgendamento">
-                    <div class="form-group">
-                        <label for="telefone">1. O Seu WhatsApp (Com DDD):</label>
-                        <input type="tel" id="telefone" name="telefone" placeholder="+55 67 99999-9999" required oninput="mascaraTelefone(this)" maxlength="17">
-                        <div id="statusClienteIndex" style="font-size: 0.8em; margin-top: 6px; color: var(--cor-principal); font-weight: 700;"></div>
-                    </div>
-                    <div class="form-group">
-                        <label for="nome">2. O Seu Nome:</label>
-                        <input type="text" id="nome" name="nome" placeholder="Digite o seu nome completo" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="email">3. O Seu E-mail (Opcional):</label>
-                        <input type="email" id="email" name="email" placeholder="exemplo@gmail.com">
-                    </div>
-                    <div class="form-group">
-                        <label>Quais serviços deseja hoje?</label>
-                        <div class="checkbox-group" id="caixinhas_servicos_dinamicos">
-                             <div class="skeleton skel-input"></div>
-                             <div class="skeleton skel-input"></div>
-                        </div>
-                        <div id="resumo-pedido" class="resumo-box">
-                            <p>Total Estimado: <strong id="total-valor">R$ 0</strong></p>
-                            <p>Tempo Estimado: <strong id="total-tempo">0 min</strong></p>
-                        </div>
-                        <input type="hidden" id="duracao_total" name="duracao_total" value="0">
-                        <input type="hidden" id="valor_total_enviar" name="valor_total" value="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="profissional">Profissional de Preferência:</label>
-                        <select id="profissional" name="profissional" required onchange="verificarHorarios()">
-                            <option value="" disabled selected>A carregar profissionais...</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="data">Data de Preferência:</label>
-                        <input type="date" id="data" name="data" required onchange="verificarHorarios()">
-                    </div>
-                    <div class="form-group">
-                        <label for="hora">Horário de Preferência:</label>
-                        <select id="hora" name="hora" required disabled><option value="" disabled selected>Selecione a data primeiro...</option></select>
-                    </div>
-                    <button type="submit" id="btnSubmit" class="btn-gold" style="width:100%; margin-top:10px;">Confirmar Agendamento</button>
-                </form>
-            </div>
-        </div>
+    function formatarDiasAbertosTexto(dias) {
+      if (!Array.isArray(dias) || dias.length === 0) return "Fechado temporariamente";
+      const nomes = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      const ordenados = [...new Set(dias.map(Number))].sort((a, b) => a - b);
+      return ordenados.map(d => nomes[d]).filter(Boolean).join(", ");
+    }
 
-        <div class="section">
-            <h2 class="section-title">Atendimento</h2>
-            <div class="horarios-box card-granulado">
-                <p id="txt-dias-info" style="color:#fff; margin-bottom: 6px;">
-                    Dias de atendimento: <span>Seg a Sáb</span>
-                </p>
-                <p id="txt-horarios-info" style="color:#fff;">
-                    Aberto das <span>08:00 às 11:40 e das 13:00 às 19:40</span>
-                </p>
-                <a id="link-mapa" href="https://www.google.com/maps/search/?api=1&query=Avenida+Mato+Grosso+do+Sul+207+Coxim+MS" target="_blank" class="mapa-link">
-                    📍 Avenida Mato Grosso do Sul, 207 — Coxim/MS
-                </a>
-            </div>
-        </div>
-    </div>
+    function aplicarTemaClaro(ativo) {
+      if (ativo) {
+        document.body.classList.add('tema-claro-ativo');
+      } else {
+        document.body.classList.remove('tema-claro-ativo');
+      }
+    }
 
-    <footer>
-        <p>© 2026 <span id="rodape-nome">Kiko Barbearia</span>. Todos os direitos reservados.</p>
-        <p style="margin-top: 12px; font-size: 0.85em;">👀 Visitantes online hoje: <span id="contadorVisitas" style="color: var(--cor-principal); font-weight: bold;">142</span></p>
-    </footer>
+    function alternarTemaClaro() {
+      const vaiAtivar = !document.body.classList.contains('tema-claro-ativo');
+      aplicarTemaClaro(vaiAtivar);
+    }
 
-    <script>
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
-        const LOGO_PADRAO_URL = 'https://i.postimg.cc/sDKFpVc9/Emblema-futurista-dourado-kbs.png';
+    function corEhEscuraOuInvalida(cor) {
+      if (!cor) return true;
+      const c = String(cor).trim().toLowerCase();
+      return ['#000', '#000000', '#050505', '#0a0a0a', '#111', '#111111', 'black', 'transparent'].includes(c);
+    }
 
-        function aplicarLogoGlobal(urlLogo) {
-            const urlFinal = (urlLogo && urlLogo.trim()) ? urlLogo.trim() : LOGO_PADRAO_URL;
-            document.documentElement.style.setProperty('--logo-sistema', `url("${urlFinal}")`);
+    function ativarModoKbsSistema() {
+      const params = new URLSearchParams(window.location.search);
+      const forcarKbs = idBarbearia.toLowerCase() === 'kbssistema' || params.get('kbs') === '1' || params.get('tema') === 'claro';
+      if (!forcarKbs) return;
 
-            const iconLink = document.querySelector('link[rel="icon"]');
-            if (iconLink) { iconLink.href = urlFinal; iconLink.type = urlFinal.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg'; }
+      aplicarTemaClaro(true);
+      aplicarLogoGlobal(LOGO_PADRAO_URL);
+      document.getElementById('kbs-sistema-showcase').style.display = 'block';
+      document.getElementById('conteudo-padrao').style.display = 'none';
+      document.getElementById('nav-padrao').style.display = 'none';
+      document.getElementById('nav-kbs').style.display = 'flex';
+      document.getElementById('wppWidget').style.display = 'none';
+      document.getElementById('chatWidget').style.display = 'none';
+      document.getElementById('header-title').innerText = "KBS SISTEMA";
+      document.getElementById('rodape-nome').innerText = "KBS Sistema";
+      document.title = "KBS Sistema";
+      kbsIniciarOi();
+      kbsRenderPatrao('agenda');
+    }
 
-            const appleIconLink = document.querySelector('link[rel="apple-touch-icon"]');
-            if (appleIconLink) appleIconLink.href = urlFinal;
+    const kbsWaBody = document.getElementById('kbsWaBody');
+    function kbsAddU(txt) {
+      if (!kbsWaBody) return;
+      const d = document.createElement('div');
+      d.className = 'kbs-msg-u';
+      d.textContent = txt;
+      kbsWaBody.appendChild(d);
+      kbsWaBody.scrollTop = kbsWaBody.scrollHeight;
+    }
 
-            document.querySelectorAll('img').forEach(img => {
-                if (img.id === 'logo-header' || img.closest('.splash-logo-container') || img.closest('.kbs-wa-brand') || img.closest('.kbs-zap-modal') || img.src.includes('Icone-kbs-em-3D') || img.src.includes('1795826354947') || img.src.includes('Emblema-futurista-dourado-kbs')) {
-                    img.src = urlFinal;
-                }
+    function kbsAddB(txt, extraHtml = '') {
+      if (!kbsWaBody) return;
+      const d = document.createElement('div');
+      d.className = 'kbs-msg-b';
+      d.textContent = txt;
+      if (extraHtml) {
+        const w = document.createElement('div');
+        w.innerHTML = extraHtml;
+        d.appendChild(w);
+      }
+      kbsWaBody.appendChild(d);
+      kbsWaBody.scrollTop = kbsWaBody.scrollHeight;
+    }
+
+    function kbsIniciarOi() {
+      if (!kbsWaBody) return;
+      kbsWaBody.innerHTML = '';
+      kbsAddU('Oi');
+      kbsAddB(
+        'Olá! Como posso te ajudar hoje? Escolha uma opção:',
+        `
+          <button type="button" class="kbs-opt-btn" onclick="kbsEscolher('zap')">📅 Agendar Horário (Abrir zap.html)</button>
+          <button type="button" class="kbs-opt-btn" onclick="kbsEscolher('precos')">💰 Preços e Serviços</button>
+          <button type="button" class="kbs-opt-btn" onclick="kbsEscolher('mapa')">📍 Endereço e Mapa</button>
+        `
+      );
+    }
+
+    function kbsEscolher(tipo) {
+      if (tipo === 'precos') {
+        kbsAddU('💰 Preços e Serviços');
+        kbsAddB('Serviços configurados no painel:\n• Corte — R$ 50\n• Combo — R$ 85', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
+        return;
+      }
+      if (tipo === 'mapa') {
+        kbsAddU('📍 Endereço e Mapa');
+        kbsAddB('Avenida Mato Grosso do Sul, 207 — Coxim/MS\nLink do Google Maps disponível no atendimento.', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
+        return;
+      }
+      kbsAddU('📅 Agendar Horário');
+      kbsAddB('Abrindo o zap.html do KBS Sistema...', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Abrir Tela zap.html</button>`);
+      kbsAbrirZapModal();
+    }
+
+    function kbsAbrirZapModal() {
+      esconderSplashComSeguranca();
+      const m = document.getElementById('kbsZapModal');
+      if (m) m.style.display = 'flex';
+    }
+
+    function kbsFecharZapModal() {
+      const m = document.getElementById('kbsZapModal');
+      if (m) m.style.display = 'none';
+    }
+
+    function kbsConfirmarZapModal() {
+      const nome = (document.getElementById('kbsZapNome')?.value || 'Cliente').trim();
+      const serv = document.getElementById('kbsZapServ')?.value || 'Corte';
+      const dia = (document.getElementById('kbsZapDia')?.value || 'Hoje').trim();
+      const hora = document.getElementById('kbsZapHora')?.value || '15:00';
+      kbsFecharZapModal();
+      kbsAddU(`Agendou no zap.html: ${nome} • ${hora}`);
+      kbsAddB(`✅ Agendamento confirmado para ${nome}!\n✂️ ${serv}\n⏰ ${dia} às ${hora}\n🔔 Lembretes automáticos ativados.`);
+    }
+
+    const kbsPatraoRespostas = {
+      agenda: ['agenda', '📅 AGENDA DE HOJE\n⏰ 09:00 - Lucas (Corte)\n⏰ 15:00 - Carlos (Corte)'],
+      marcar: ['marcar João 15:00 Corte', '✅ HORÁRIO MARCADO PELO PATRÃO!\nCliente: João • 15:00 • Corte'],
+      bloquear: ['bloquear 12:00 as 14:00 almoço', '🔒 PERÍODO BLOQUEADO!\n12:00 às 14:00 • Motivo: almoço'],
+      caixa: ['caixa', '📊 FECHO DE CAIXA\n💰 Faturamento: R$ 450,00 • Comissões calculadas'],
+      estoque: ['entrada estoque Pomada 10', '📦 ESTOQUE ATUALIZADO!\n+10 un. de Pomada adicionadas'],
+      sumidos: ['sumidos', '🔄 RECUPERAÇÃO DE SUMIDOS\nMensagens enviadas para clientes ausentes há 25+ dias']
+    };
+
+    function kbsRenderPatrao(cmd) {
+      const el = document.getElementById('kbsPatraoSaida');
+      if (!el) return;
+      const pair = kbsPatraoRespostas[cmd] || kbsPatraoRespostas.agenda;
+      el.innerHTML = `<div class="kbs-msg-u">${pair[0]}</div><div class="kbs-msg-b">${pair[1]}</div>`;
+    }
+
+    document.querySelectorAll('#kbsPatraoChips .kbs-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#kbsPatraoChips .kbs-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        kbsRenderPatrao(btn.dataset.cmd);
+      });
+    });
+
+    function ativarVideoFundo(linkVideo) {
+      const videoBg = document.getElementById('bg-video');
+      if (!videoBg || !linkVideo) return;
+      videoBg.muted = true;
+      videoBg.loop = true;
+      videoBg.playsInline = true;
+      videoBg.innerHTML = `<source src="${linkVideo}" type="video/mp4">`;
+      videoBg.src = linkVideo;
+      videoBg.load();
+      const promisePlay = videoBg.play();
+      if (promisePlay && typeof promisePlay.catch === 'function') {
+        promisePlay.catch(() => {});
+      }
+    }
+
+    // Garante tentativa de reprodução em qualquer interação do usuário
+    document.addEventListener('click', () => {
+      const videoBg = document.getElementById('bg-video');
+      if (videoBg && videoBg.src && videoBg.paused) {
+        videoBg.muted = true;
+        videoBg.play().catch(() => {});
+      }
+    }, { passive: true });
+
+    window.onload = function() {
+      aplicarLogoGlobal(LOGO_PADRAO_URL);
+      ativarModoKbsSistema();
+
+      const hoje = new Date().toISOString().split('T')[0];
+      const inputData = document.getElementById('data');
+      if (inputData) inputData.setAttribute('min', hoje);
+
+      const visitasBase = 120 + (new Date().getHours() * 7);
+      const elVisitas = document.getElementById('contadorVisitas');
+      if (elVisitas) elVisitas.innerText = visitasBase;
+
+      fetch(scriptURL + "?acao=obter_textos&id_barbearia=" + encodeURIComponent(idBarbearia))
+        .then(res => res.json())
+        .then(textos => {
+          if (!corEhEscuraOuInvalida(textos.cor_primaria)) {
+            document.documentElement.style.setProperty('--cor-principal', textos.cor_primaria);
+          } else {
+            document.documentElement.style.setProperty('--cor-principal', '#d4af37');
+          }
+
+          if (textos.fonte_texto) {
+            document.documentElement.style.setProperty('--fonte-principal', `'${textos.fonte_texto}', sans-serif`);
+          }
+
+          const logoDinamica = textos.logo || textos.logo_url || textos.icone || textos.icone_url || LOGO_PADRAO_URL;
+          aplicarLogoGlobal(logoDinamica);
+
+          if (idBarbearia.toLowerCase() !== 'kbssistema') {
+            const tituloRecebido = (textos.titulo || '').trim();
+            const ehGenericoSemId = !idBarbearia && (!tituloRecebido || tituloRecebido.toUpperCase() === 'ESTABELECIMENTO');
+            const nomeFinal = ehGenericoSemId ? 'Kiko Barbearia' : (tituloRecebido || 'Kiko Barbearia');
+
+            document.getElementById('txt_titulo').innerText = nomeFinal;
+            document.getElementById('header-title').innerText = nomeFinal;
+            document.getElementById('rodape-nome').innerText = nomeFinal;
+            document.title = nomeFinal + " | Estilo e Tradição";
+
+            if (textos.subtitulo && !ehGenericoSemId) {
+              document.getElementById('txt_subtitulo').innerText = textos.subtitulo;
+            }
+            if (textos.sobre && !ehGenericoSemId) {
+              document.getElementById('txt_sobre').innerText = textos.sobre;
+            }
+          }
+
+          if (textos.link_instagram && textos.link_instagram.trim() !== "") {
+            document.getElementById('nav-instagram').href = textos.link_instagram.trim();
+          }
+          if (textos.link_facebook && textos.link_facebook.trim() !== "") {
+            document.getElementById('nav-facebook').href = textos.link_facebook.trim();
+          }
+
+          if (textos.telefone) {
+            numeroWhatsappDono = textos.telefone.replace(/\D/g, '');
+            const btnWppFloat = document.getElementById('whatsappFloatBtn');
+            if (btnWppFloat) {
+              btnWppFloat.href = `https://wa.me/${numeroWhatsappDono}?text=` + encodeURIComponent("Olá! Vim pelo site e gostaria de tirar uma dúvida.");
+            }
+          }
+
+          if (textos.endereco) {
+            const linkMapa = document.getElementById('link-mapa');
+            if (linkMapa) {
+              linkMapa.innerHTML = "📍 " + textos.endereco;
+              linkMapa.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(textos.endereco);
+            }
+          }
+
+          if (textos.servicos && textos.servicos !== "[]") {
+            const listaServicos = JSON.parse(textos.servicos);
+            let htmlCards = "";
+            let htmlCaixas = "";
+            listaServicos.forEach(servico => {
+              const precoServ = servico.preco !== undefined ? servico.preco : (servico.valor !== undefined ? servico.valor : 0);
+              const tempoServ = servico.tempo !== undefined ? servico.tempo : (servico.duracao !== undefined ? servico.duracao : 20);
+              htmlCards += `<div class="service-card card-granulado"><h3>${servico.nome}</h3><p>Cuidado profissional na barbearia.</p><div class="service-price">R$ ${precoServ}</div></div>`;
+              htmlCaixas += `<label class="checkbox-item"><input type="checkbox" name="servico" value="${servico.nome}" data-valor="${precoServ}" data-tempo="${tempoServ}" onchange="atualizarResumo()"><div class="checkbox-details"><span class="checkbox-title">${servico.nome} (${tempoServ}m)</span><span class="checkbox-price">R$ ${precoServ}</span></div></label>`;
             });
-        }
-        
-        function detectarIdBarbeariaSaaS() {
-            const urlParams = new URLSearchParams(window.location.search);
-            let idParam = urlParams.get('id') || urlParams.get('id_barbearia');
-            if (idParam) {
-                if (idParam.includes('http')) idParam = idParam.split('http')[0];
-                if (idParam.includes(']')) idParam = idParam.split(']')[0];
-                return idParam.replace(/[^a-zA-Z0-9_-]/g, '');
-            }
+            document.getElementById('quadro_servicos_dinamicos').innerHTML = htmlCards;
+            document.getElementById('caixinhas_servicos_dinamicos').innerHTML = htmlCaixas;
+          } else {
+            document.getElementById('quadro_servicos_dinamicos').innerHTML = "<p>Nenhum serviço registrado.</p>";
+            document.getElementById('caixinhas_servicos_dinamicos').innerHTML = "<p>Nenhum serviço registrado.</p>";
+          }
 
-            const host = window.location.hostname.toLowerCase();
-            const partes = host.split('.');
-            if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && !host.endsWith('github.io') && !host.endsWith('workers.dev') && !host.includes('onecompiler')) {
-                return partes[0].replace(/[^a-zA-Z0-9_-]/g, '');
-            }
+          const selectProfissional = document.getElementById('profissional');
+          selectProfissional.innerHTML = '<option value="" disabled selected>Selecione um profissional...</option>';
+          if (textos.profissionais && textos.profissionais !== "[]") {
+            window.listaProfissionaisGlobal = JSON.parse(textos.profissionais);
+            window.listaProfissionaisGlobal.forEach(prof => {
+              const opt = document.createElement('option');
+              opt.value = prof.nome;
+              opt.text = "💈 " + prof.nome;
+              selectProfissional.add(opt);
+            });
+          } else {
+            const opt = document.createElement('option');
+            opt.value = "Equipe";
+            opt.text = "💈 Qualquer Barbeiro Disponível";
+            selectProfissional.add(opt);
+          }
 
-            return '';
-        }
+          configHorarios = textos.horarios ? JSON.parse(textos.horarios) : {};
+          if (!configHorarios.almoco_inicio) configHorarios.almoco_inicio = "11:40";
+          if (!configHorarios.almoco_fim) configHorarios.almoco_fim = "13:00";
+          if (!configHorarios.abre) configHorarios.abre = "08:00";
+          if (!configHorarios.fecha) configHorarios.fecha = "19:40";
+          if (!Array.isArray(configHorarios.dias_abertos)) configHorarios.dias_abertos = [1, 2, 3, 4, 5, 6];
+          if (!Array.isArray(configHorarios.datas_fechadas)) configHorarios.datas_fechadas = [];
 
-        let idBarbearia = detectarIdBarbeariaSaaS();
-        if (idBarbearia) {
-            localStorage.setItem('id_barbearia_ativo', idBarbearia);
+          document.getElementById('txt-dias-info').innerHTML = `Dias de atendimento: <span>${formatarDiasAbertosTexto(configHorarios.dias_abertos)}</span>`;
+          document.getElementById('txt-horarios-info').innerHTML = `Aberto das <span>${configHorarios.abre} às ${configHorarios.almoco_inicio} e das ${configHorarios.almoco_fim} às ${configHorarios.fecha}</span>`;
+        })
+        .catch(() => {
+          configHorarios = {
+            abre: "08:00",
+            fecha: "19:40",
+            almoco_inicio: "11:40",
+            almoco_fim: "13:00",
+            dias_abertos: [1, 2, 3, 4, 5, 6],
+            datas_fechadas: []
+          };
+        });
+
+      fetch(scriptURL + "?acao=obter_fotos&id_barbearia=" + encodeURIComponent(idBarbearia))
+        .then(res => res.json())
+        .then(fotosBrutas => {
+          const midiasSemRepetir = [...new Set(fotosBrutas)];
+          if (midiasSemRepetir.length > 0) {
+            let htmlMidia = "";
+            let videoFundoDefinido = false;
+
+            midiasSemRepetir.forEach(link => {
+              const lkLower = String(link).toLowerCase();
+              if (lkLower.includes('<blockquote') || String(link).includes(' ')) return;
+
+              if (lkLower.includes('.mp4') || lkLower.includes('.webm') || lkLower.includes('video')) {
+                if (!videoFundoDefinido) {
+                  ativarVideoFundo(link);
+                  videoFundoDefinido = true;
+                }
+                htmlMidia += `<video src="${link}" autoplay loop muted playsinline controls preload="metadata"></video>`;
+              } else {
+                htmlMidia += `<img src="${link}" loading="lazy" decoding="async" onerror="this.style.display='none'">`;
+              }
+            });
+            document.getElementById('galeriaDinamica').innerHTML = htmlMidia;
+          } else {
+            document.getElementById('galeriaDinamica').innerHTML = "<p style='color:#e2e8f0;'>Nenhuma foto ou vídeo publicado ainda.</p>";
+          }
+          esconderSplashComSeguranca();
+        })
+        .catch(() => {
+          esconderSplashComSeguranca();
+        });
+    };
+
+    function alternarChat() {
+      esconderSplashComSeguranca();
+      const janela = document.getElementById('chatJanela');
+      janela.style.display = (janela.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function verificarEnter(event) {
+      if (event.key === "Enter") processarMensagemUsuario();
+    }
+
+    function enviarOpcao(texto) {
+      document.getElementById('chatInput').value = texto;
+      processarMensagemUsuario();
+    }
+
+    function processarMensagemUsuario() {
+      const input = document.getElementById('chatInput');
+      const textoStr = input.value.trim();
+      if (textoStr === "") return;
+      const mensagensDiv = document.getElementById('chatMensagens');
+      mensagensDiv.innerHTML += `<div class="msg msg-user">${textoStr}</div>`;
+      input.value = "";
+      const t = textoStr.toLowerCase();
+      let respostaBot = "Fala chefe! Para agendar, clique em 'Agendar Horário' ou fale no WhatsApp. ✂️";
+      if (t.includes('agenda') || t.includes('marcar') || t.includes('horario') || t.includes('horário')) {
+        irParaSecao('agendamento');
+        respostaBot = "Abrindo o agendamento...";
+      } else if (t.includes('preço') || t.includes('preco') || t.includes('valor')) {
+        irParaSecao('servicos');
+        respostaBot = "Veja os valores em 'Nossos Serviços'.";
+      } else if (t.includes('whats') || t.includes('zap')) {
+        abrirWhatsAppDireto();
+        respostaBot = "Abrindo WhatsApp...";
+      }
+      mensagensDiv.innerHTML += `<div class="msg msg-bot">${respostaBot}</div>`;
+      mensagensDiv.scrollTop = mensagensDiv.scrollHeight;
+    }
+
+    function atualizarResumo() {
+      const checkboxes = document.querySelectorAll('input[name="servico"]:checked');
+      let totalV = 0, totalT = 0;
+      document.querySelectorAll('#caixinhas_servicos_dinamicos .checkbox-item').forEach(item => {
+        const cb = item.querySelector('input[name="servico"]');
+        if (cb && cb.checked) {
+          item.classList.add('selecionado');
+          totalV += parseInt(cb.getAttribute('data-valor'), 10) || 0;
+          totalT += parseInt(cb.getAttribute('data-tempo'), 10) || 0;
         } else {
-            localStorage.removeItem('id_barbearia_ativo');
+          item.classList.remove('selecionado');
         }
+      });
+      document.getElementById('duracao_total').value = totalT;
+      document.getElementById('valor_total_enviar').value = totalV;
+      const resumoBox = document.getElementById('resumo-pedido');
+      if (totalT > 0) {
+        resumoBox.style.display = 'block';
+        document.getElementById('total-valor').innerText = "R$ " + totalV;
+        document.getElementById('total-tempo').innerText = totalT + " min";
+      } else {
+        resumoBox.style.display = 'none';
+      }
+      const dataEscolhida = document.getElementById('data').value;
+      if (dataEscolhida && document.getElementById('profissional').value) {
+        verificarHorarios();
+      }
+    }
 
-        let numeroWhatsappDono = "5567999673200";
-        document.getElementById('link-admin').href = idBarbearia ? `login.html?id=${idBarbearia}` : `login.html`;
-        document.getElementById('link-admin-kbs').href = idBarbearia ? `login.html?id=${idBarbearia}` : `login.html`;
-        
-        let agendamentosDaNuvem = [];
-        let configHorarios = null;
-        window.listaProfissionaisGlobal = [];
+    function parseTempo(str) {
+      const p = str.split(':');
+      return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+    }
 
-        function formatarDiasAbertosTexto(dias) {
-            if (!Array.isArray(dias) || dias.length === 0) return "Fechado temporariamente";
-            const nomes = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-            const ordenados = [...new Set(dias.map(Number))].sort((a, b) => a - b);
-            return ordenados.map(d => nomes[d]).filter(Boolean).join(", ");
+    function verificarHorarios() {
+      const dataEscolhida = document.getElementById('data').value;
+      const profEscolhido = document.getElementById('profissional').value;
+      if (!dataEscolhida || !profEscolhido) return;
+      const selectHora = document.getElementById('hora');
+
+      const diasAbertos = Array.isArray(configHorarios.dias_abertos) ? configHorarios.dias_abertos.map(Number) : [1, 2, 3, 4, 5, 6];
+      const datasFechadas = Array.isArray(configHorarios.datas_fechadas) ? configHorarios.datas_fechadas : [];
+      const diaSemana = new Date(dataEscolhida + "T12:00:00").getDay();
+
+      if (!diasAbertos.includes(diaSemana)) {
+        selectHora.innerHTML = '<option value="" disabled selected>Fechado neste dia da semana</option>';
+        selectHora.disabled = true;
+        return;
+      }
+      if (datasFechadas.includes(dataEscolhida)) {
+        selectHora.innerHTML = '<option value="" disabled selected>Fechado nesta data (Feriado / Folga)</option>';
+        selectHora.disabled = true;
+        return;
+      }
+
+      selectHora.disabled = false;
+      selectHora.innerHTML = '<option value="" disabled selected>Consultando agenda online...</option>';
+      const callbackName = 'jsonp_cb_' + Math.round(100000 * Math.random());
+      window[callbackName] = function(data) {
+        agendamentosDaNuvem = data;
+        delete window[callbackName];
+        document.getElementById(callbackName)?.remove();
+        renderizarDropdown(dataEscolhida, selectHora);
+      };
+      const script = document.createElement('script');
+      script.id = callbackName;
+      script.src = scriptURL + '?data=' + encodeURIComponent(dataEscolhida) + '&id_barbearia=' + encodeURIComponent(idBarbearia) + '&profissional=' + encodeURIComponent(profEscolhido) + '&callback=' + callbackName;
+      script.onerror = function() {
+        renderizarDropdown(dataEscolhida, selectHora);
+      };
+      document.body.appendChild(script);
+    }
+
+    function renderizarDropdown(dataEscolhida, selectHora) {
+      selectHora.innerHTML = '<option value="" disabled selected>Selecione um horário...</option>';
+      let abreProf = configHorarios.abre || "08:00";
+      let fechaProf = configHorarios.fecha || "19:40";
+      const profEscolhido = (document.getElementById('profissional').value || "").trim();
+      if (profEscolhido && profEscolhido !== "Equipe" && window.listaProfissionaisGlobal) {
+        const pObj = window.listaProfissionaisGlobal.find(p => p.nome.trim().toLowerCase() === profEscolhido.toLowerCase());
+        if (pObj) {
+          if (pObj.abre) abreProf = pObj.abre;
+          if (pObj.fecha) fechaProf = pObj.fecha;
         }
+      }
+      const cur = parseTempo(abreProf);
+      const end = parseTempo(fechaProf);
+      const bStart = parseTempo(configHorarios.almoco_inicio || "11:40");
+      const bEnd = parseTempo(configHorarios.almoco_fim || "13:00");
+      const agora = new Date();
+      const hojeStr = agora.getFullYear() + "-" + ("0" + (agora.getMonth() + 1)).slice(-2) + "-" + ("0" + agora.getDate()).slice(-2);
+      const horaAtualMinutos = agora.getHours() * 60 + agora.getMinutes();
+      const duracaoMinutos = parseInt(document.getElementById('duracao_total').value, 10) || 20;
+      const blocosNecessarios = Math.ceil(duracaoMinutos / 20);
+      const profEscolhidoLower = profEscolhido.toLowerCase();
 
-        function aplicarTemaClaro(ativo) {
-            if (ativo) {
-                document.body.classList.add('tema-claro-ativo');
-            } else {
-                document.body.classList.remove('tema-claro-ativo');
+      const agendamentosFiltrados = Array.isArray(agendamentosDaNuvem) ? agendamentosDaNuvem.filter(ag => {
+        if (!ag.profissional) return true;
+        const pAg = ag.profissional.trim().toLowerCase();
+        if (profEscolhidoLower === "" || profEscolhidoLower === "equipe" || pAg === "equipe" || pAg === "sistema") return true;
+        return pAg === profEscolhidoLower;
+      }) : [];
+
+      const mapaSlots = {};
+      for (let c = cur; c <= end; c += 20) {
+        const hStr = Math.floor(c / 60).toString().padStart(2, '0') + ":" + (c % 60).toString().padStart(2, '0');
+        let ocupado = false;
+        let motivo = "";
+        if (dataEscolhida === hojeStr && c <= horaAtualMinutos) {
+          ocupado = true;
+          motivo = "Passado";
+        } else if (c >= bStart && c < bEnd) {
+          ocupado = true;
+          motivo = "Almoço";
+        } else {
+          ocupado = agendamentosFiltrados.some(ag => String(ag.data) === String(dataEscolhida) && String(ag.hora).trim() === hStr);
+          if (ocupado) motivo = "Ocupado";
+        }
+        mapaSlots[c] = { hora: hStr, ocupado: ocupado, motivo: motivo };
+      }
+
+      for (let c = cur; c <= end; c += 20) {
+        const hStr = mapaSlots[c].hora;
+        let ocupado = mapaSlots[c].ocupado;
+        let motivo = mapaSlots[c].motivo;
+        if (!ocupado) {
+          for (let b = 1; b < blocosNecessarios; b++) {
+            const nextC = c + (b * 20);
+            if (!mapaSlots[nextC] || mapaSlots[nextC].ocupado) {
+              ocupado = true;
+              motivo = "Espaço insuf.";
+              break;
             }
+          }
         }
+        const opt = document.createElement('option');
+        opt.value = hStr;
+        if (ocupado) {
+          opt.text = hStr + " (" + motivo + ")";
+          opt.disabled = true;
+          opt.style.color = "#ff4444";
+        } else {
+          opt.text = hStr;
+        }
+        selectHora.add(opt);
+      }
+    }
 
-        function alternarTemaClaro() {
-            const vaiAtivar = !document.body.classList.contains('tema-claro-ativo');
-            aplicarTemaClaro(vaiAtivar);
-        }
-
-        function corEhEscuraOuInvalida(cor) {
-            if (!cor) return true;
-            const c = String(cor).trim().toLowerCase();
-            return ['#000', '#000000', '#050505', '#0a0a0a', '#111', '#111111', 'black', 'transparent'].includes(c);
-        }
-
-        function ativarModoKbsSistema() {
-            const params = new URLSearchParams(window.location.search);
-            const forcarKbs = idBarbearia.toLowerCase() === 'kbssistema' || params.get('kbs') === '1' || params.get('tema') === 'claro';
-            if (!forcarKbs) return;
-
-            aplicarTemaClaro(true);
-            aplicarLogoGlobal(LOGO_PADRAO_URL);
-            document.getElementById('kbs-sistema-showcase').style.display = 'block';
-            document.getElementById('conteudo-padrao').style.display = 'none';
-            document.getElementById('nav-padrao').style.display = 'none';
-            document.getElementById('nav-kbs').style.display = 'flex';
-            document.getElementById('wppWidget').style.display = 'none';
-            document.getElementById('chatWidget').style.display = 'none';
-            document.getElementById('header-title').innerText = "KBS SISTEMA";
-            document.getElementById('rodape-nome').innerText = "KBS Sistema";
-            document.title = "KBS Sistema";
-            kbsIniciarOi();
-            kbsRenderPatrao('agenda');
-        }
-
-        const kbsWaBody = document.getElementById('kbsWaBody');
-        function kbsAddU(txt) {
-            if (!kbsWaBody) return;
-            const d = document.createElement('div');
-            d.className = 'kbs-msg-u';
-            d.textContent = txt;
-            kbsWaBody.appendChild(d);
-            kbsWaBody.scrollTop = kbsWaBody.scrollHeight;
-        }
-        function kbsAddB(txt, extraHtml = '') {
-            if (!kbsWaBody) return;
-            const d = document.createElement('div');
-            d.className = 'kbs-msg-b';
-            d.textContent = txt;
-            if (extraHtml) {
-                const w = document.createElement('div');
-                w.innerHTML = extraHtml;
-                d.appendChild(w);
-            }
-            kbsWaBody.appendChild(d);
-            kbsWaBody.scrollTop = kbsWaBody.scrollHeight;
-        }
-        function kbsIniciarOi() {
-            if (!kbsWaBody) return;
-            kbsWaBody.innerHTML = '';
-            kbsAddU('Oi');
-            setTimeout(() => {
-                kbsAddB(
-                    'Olá! Como posso te ajudar hoje? Escolha uma opção:',
-                    `
-                    <button type="button" class="kbs-opt-btn" onclick="kbsEscolher('zap')">📅 Agendar Horário (Abrir zap.html)</button>
-                    <button type="button" class="kbs-opt-btn" onclick="kbsEscolher('precos')">💰 Preços e Serviços</button>
-                    <button type="button" class="kbs-opt-btn" onclick="kbsEscolher('mapa')">📍 Endereço e Mapa</button>
-                    `
-                );
-            }, 220);
-        }
-        function kbsEscolher(tipo) {
-            if (tipo === 'precos') {
-                kbsAddU('💰 Preços e Serviços');
-                kbsAddB('Serviços configurados no painel:\n• Corte — R$ 50\n• Combo — R$ 90', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
-                return;
-            }
-            if (tipo === 'mapa') {
-                kbsAddU('📍 Endereço e Mapa');
-                kbsAddB('Localização e link do Google Maps enviados direto no WhatsApp!', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
-                return;
-            }
-            kbsAddU('📅 Agendar Horário');
-            kbsAddB('Abrindo o zap.html do KBS Sistema...', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Abrir Tela zap.html</button>`);
-            kbsAbrirZapModal();
-        }
-        function kbsAbrirZapModal() {
-            const m = document.getElementById('kbsZapModal');
-            if (m) m.style.display = 'flex';
-        }
-        function kbsFecharZapModal() {
-            const m = document.getElementById('kbsZapModal');
-            if (m) m.style.display = 'none';
-        }
-        function kbsConfirmarZapModal() {
-            const nome = (document.getElementById('kbsZapNome')?.value || 'Cliente').trim();
-            const serv = document.getElementById('kbsZapServ')?.value || 'Corte';
-            const dia = (document.getElementById('kbsZapDia')?.value || 'Hoje').trim();
-            const hora = document.getElementById('kbsZapHora')?.value || '15:00';
-            kbsFecharZapModal();
-            kbsAddU(`Agendou no zap.html: ${nome} • ${hora}`);
-            setTimeout(() => {
-                kbsAddB(`✅ Agendamento confirmado para ${nome}!\n✂️ ${serv}\n⏰ ${dia} às ${hora}\n🔔 Lembretes automáticos ativados.`);
-            }, 200);
-        }
-
-        const kbsPatraoRespostas = {
-            agenda: ['agenda', '📅 AGENDA DE HOJE\n⏰ 09:00 - Lucas (Corte)\n⏰ 15:00 - Carlos (Corte)'],
-            marcar: ['marcar João 15:00 Corte', '✅ HORÁRIO MARCADO PELO PATRÃO!\nCliente: João • 15:00 • Corte'],
-            bloquear: ['bloquear 12:00 as 14:00 almoço', '🔒 PERÍODO BLOQUEADO!\n12:00 às 14:00 • Motivo: almoço'],
-            caixa: ['caixa', '📊 FECHO DE CAIXA\n💰 Faturamento: R$ 450,00 • Comissões calculadas'],
-            estoque: ['entrada estoque Pomada 10', '📦 ESTOQUE ATUALIZADO!\n+10 un. de Pomada adicionadas'],
-            sumidos: ['sumidos', '🔄 RECUPERAÇÃO DE SUMIDOS\nMensagens enviadas para clientes ausentes há 25+ dias']
-        };
-        function kbsRenderPatrao(cmd) {
-            const el = document.getElementById('kbsPatraoSaida');
-            if (!el) return;
-            const pair = kbsPatraoRespostas[cmd] || kbsPatraoRespostas.agenda;
-            el.innerHTML = `<div class="kbs-msg-u">${pair[0]}</div><div class="kbs-msg-b">${pair[1]}</div>`;
-        }
-        document.querySelectorAll('#kbsPatraoChips .kbs-chip').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('#kbsPatraoChips .kbs-chip').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                kbsRenderPatrao(btn.dataset.cmd);
-            });
+    document.getElementById('formAgendamento').addEventListener('submit', e => {
+      e.preventDefault();
+      if (document.querySelectorAll('input[name="servico"]:checked').length === 0) {
+        alert("Selecione um serviço!");
+        return;
+      }
+      const btnSubmit = document.getElementById('btnSubmit');
+      btnSubmit.disabled = true;
+      btnSubmit.innerText = "Aguarde...";
+      const nomes = [];
+      document.querySelectorAll('input[name="servico"]:checked').forEach(cb => nomes.push(cb.value));
+      const fd = new URLSearchParams();
+      fd.append('acao', 'agendar');
+      fd.append('id_barbearia', idBarbearia);
+      fd.append('nome', document.getElementById('nome').value);
+      fd.append('email', document.getElementById('email').value);
+      fd.append('telefone', document.getElementById('telefone').value.replace(/\D/g, ''));
+      fd.append('data', document.getElementById('data').value);
+      fd.append('hora', document.getElementById('hora').value);
+      fd.append('servico', nomes.join(" + "));
+      fd.append('valor_total', document.getElementById('valor_total_enviar').value);
+      fd.append('duracao_total', document.getElementById('duracao_total').value);
+      fd.append('profissional', document.getElementById('profissional').value);
+      fetch(scriptURL, { method: 'POST', body: fd.toString(), mode: 'no-cors' })
+        .then(() => {
+          alert("✅ Agendamento realizado com sucesso!");
+          location.reload();
+        })
+        .catch(() => {
+          alert("⚠️ Erro ao agendar.");
+          btnSubmit.disabled = false;
+          btnSubmit.innerText = "Confirmar Agendamento";
         });
+    });
 
-        function esconderSplashComSeguranca() {
-            const splash = document.getElementById('splash-screen');
-            if (splash && splash.style.display !== 'none') {
-                splash.style.opacity = '0';
-                setTimeout(() => { splash.style.display = 'none'; }, 500);
-            }
+    let _ultimoTelConsultadoIndex = "";
+    let _timerConsultaClienteIndex = null;
+
+    function verificarClienteNuvemIndex(telefoneDigitos) {
+      const telLimpo = (telefoneDigitos || "").replace(/\D/g, "");
+      if (telLimpo.length < 10) return;
+      const telCom55 = telLimpo.startsWith("55") ? telLimpo : ("55" + telLimpo);
+      if (telCom55 === _ultimoTelConsultadoIndex) return;
+      _ultimoTelConsultadoIndex = telCom55;
+
+      const statusEl = document.getElementById('statusClienteIndex');
+      const inputNome = document.getElementById('nome');
+      if (statusEl) statusEl.textContent = "🔍 Consultando cadastro...";
+
+      const cbName = 'cb_cli_idx_' + Math.round(100000 * Math.random());
+      window[cbName] = function(data) {
+        delete window[cbName];
+        document.getElementById(cbName)?.remove();
+        const nomeEncontrado = (data && (data.nome || data.cliente)) ? String(data.nome || data.cliente).trim() : "";
+        if (nomeEncontrado && inputNome) {
+          inputNome.value = nomeEncontrado;
+          if (statusEl) statusEl.textContent = "✓ Cliente já cadastrado: " + nomeEncontrado;
+        } else {
+          if (statusEl) statusEl.textContent = "";
         }
-        setTimeout(esconderSplashComSeguranca, 2500);
+      };
 
-        window.onload = function() {
-            aplicarLogoGlobal(LOGO_PADRAO_URL);
-            ativarModoKbsSistema();
-            let hoje = new Date().toISOString().split('T')[0];
-            document.getElementById('data').setAttribute('min', hoje);
-            let visitasBase = 120 + (new Date().getHours() * 7); document.getElementById('contadorVisitas').innerText = visitasBase;
+      const s = document.createElement('script');
+      s.id = cbName;
+      s.src = scriptURL + "?acao=verificar_cliente&telefone=" + encodeURIComponent(telCom55) + "&callback=" + cbName;
+      s.onerror = function() {
+        delete window[cbName];
+        s.remove();
+        if (statusEl) statusEl.textContent = "";
+      };
+      document.body.appendChild(s);
+    }
 
-            fetch(scriptURL + "?acao=obter_textos&id_barbearia=" + idBarbearia).then(res => res.json()).then(textos => {
-                if (!corEhEscuraOuInvalida(textos.cor_primaria)) {
-                    document.documentElement.style.setProperty('--cor-principal', textos.cor_primaria);
-                } else {
-                    document.documentElement.style.setProperty('--cor-principal', '#d4af37');
-                }
-                if (textos.fonte_texto) {
-                    document.documentElement.style.setProperty('--fonte-principal', `'${textos.fonte_texto}', sans-serif`);
-                }
+    function mascaraTelefone(input) {
+      let val = input.value;
+      if (val.startsWith('+55 ')) val = val.substring(4);
+      else if (val.startsWith('+55')) val = val.substring(3);
+      else if (val.startsWith('55') && val.length >= 12) val = val.substring(2);
+      let v = val.replace(/\D/g, '');
+      if (v.length > 11) v = v.substring(0, 11);
+      let formatado = '';
+      if (v.length > 0) formatado = '+55 ' + v.substring(0, 2);
+      if (v.length > 2) formatado += ' ' + v.substring(2, 7);
+      if (v.length > 7) formatado += '-' + v.substring(7, 11);
+      input.value = formatado;
 
-                const logoDinamica = textos.logo || textos.logo_url || textos.icone || textos.icone_url || LOGO_PADRAO_URL;
-                aplicarLogoGlobal(logoDinamica);
-
-                if (idBarbearia.toLowerCase() !== 'kbssistema') {
-                    const tituloRecebido = (textos.titulo || '').trim();
-                    const ehGenericoSemId = !idBarbearia && (!tituloRecebido || tituloRecebido.toUpperCase() === 'ESTABELECIMENTO');
-                    const nomeFinal = ehGenericoSemId ? 'Kiko Barbearia' : (tituloRecebido || 'Kiko Barbearia');
-
-                    document.getElementById('txt_titulo').innerText = nomeFinal;
-                    const zapFormTitulo = document.getElementById('zap-form-titulo'); if (zapFormTitulo) zapFormTitulo.innerText = nomeFinal;
-                    document.getElementById('header-title').innerText = nomeFinal;
-                    document.getElementById('rodape-nome').innerText = nomeFinal;
-                    document.title = nomeFinal + " | Estilo e Tradição";
-
-                    if (textos.subtitulo && !ehGenericoSemId) {
-                        document.getElementById('txt_subtitulo').innerText = textos.subtitulo;
-                    }
-                    if (textos.sobre && !ehGenericoSemId) {
-                        document.getElementById('txt_sobre').innerText = textos.sobre;
-                    }
-                }
-
-                if (textos.link_instagram && textos.link_instagram.trim() !== "") {
-                    document.getElementById('nav-instagram').href = textos.link_instagram.trim();
-                }
-                if (textos.link_facebook && textos.link_facebook.trim() !== "") {
-                    document.getElementById('nav-facebook').href = textos.link_facebook.trim();
-                }
-                
-                if (textos.telefone) {
-                    numeroWhatsappDono = textos.telefone.replace(/\D/g, ''); 
-                    const btnWppFloat = document.getElementById('whatsappFloatBtn');
-                    if(btnWppFloat) {
-                        btnWppFloat.href = `https://wa.me/${numeroWhatsappDono}?text=` + encodeURIComponent("Olá! Vim pelo site e gostaria de tirar uma dúvida.");
-                    }
-                }
-                
-                if (textos.endereco) {
-                    let linkMapa = document.getElementById('link-mapa');
-                    if(linkMapa) {
-                        linkMapa.innerHTML = "📍 " + textos.endereco;
-                        linkMapa.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(textos.endereco);
-                    }
-                }
-                
-                if (textos.servicos && textos.servicos !== "[]") {
-                    let listaServicos = JSON.parse(textos.servicos);
-                    let htmlCards = ""; let htmlCaixas = "";
-                    listaServicos.forEach(servico => {
-                        let precoServ = servico.preco !== undefined ? servico.preco : (servico.valor !== undefined ? servico.valor : 0);
-                        let tempoServ = servico.tempo !== undefined ? servico.tempo : (servico.duracao !== undefined ? servico.duracao : 20);
-                        htmlCards += `<div class="service-card card-granulado"><h3>${servico.nome}</h3><p>Cuidado profissional na barbearia.</p><div class="service-price">R$ ${precoServ}</div></div>`;
-                        htmlCaixas += `<label class="checkbox-item"><input type="checkbox" name="servico" value="${servico.nome}" data-valor="${precoServ}" data-tempo="${tempoServ}" onchange="atualizarResumo()"><div class="checkbox-details"><span class="checkbox-title">${servico.nome} (${tempoServ}m)</span><span class="checkbox-price">R$ ${precoServ}</span></div></label>`;
-                    });
-                    document.getElementById('quadro_servicos_dinamicos').innerHTML = htmlCards;
-                    document.getElementById('caixinhas_servicos_dinamicos').innerHTML = htmlCaixas;
-                } else {
-                    document.getElementById('quadro_servicos_dinamicos').innerHTML = "<p>Nenhum serviço registado.</p>";
-                    document.getElementById('caixinhas_servicos_dinamicos').innerHTML = "<p>Nenhum serviço registado.</p>";
-                }
-
-                const selectProfissional = document.getElementById('profissional');
-                selectProfissional.innerHTML = '<option value="" disabled selected>Selecione um profissional...</option>';
-                if (textos.profissionais && textos.profissionais !== "[]") {
-                    window.listaProfissionaisGlobal = JSON.parse(textos.profissionais);
-                    window.listaProfissionaisGlobal.forEach(prof => {
-                        let opt = document.createElement('option');
-                        opt.value = prof.nome;
-                        opt.text = "💈 " + prof.nome;
-                        selectProfissional.add(opt);
-                    });
-                } else {
-                    let opt = document.createElement('option');
-                    opt.value = "Equipe";
-                    opt.text = "💈 Qualquer Barbeiro Disponível";
-                    selectProfissional.add(opt);
-                }
-                
-                configHorarios = textos.horarios ? JSON.parse(textos.horarios) : {};
-                if(!configHorarios.almoco_inicio) configHorarios.almoco_inicio = "11:40";
-                if(!configHorarios.almoco_fim) configHorarios.almoco_fim = "13:00";
-                if(!configHorarios.abre) configHorarios.abre = "08:00";
-                if(!configHorarios.fecha) configHorarios.fecha = "19:40";
-                if(!Array.isArray(configHorarios.dias_abertos)) configHorarios.dias_abertos = [1,2,3,4,5,6];
-                if(!Array.isArray(configHorarios.datas_fechadas)) configHorarios.datas_fechadas = [];
-
-                document.getElementById('txt-dias-info').innerHTML = `Dias de atendimento: <span>${formatarDiasAbertosTexto(configHorarios.dias_abertos)}</span>`;
-                document.getElementById('txt-horarios-info').innerHTML = `Aberto das <span>${configHorarios.abre} às ${configHorarios.almoco_inicio} e das ${configHorarios.almoco_fim} às ${configHorarios.fecha}</span>`;
-            }).catch(e => {
-                configHorarios = { abre: "08:00", fecha: "19:40", almoco_inicio: "11:40", almoco_fim: "13:00", dias_abertos: [1,2,3,4,5,6], datas_fechadas: [] };
-            });
-
-            fetch(scriptURL + "?acao=obter_fotos&id_barbearia=" + idBarbearia).then(res => res.json()).then(fotosBrutas => {
-                let midiasSemRepetir = [...new Set(fotosBrutas)]; 
-                if (midiasSemRepetir.length > 0) {
-                    let htmlMidia = "";
-                    let videoFundoDefinido = false;
-
-                    midiasSemRepetir.forEach(link => { 
-                        let lkLower = link.toLowerCase();
-                        if(lkLower.includes('<blockquote') || link.includes(' ')) return;
-                        
-                        if(lkLower.includes('.mp4') || lkLower.includes('.webm') || lkLower.includes('video')) {
-                            if (!videoFundoDefinido) {
-                                const videoBg = document.getElementById('bg-video');
-                                if (videoBg) {
-                                    const mime = lkLower.includes('.webm') ? 'video/webm' : 'video/mp4';
-                                    videoBg.muted = true;
-                                    videoBg.playsInline = true;
-                                    videoBg.loop = true;
-                                    videoBg.autoplay = true;
-                                    videoBg.setAttribute('muted', '');
-                                    videoBg.setAttribute('playsinline', '');
-                                    videoBg.setAttribute('webkit-playsinline', '');
-                                    videoBg.innerHTML = `<source src="${link}" type="${mime}">`;
-                                    videoBg.src = link;
-                                    videoBg.load();
-                                    const playPromise = videoBg.play();
-                                    if (playPromise && typeof playPromise.catch === 'function') {
-                                        playPromise.catch(() => {});
-                                    }
-                                    videoFundoDefinido = true;
-                                }
-                            }
-                            htmlMidia += `<video src="${link}" autoplay loop muted playsinline controls preload="auto"></video>`;
-                        } else {
-                            htmlMidia += `<img src="${link}" onerror="this.style.display='none'">`;
-                        }
-                    });
-                    document.getElementById('galeriaDinamica').innerHTML = htmlMidia;
-                } else {
-                    document.getElementById('galeriaDinamica').innerHTML = "<p style='color:#e2e8f0;'>Nenhuma foto ou vídeo publicado ainda.</p>";
-                }
-                
-                setTimeout(() => {
-                    const splash = document.getElementById('splash-screen');
-                    splash.style.opacity = '0';
-                    setTimeout(() => { splash.style.display = 'none'; }, 500);
-                }, 700);
-
-            }).catch(e => { 
-                setTimeout(() => {
-                    const splash = document.getElementById('splash-screen');
-                    splash.style.opacity = '0';
-                    setTimeout(() => { splash.style.display = 'none'; }, 500);
-                }, 800);
-            });
-        };
-
-        ['touchstart', 'click', 'scroll'].forEach(evt => {
-            window.addEventListener(evt, function destravarVideoMobile() {
-                const v = document.getElementById('bg-video');
-                if (v && v.src && v.paused) {
-                    v.muted = true;
-                    v.play().catch(() => {});
-                }
-            }, { passive: true });
-        });
-
-        function alternarChat() { const janela = document.getElementById('chatJanela'); janela.style.display = (janela.style.display === 'block') ? 'none' : 'block'; }
-        function verificarEnter(event) { if (event.key === "Enter") processarMensagemUsuario(); }
-        function enviarOpcao(texto) { document.getElementById('chatInput').value = texto; processarMensagemUsuario(); }
-
-        function processarMensagemUsuario() {
-            const input = document.getElementById('chatInput'); const textoStr = input.value.trim(); if(textoStr === "") return;
-            const mensagensDiv = document.getElementById('chatMensagens');
-            mensagensDiv.innerHTML += `<div class="msg msg-user">${textoStr}</div>`; input.value = ""; 
-            const t = textoStr.toLowerCase();
-            let respostaBot = "Fala chefe! Para agendar, role até 'Agendar Horário' na página. ✂️";
-            if (t.includes('agenda') || t.includes('marcar') || t.includes('horario')) { window.location.hash = '#agendamento'; respostaBot = "Abrindo o agendamento..."; }
-            else if (t.includes('preço') || t.includes('valor')) { window.location.hash = '#servicos'; respostaBot = "Veja os valores em 'Nossos Serviços'."; }
-            mensagensDiv.innerHTML += `<div class="msg msg-bot">${respostaBot}</div>`;
-            mensagensDiv.scrollTop = mensagensDiv.scrollHeight;
-        }
-
-        function atualizarResumo() {
-            let checkboxes = document.querySelectorAll('input[name="servico"]:checked');
-            let totalV = 0, totalT = 0;
-            document.querySelectorAll('#caixinhas_servicos_dinamicos .checkbox-item').forEach(item => {
-                const cb = item.querySelector('input[name="servico"]');
-                if (cb && cb.checked) {
-                    item.classList.add('selecionado');
-                    totalV += parseInt(cb.getAttribute('data-valor'));
-                    totalT += parseInt(cb.getAttribute('data-tempo'));
-                } else {
-                    item.classList.remove('selecionado');
-                }
-            });
-            document.getElementById('duracao_total').value = totalT; 
-            document.getElementById('valor_total_enviar').value = totalV;
-            const resumoBox = document.getElementById('resumo-pedido');
-            if (totalT > 0) { 
-                resumoBox.style.display = 'block'; 
-                document.getElementById('total-valor').innerText = "R$ " + totalV; 
-                document.getElementById('total-tempo').innerText = totalT + " min"; 
-            } else { 
-                resumoBox.style.display = 'none'; 
-            }
-            const dataEscolhida = document.getElementById('data').value;
-            if (dataEscolhida && document.getElementById('profissional').value) {
-                verificarHorarios();
-            }
-        }
-
-        function parseTempo(str) { let p = str.split(':'); return parseInt(p[0])*60 + parseInt(p[1]); }
-        
-        function verificarHorarios() {
-            const dataEscolhida = document.getElementById('data').value;
-            const profEscolhido = document.getElementById('profissional').value;
-            if (!dataEscolhida || !profEscolhido) return;
-            const selectHora = document.getElementById('hora');
-            if(!configHorarios) configHorarios = { abre: "08:00", fecha: "19:40", almoco_inicio: "11:40", almoco_fim: "13:00", dias_abertos: [1,2,3,4,5,6], datas_fechadas: [] };
-            
-            const diasAbertos = Array.isArray(configHorarios.dias_abertos) ? configHorarios.dias_abertos.map(Number) : [1,2,3,4,5,6];
-            const datasFechadas = Array.isArray(configHorarios.datas_fechadas) ? configHorarios.datas_fechadas : [];
-            const diaSemana = new Date(dataEscolhida + "T12:00:00").getDay(); 
-
-            if (!diasAbertos.includes(diaSemana)) {
-                selectHora.innerHTML = '<option value="" disabled selected>Fechado neste dia da semana</option>';
-                selectHora.disabled = true;
-                return;
-            }
-            if (datasFechadas.includes(dataEscolhida)) {
-                selectHora.innerHTML = '<option value="" disabled selected>Fechado nesta data (Feriado / Folga)</option>';
-                selectHora.disabled = true;
-                return;
-            }
-
-            selectHora.disabled = false; selectHora.innerHTML = '<option value="" disabled selected>A consultar agenda online...</option>';
-            const callbackName = 'jsonp_cb_' + Math.round(100000 * Math.random());
-            window[callbackName] = function(data) {
-                agendamentosDaNuvem = data;
-                delete window[callbackName]; document.getElementById(callbackName)?.remove();
-                renderizarDropdown(dataEscolhida, selectHora);
-            };
-            const script = document.createElement('script'); 
-            script.id = callbackName; 
-            script.src = scriptURL + '?data=' + dataEscolhida + '&id_barbearia=' + idBarbearia + '&profissional=' + encodeURIComponent(profEscolhido) + '&callback=' + callbackName;
-            script.onerror = function() { renderizarDropdown(dataEscolhida, selectHora); };
-            document.body.appendChild(script);
-        }
-
-        function renderizarDropdown(dataEscolhida, selectHora) {
-            selectHora.innerHTML = '<option value="" disabled selected>Selecione um horário...</option>';
-            let abreProf = configHorarios.abre || "08:00";
-            let fechaProf = configHorarios.fecha || "19:40";
-            const profEscolhido = (document.getElementById('profissional').value || "").trim();
-            if (profEscolhido && profEscolhido !== "Equipe" && window.listaProfissionaisGlobal) {
-                let pObj = window.listaProfissionaisGlobal.find(p => p.nome.trim().toLowerCase() === profEscolhido.toLowerCase());
-                if (pObj) {
-                    if (pObj.abre) abreProf = pObj.abre;
-                    if (pObj.fecha) fechaProf = pObj.fecha;
-                }
-            }
-            let cur = parseTempo(abreProf); let end = parseTempo(fechaProf);
-            let bStart = parseTempo(configHorarios.almoco_inicio || "11:40"); let bEnd = parseTempo(configHorarios.almoco_fim || "13:00");
-            let agora = new Date();
-            let hojeStr = agora.getFullYear() + "-" + ("0" + (agora.getMonth() + 1)).slice(-2) + "-" + ("0" + agora.getDate()).slice(-2);
-            let horaAtualMinutos = agora.getHours() * 60 + agora.getMinutes();
-            let duracaoMinutos = parseInt(document.getElementById('duracao_total').value) || 20;
-            let blocosNecessarios = Math.ceil(duracaoMinutos / 20);
-            const profEscolhidoLower = profEscolhido.toLowerCase();
-            let agendamentosFiltrados = Array.isArray(agendamentosDaNuvem) ? agendamentosDaNuvem.filter(ag => {
-                if (!ag.profissional) return true; 
-                let pAg = ag.profissional.trim().toLowerCase();
-                if (profEscolhidoLower === "" || profEscolhidoLower === "equipe" || pAg === "equipe" || pAg === "sistema") return true;
-                return pAg === profEscolhidoLower;
-            }) : [];
-
-            let mapaSlots = {};
-            for (let c = cur; c <= end; c += 20) {
-                let hStr = Math.floor(c/60).toString().padStart(2,'0') + ":" + (c%60).toString().padStart(2,'0');
-                let ocupado = false; let motivo = "";
-                if (dataEscolhida === hojeStr && c <= horaAtualMinutos) { ocupado = true; motivo = "Passado"; }
-                else if (c >= bStart && c < bEnd) { ocupado = true; motivo = "Almoço"; }
-                else {
-                    ocupado = agendamentosFiltrados.some(ag => String(ag.data) === String(dataEscolhida) && String(ag.hora).trim() === hStr);
-                    if(ocupado) motivo = "Ocupado";
-                }
-                mapaSlots[c] = { hora: hStr, ocupado: ocupado, motivo: motivo };
-            }
-
-            for (let c = cur; c <= end; c += 20) {
-                let hStr = mapaSlots[c].hora;
-                let ocupado = mapaSlots[c].ocupado;
-                let motivo = mapaSlots[c].motivo;
-                if (!ocupado) {
-                    for (let b = 1; b < blocosNecessarios; b++) {
-                        let nextC = c + (b * 20);
-                        if (!mapaSlots[nextC] || mapaSlots[nextC].ocupado) { ocupado = true; motivo = "Espaço insuf."; break; }
-                    }
-                }
-                const opt = document.createElement('option'); opt.value = hStr;
-                if(ocupado) { opt.text = hStr + " (" + motivo + ")"; opt.disabled = true; opt.style.color = "#ff4444"; }
-                else { opt.text = hStr; }
-                selectHora.add(opt);
-            }
-        }
-
-        document.getElementById('formAgendamento').addEventListener('submit', e => {
-            e.preventDefault();
-            if(document.querySelectorAll('input[name="servico"]:checked').length === 0) { alert("Selecione um serviço!"); return; }
-            const btnSubmit = document.getElementById('btnSubmit');
-            btnSubmit.disabled = true; btnSubmit.innerText = "Aguarde...";
-            let nomes = []; 
-            document.querySelectorAll('input[name="servico"]:checked').forEach(cb => nomes.push(cb.value));
-            const fd = new URLSearchParams();
-            fd.append('acao', 'agendar');
-            fd.append('id_barbearia', idBarbearia);
-            fd.append('nome', document.getElementById('nome').value);
-            fd.append('email', document.getElementById('email').value);
-            fd.append('telefone', document.getElementById('telefone').value.replace(/\D/g, ''));
-            fd.append('data', document.getElementById('data').value);
-            fd.append('hora', document.getElementById('hora').value);
-            fd.append('servico', nomes.join(" + "));
-            fd.append('valor_total', document.getElementById('valor_total_enviar').value);
-            fd.append('duracao_total', document.getElementById('duracao_total').value);
-            fd.append('profissional', document.getElementById('profissional').value);
-            fetch(scriptURL, { method: 'POST', body: fd.toString(), mode: 'no-cors' })
-            .then(() => { alert("✅ Agendamento realizado com sucesso!"); location.reload(); })
-            .catch(() => { alert("⚠️ Erro ao agendar."); btnSubmit.disabled = false; btnSubmit.innerText = "Confirmar Agendamento"; });
-        });
-
-        let _ultimoTelConsultadoIndex = "";
-        let _timerConsultaClienteIndex = null;
-
-        function verificarClienteNuvemIndex(telefoneDigitos) {
-            const telLimpo = (telefoneDigitos || "").replace(/\D/g, "");
-            if (telLimpo.length < 10) return;
-            const telCom55 = telLimpo.startsWith("55") ? telLimpo : ("55" + telLimpo);
-            if (telCom55 === _ultimoTelConsultadoIndex) return;
-            _ultimoTelConsultadoIndex = telCom55;
-
-            const statusEl = document.getElementById('statusClienteIndex');
-            const inputNome = document.getElementById('nome');
-            if (statusEl) statusEl.textContent = "🔍 Consultando cadastro...";
-
-            const cbName = 'cb_cli_idx_' + Math.round(100000 * Math.random());
-            window[cbName] = function(data) {
-                delete window[cbName];
-                document.getElementById(cbName)?.remove();
-                const nomeEncontrado = (data && (data.nome || data.cliente)) ? String(data.nome || data.cliente).trim() : "";
-                if (nomeEncontrado && inputNome) {
-                    inputNome.value = nomeEncontrado;
-                    if (statusEl) statusEl.textContent = "✓ Cliente já cadastrado: " + nomeEncontrado;
-                } else {
-                    if (statusEl) statusEl.textContent = "";
-                }
-            };
-
-            const s = document.createElement('script');
-            s.id = cbName;
-            s.src = scriptURL + "?acao=verificar_cliente&telefone=" + encodeURIComponent(telCom55) + "&callback=" + cbName;
-            s.onerror = function() {
-                delete window[cbName];
-                s.remove();
-                if (statusEl) statusEl.textContent = "";
-            };
-            document.body.appendChild(s);
-        }
-
-        function mascaraTelefone(input) {
-            let val = input.value;
-            if (val.startsWith('+55 ')) val = val.substring(4);
-            else if (val.startsWith('+55')) val = val.substring(3);
-            else if (val.startsWith('55') && val.length >= 12) val = val.substring(2);
-            let v = val.replace(/\D/g, '');
-            if (v.length > 11) v = v.substring(0, 11);
-            let formatado = '';
-            if (v.length > 0) formatado = '+55 ' + v.substring(0, 2);
-            if (v.length > 2) formatado += ' ' + v.substring(2, 7);
-            if (v.length > 7) formatado += '-' + v.substring(7, 11);
-            input.value = formatado;
-
-            clearTimeout(_timerConsultaClienteIndex);
-            if (v.length >= 10) {
-                _timerConsultaClienteIndex = setTimeout(() => {
-                    verificarClienteNuvemIndex(v);
-                }, 250);
-            } else {
-                _ultimoTelConsultadoIndex = "";
-                const statusEl = document.getElementById('statusClienteIndex');
-                if (statusEl) statusEl.textContent = "";
-            }
-        }
-
-        /* =====================================================================
-           MOTOR INTERATIVO DE PROFUNDIDADE 3D (TILT, PARALLAX E REVELAÇÃO)
-        ===================================================================== */
-        (function iniciarEfeito3DProfundidade() {
-            const reduzMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (reduzMovimento) return;
-
-            function vincularTilt3D(el, maxTilt, elevacaoZ) {
-                if (!el || el.dataset.tilt3dAtivo === '1') return;
-                el.dataset.tilt3dAtivo = '1';
-
-                el.addEventListener('mousemove', function(e) {
-                    const rect = el.getBoundingClientRect();
-                    if (!rect.width || !rect.height) return;
-                    const px = (e.clientX - rect.left) / rect.width;
-                    const py = (e.clientY - rect.top) / rect.height;
-                    const rotY = ((px - 0.5) * 2 * maxTilt).toFixed(2);
-                    const rotX = ((0.5 - py) * 2 * maxTilt).toFixed(2);
-
-                    el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-                    el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-                    el.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(${elevacaoZ}px)`;
-                });
-
-                el.addEventListener('mouseleave', function() {
-                    el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
-                });
-            }
-
-            function aplicar3DNosElementos() {
-                document.querySelectorAll('.service-card').forEach(card => vincularTilt3D(card, 9, 14));
-                document.querySelectorAll('.horarios-box').forEach(box => vincularTilt3D(box, 5, 10));
-                document.querySelectorAll('.form-agendamento').forEach(formBox => vincularTilt3D(formBox, 4.5, 16));
-                document.querySelectorAll('.kbs-card-claro').forEach(kCard => vincularTilt3D(kCard, 3, 8));
-
-                const observer = new IntersectionObserver((entries) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('visivel-3d');
-                            observer.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: 0.12 });
-
-                document.querySelectorAll('.section, .service-card, .horarios-box').forEach(sec => {
-                    if (!sec.dataset.reveal3dInit) {
-                        sec.dataset.reveal3dInit = '1';
-                        sec.classList.add('reveal-3d');
-                        observer.observe(sec);
-                    }
-                });
-            }
-
-            // Parallax sutil de profundidade no Hero e no Vídeo de Fundo
-            const heroContent = document.querySelector('.hero-content');
-            const bgVideo = document.getElementById('bg-video');
-            window.addEventListener('mousemove', function(e) {
-                const nx = (e.clientX / window.innerWidth) - 0.5;
-                const ny = (e.clientY / window.innerHeight) - 0.5;
-                if (heroContent && window.scrollY < 450) {
-                    heroContent.style.transform = `perspective(1200px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg)`;
-                }
-                if (bgVideo) {
-                    const px = (-nx * 12).toFixed(1);
-                    const py = (-ny * 12).toFixed(1);
-                    bgVideo.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.08)`;
-                }
-            }, { passive: true });
-
-            // Observa cards de serviços e galeria carregados dinamicamente via API
-            const mutObserver = new MutationObserver(() => {
-                aplicar3DNosElementos();
-            });
-            mutObserver.observe(document.body, { childList: true, subtree: true });
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', aplicar3DNosElementos);
-            } else {
-                aplicar3DNosElementos();
-            }
-        })();
-    </script>
+      clearTimeout(_timerConsultaClienteIndex);
+      if (v.length >= 10) {
+        _timerConsultaClienteIndex = setTimeout(() => {
+          verificarClienteNuvemIndex(v);
+        }, 250);
+      } else {
+        _ultimoTelConsultadoIndex = "";
+        const statusEl = document.getElementById('statusClienteIndex');
+        if (statusEl) statusEl.textContent = "";
+      }
+    }
+  </script>
 </body>
 </html>
