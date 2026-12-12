@@ -961,7 +961,7 @@
     footer {
       background-color: rgba(0, 0, 0, 0.55);
       text-align: center;
-      padding: 28px 20px;
+      padding: 28px 20px 84px 20px;
       border-top: 1px solid color-mix(in srgb, var(--cor-principal) 24%, transparent);
       color: #e2e8f0;
       position: relative;
@@ -1382,30 +1382,7 @@
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
     const LOGO_PADRAO_URL = 'https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u';
 
-    // === BOTÃO SUPER DISCRETO DE TELA CHEIA (APENAS PARA O DONO) ===
-    function alternarTelaCheiaDiscreto() {
-      const el = document.documentElement;
-      if (!document.fullscreenElement) {
-        if (el.requestFullscreen) {
-          el.requestFullscreen().catch(() => {});
-        } else if (el.webkitRequestFullscreen) {
-          el.webkitRequestFullscreen();
-        }
-      } else {
-        if (document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-      }
-    }
 
-    document.addEventListener('keydown', function(e) {
-      if (e.altKey && (e.key === 'f' || e.key === 'F')) {
-        e.preventDefault();
-        alternarTelaCheiaDiscreto();
-      }
-    });
 
     function esconderSplashComSeguranca() {
       const splash = document.getElementById('splash-screen');
