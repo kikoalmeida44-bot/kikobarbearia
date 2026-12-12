@@ -72,6 +72,37 @@
       background-color: #050505;
     }
 
+    /* BOTÃO VISÍVEL DE TELA CHEIA */
+    .btn-fullscreen-flutuante {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 1005;
+      background: rgba(5, 5, 5, 0.78);
+      color: var(--cor-principal);
+      border: 1px solid color-mix(in srgb, var(--cor-principal) 65%, transparent);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.72em;
+      font-weight: 800;
+      font-family: var(--fonte-principal);
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-fullscreen-flutuante:hover {
+      background: var(--cor-principal);
+      color: #050505;
+    }
+
+    body.tema-claro-ativo .btn-fullscreen-flutuante {
+      background: #ffffff;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+
     /* TELA DE INICIALIZAÇÃO RÁPIDA (NÃO TRAVA CLIQUE) */
     #splash-screen {
       position: fixed;
@@ -989,6 +1020,13 @@
     }
 
     @media (max-width: 860px) {
+      .btn-fullscreen-flutuante {
+        top: 8px;
+        right: 8px;
+        padding: 4px 9px;
+        font-size: 0.66em;
+      }
+
       .kbs-grid-2,
       .kbs-grid-3 {
         grid-template-columns: 1fr;
@@ -1038,6 +1076,9 @@
   </style>
 </head>
 <body>
+
+  <!-- BOTÃO VISÍVEL DE TELA CHEIA -->
+  <button type="button" id="btnTelaCheia" class="btn-fullscreen-flutuante" onclick="alternarTelaCheiaIndex()">⛶ Tela Cheia</button>
 
   <!-- TELA DE INICIALIZAÇÃO RÁPIDA -->
   <div id="splash-screen" onclick="esconderSplashComSeguranca()">
@@ -1376,14 +1417,36 @@
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
     const LOGO_PADRAO_URL = 'https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u';
 
-    // === FULLSCREEN API LEVE E NÃO BLOQUEANTE (PRIMEIRA INTERAÇÃO) ===
-    function ativarTelaCheiaIndex() {
+    // === FULLSCREEN API COM BOTÃO VISÍVEL + PRIMEIRA INTERAÇÃO ===
+    function atualizarTextoBotaoTelaCheia() {
+      const btn = document.getElementById('btnTelaCheia');
+      if (!btn) return;
+      const emTelaCheia = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      btn.textContent = emTelaCheia ? '✕ Sair Tela Cheia' : '⛶ Tela Cheia';
+    }
+
+    function alternarTelaCheiaIndex() {
       const el = document.documentElement;
-      if (!document.fullscreenElement && el.requestFullscreen) {
-        el.requestFullscreen().catch(() => {});
+      const emTelaCheia = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!emTelaCheia) {
+        if (el.requestFullscreen) {
+          el.requestFullscreen().then(atualizarTextoBotaoTelaCheia).catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+          atualizarTextoBotaoTelaCheia();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().then(atualizarTextoBotaoTelaCheia).catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+          atualizarTextoBotaoTelaCheia();
+        }
       }
     }
-    document.addEventListener('pointerdown', ativarTelaCheiaIndex, { once: true, passive: true });
+
+    document.addEventListener('fullscreenchange', atualizarTextoBotaoTelaCheia);
+    document.addEventListener('webkitfullscreenchange', atualizarTextoBotaoTelaCheia);
 
     function esconderSplashComSeguranca() {
       const splash = document.getElementById('splash-screen');
