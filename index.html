@@ -1376,6 +1376,15 @@
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
     const LOGO_PADRAO_URL = 'https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u';
 
+    // === FULLSCREEN API LEVE E NÃO BLOQUEANTE (PRIMEIRA INTERAÇÃO) ===
+    function ativarTelaCheiaIndex() {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      }
+    }
+    document.addEventListener('pointerdown', ativarTelaCheiaIndex, { once: true, passive: true });
+
     function esconderSplashComSeguranca() {
       const splash = document.getElementById('splash-screen');
       if (splash && !splash.classList.contains('oculto')) {
