@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Kiko Barbearia | Estilo e Tradição</title>
 
   <!-- Preconnect para carregar fontes e imagens mais rápido -->
@@ -62,13 +62,19 @@
       scroll-behavior: smooth;
     }
 
-    body {
-      font-family: var(--fonte-principal);
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100%;
       margin: 0;
       padding: 0;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: var(--fonte-principal);
       color: #ffffff;
       line-height: 1.6;
-      overflow-x: hidden;
       background-color: #050505;
     }
 
