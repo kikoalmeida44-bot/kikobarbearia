@@ -395,26 +395,6 @@
         .st-receber { background: var(--receber-bg); color: var(--receber-tx); border-left-color: var(--receber-tx); }
         .st-concluido { background: var(--concluido-bg); color: var(--concluido-tx); border-left-color: var(--concluido-tx); }
         .st-cancelado { background: var(--cancelado-bg); color: var(--cancelado-tx); border-left-color: var(--cancelado-tx); text-decoration: line-through; opacity: 0.78; }
-        .pe-card-fechado {
-            background: rgba(239, 68, 68, 0.14);
-            color: #fca5a5;
-            border-left: 4px solid #ef4444;
-            border-radius: 6px;
-            padding: 4px 7px;
-            font-size: 0.69rem;
-            font-weight: 700;
-            margin-top: 2px;
-            pointer-events: none;
-        }
-        .pe-celula-fechada {
-            background: repeating-linear-gradient(
-                -45deg,
-                rgba(239, 68, 68, 0.06),
-                rgba(239, 68, 68, 0.06) 8px,
-                rgba(239, 68, 68, 0.13) 8px,
-                rgba(239, 68, 68, 0.13) 16px
-            );
-        }
 
         .master-barber-card { background: linear-gradient(135deg, #1a1a1a, #2a2211); border: 1px dashed #ffd700; border-radius: 6px; padding: 15px; margin-bottom: 20px; }
         .master-title { color: #ffd700; font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -1818,54 +1798,6 @@
             document.getElementById(id).style.display = "none";
         }
 
-                function peEstimarDuracaoMinutos(item, servicoTexto) {
-            const rawDur = item && (item.duracao_total ?? item.duracao ?? item.minutos ?? item.tempo);
-            const parsedNum = parseInt(rawDur, 10);
-            if (!isNaN(parsedNum) && parsedNum > 0) return parsedNum;
-
-            const txt = String(servicoTexto || (item && item.servico) || "").trim();
-            const lower = txt.toLowerCase();
-
-            // Verifica quantidade no início, ex: "3 corte masculino" ou "2x barba"
-            let qtd = 1;
-            const matchQtd = lower.match(/^(\d+)\s*(?:x|\s+)/);
-            if (matchQtd) {
-                const n = parseInt(matchQtd[1], 10);
-                if (n > 0 && n <= 20) qtd = n;
-            }
-
-            let durBase = 20;
-            if (Array.isArray(window.peServicosCache) && window.peServicosCache.length > 0) {
-                const servLimpo = lower.replace(/^\d+\s*(?:x|\s+)/, "").trim();
-                const matchServ = window.peServicosCache.find(s => {
-                    const sn = (s.nome || "").toLowerCase();
-                    return sn && (lower.includes(sn) || (servLimpo && sn.includes(servLimpo)));
-                });
-                if (matchServ && matchServ.duracao) {
-                    durBase = parseInt(matchServ.duracao, 10) || 20;
-                }
-            }
-
-            // Se não encontrou serviço cadastrado mas há quantidade > 1 (ex: "3 corte masculino"), cada corte padrão = 20 min
-            if (qtd > 1 && durBase === 20) {
-                return qtd * 20;
-            }
-            return Math.max(20, durBase * qtd);
-        }
-
-        function peHoraParaMinutos(hhmm) {
-            const m = String(hhmm || "").match(/^(\d{2}):(\d{2})$/);
-            if (!m) return null;
-            return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
-        }
-
-        function peMinutosParaHora(mins) {
-            const norm = ((mins % 1440) + 1440) % 1440;
-            const h = String(Math.floor(norm / 60)).padStart(2, "0");
-            const min = String(norm % 60).padStart(2, "0");
-            return `${h}:${min}`;
-        }
-
         function peMapearStatusUi(statusPlanilha) {
             const st = (statusPlanilha || "").toString().trim().toLowerCase();
             if (st === "concluído" || st === "concluido" || st === "pago" || st === "finalizado") return "concluido";
@@ -1959,26 +1891,17 @@
                         }
                     });
 
-                    alvo.agendamentos = dash.agenda.map((item, idx) => {
-                        const horaIni = (item.hora || "").substring(0, 5);
-                        const servStr = (item.servico || "Atendimento").toString().trim();
-                        const durMin = peEstimarDuracaoMinutos(item, servStr);
-                        const minIni = peHoraParaMinutos(horaIni);
-                        const horaFim = minIni !== null ? peMinutosParaHora(minIni + durMin) : "";
-                        return {
-                            id: `ag-${item.data}-${horaIni}-${idx}`,
-                            data: item.data,
-                            hora: horaIni,
-                            duracao: durMin,
-                            horaFim: horaFim,
-                            profNome: (item.profissional || "Equipe").toString().trim(),
-                            cliente: (item.nome || "Cliente").toString().trim(),
-                            telefone: (item.telefone || "").toString().trim(),
-                            servico: servStr,
-                            valor: Number(item.valor_total) || 0,
-                            status: peMapearStatusUi(item.status)
-                        };
-                    });
+                    alvo.agendamentos = dash.agenda.map((item, idx) => ({
+                        id: `ag-${item.data}-${item.hora}-${idx}`,
+                        data: item.data,
+                        hora: (item.hora || "").substring(0, 5),
+                        profNome: (item.profissional || "Equipe").toString().trim(),
+                        cliente: (item.nome || "Cliente").toString().trim(),
+                        telefone: (item.telefone || "").toString().trim(),
+                        servico: (item.servico || "Atendimento").toString().trim(),
+                        valor: Number(item.valor_total) || 0,
+                        status: peMapearStatusUi(item.status)
+                    }));
                 }
 
                 if (listaProfs.length > 0) alvo.profissionais = listaProfs;
@@ -2229,31 +2152,9 @@
             });
             headerHtml += `</div>`;
 
-            // Calcula slots extras cobertos pela duração dos agendamentos ativos (não cancelados)
-            const slotsBloqueadosPorDuracao = [];
-            const horasExpandidas = [];
-            agsFiltrados.forEach(a => {
-                if (a.status === "cancelado") return;
-                const minIni = peHoraParaMinutos(a.hora);
-                const durMin = parseInt(a.duracao, 10) || peEstimarDuracaoMinutos(a, a.servico);
-                if (minIni === null || durMin <= 20) return;
-                for (let offset = 20; offset < durMin; offset += 20) {
-                    const hSlot = peMinutosParaHora(minIni + offset);
-                    horasExpandidas.push(hSlot);
-                    slotsBloqueadosPorDuracao.push({
-                        horaSlot: hSlot,
-                        profNome: a.profNome || "Equipe",
-                        cliente: a.cliente,
-                        servico: a.servico,
-                        duracao: durMin
-                    });
-                }
-            });
-
             const horariosUnificados = Array.from(new Set([
                 ...PE_HORARIOS,
-                ...agsFiltrados.map(a => a.hora).filter(h => /^\d{2}:\d{2}$/.test(h)),
-                ...horasExpandidas.filter(h => /^\d{2}:\d{2}$/.test(h))
+                ...agsFiltrados.map(a => a.hora).filter(h => /^\d{2}:\d{2}$/.test(h))
             ])).sort();
 
             corpoHtml = `<div class="pe-corpo-horarios" style="grid-template-columns:${templateCols}">
@@ -2261,41 +2162,22 @@
                     ${horariosUnificados.map(h => `<div class="pe-slot-hora-label">${h}</div>`).join("")}
                 </div>`;
 
-            function pertenceAoProfissional(pAgRaw, p, profIdx) {
-                const pAg = (pAgRaw || "Equipe").toLowerCase();
-                if (pAg === p.nome.toLowerCase()) return true;
-                if (profIdx === 0 && !profs.some(pr => pr.nome.toLowerCase() === pAg)) return true;
-                return false;
-            }
-
             profs.forEach((p, profIdx) => {
                 corpoHtml += `<div class="pe-coluna-prof">`;
                 horariosUnificados.forEach(h => {
                     const cardsSlot = agsFiltrados.filter(a => {
                         if (a.hora !== h) return false;
-                        return pertenceAoProfissional(a.profNome, p, profIdx);
+                        const pAg = (a.profNome || "Equipe").toLowerCase();
+                        if (pAg === p.nome.toLowerCase()) return true;
+                        if (profIdx === 0 && !profs.some(pr => pr.nome.toLowerCase() === pAg)) return true;
+                        return false;
                     });
-
-                    const bloqueiosSlot = slotsBloqueadosPorDuracao.filter(b => {
-                        if (b.horaSlot !== h) return false;
-                        return pertenceAoProfissional(b.profNome, p, profIdx);
-                    });
-
-                    const temBloqueio = bloqueiosSlot.length > 0;
                     corpoHtml += `
-                        <div class="pe-celula-slot ${temBloqueio ? "pe-celula-fechada" : ""}" onclick="peAbrirModal('peModalAgendamento', '${p.nome.replace(/'/g, "\'")}', '${h}')" title="Clique para agendar ou encaixar às ${h} com ${p.nome}">
-                            ${cardsSlot.map(c => {
-                                const durExib = parseInt(c.duracao, 10) || peEstimarDuracaoMinutos(c, c.servico);
-                                const faixaHora = c.horaFim ? `${c.hora}–${c.horaFim}` : c.hora;
-                                return `
+                        <div class="pe-celula-slot" onclick="peAbrirModal('peModalAgendamento', '${p.nome.replace(/'/g, "\'")}', '${h}')" title="Clique para agendar às ${h} com ${p.nome}">
+                            ${cardsSlot.map(c => `
                                 <div class="pe-card-ag st-${c.status}" onclick="peAlternarStatusAgendamento('${c.id}', event)" title="Clique para concluir ou cancelar na planilha">
-                                    <span class="cliente-nome">${faixaHora} • ${c.cliente}</span>
-                                    <span class="servico-meta">${c.servico} • ${durExib} min • R$ ${Number(c.valor).toFixed(0)}</span>
-                                </div>`;
-                            }).join("")}
-                            ${bloqueiosSlot.map(b => `
-                                <div class="pe-card-fechado">
-                                    🔒 Fechado (${b.duracao} min) • ${b.cliente}
+                                    <span class="cliente-nome">${c.hora} - ${c.cliente}</span>
+                                    <span class="servico-meta">${c.servico} • R$ ${Number(c.valor).toFixed(0)}</span>
                                 </div>
                             `).join("")}
                         </div>`;
@@ -2889,11 +2771,11 @@ ${subtitulo}
 
 👉 *${chamada}:* ${linkSite}`;
 
+            localStorage.setItem('kbs_arte_disparo_base64', window.arteProntaParaEnvio);
+            localStorage.setItem('kbs_arte_disparo_legenda', window.legendaArtePronta);
             fecharModal('modal-criador-posts');
             if (MODO_MESTRE_ATIVO) {
                 abrirDisparadorMestre();
-                const elMsg = document.getElementById('mestre-msg-texto');
-                if (elMsg) elMsg.value = window.legendaArtePronta;
             } else {
                 window.open(`https://wa.me/?text=${encodeURIComponent(window.legendaArtePronta)}`, '_blank');
             }
@@ -3229,39 +3111,10 @@ ${subtitulo}
         }
 
         function abrirDisparadorMestre() {
-            let modal = document.getElementById('modal-disparador-mestre');
-            if (!modal) {
-                modal = document.createElement('div');
-                modal.id = 'modal-disparador-mestre';
-                modal.className = 'modal';
-                modal.innerHTML = `
-                    <div class="modal-content" style="border-color: #25D366;">
-                        <h2 class="modal-title" style="color: #25D366;">📢 Disparador de Mensagens (Unidades)</h2>
-                        <div class="input-group">
-                            <label>Destino do Envio:</label>
-                            <select id="mestre-destino-select">
-                                <option value="todos">🌐 Todas as Unidades Cadastradas</option>
-                                <option value="vencidos">⚠️ Apenas Unidades Vencidas / Atenção</option>
-                                <option value="ativos">✅ Apenas Unidades Ativas</option>
-                            </select>
-                        </div>
-                        <div class="input-group">
-                            <label>Mensagem:</label>
-                            <textarea id="mestre-msg-texto" rows="5" placeholder="Digite a mensagem para enviar às unidades..."></textarea>
-                        </div>
-                        <button type="button" class="action-btn" style="background: #25D366; color: #000;" onclick="executarDisparoMestre()">🚀 Abrir Disparos no WhatsApp</button>
-                        <button type="button" class="close-btn" onclick="fecharModal('modal-disparador-mestre')">Fechar</button>
-                    </div>
-                `;
-                document.body.appendChild(modal);
-            }
-            abrirModal('modal-disparador-mestre');
-        }
-
-        function executarDisparoMestre() {
-            const msg = document.getElementById('mestre-msg-texto').value.trim();
-            if (!msg) { alert("Digite uma mensagem para disparar!"); return; }
-            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+            localStorage.setItem('kbs_mestre_autorizado', 'true');
+            localStorage.setItem('kbs_script_url', SCRIPT_URL);
+            localStorage.setItem('kbs_id_origem', idBarbearia);
+            window.open('disparador.html', '_blank');
         }
 
         window.onload = function() {
@@ -3304,80 +3157,114 @@ ${subtitulo}
             });
         }
 
-        function carregarListaBarbeariasMaster() {
+        async function carregarListaBarbeariasMaster() {
             if (!MODO_MESTRE_ATIVO) return;
             const container = document.getElementById('lista-barbearias-saas');
-            fetch(SCRIPT_URL + "?acao=listar_barbearias")
-                .then(res => res.json())
-                .then(lista => {
-                    if (!lista || lista.length === 0) {
-                        container.innerHTML = "<p style='font-size:0.75rem; color:#888;'>Nenhuma unidade registada.</p>";
-                        return;
-                    }
-                    let html = "";
-                    lista.forEach(b => {
-                        const statusColor = b.status === 'Ativo' ? '#28a745' : '#ff4c4c';
-                        html += `
-                            <div style="background: #111; border: 1px solid #333; padding: 10px; border-radius: 4px; margin-bottom: 8px; font-size: 0.75rem;">
-                                <div style="display:flex; justify-content:space-between; align-items:center;">
-                                    <div>
-                                        <strong style="color: #fff;">${b.nome}</strong> <span style="color:#888;">(${b.id})</span><br>
-                                        <span style="color: ${statusColor}; font-weight:bold;">${b.status}</span> • Vence: ${b.vencimento}
-                                    </div>
-                                    <div>
-                                        <button type="button" onclick="renovarBarbeariaMaster('${b.id}')" style="background: #28a745; color: white; border: none; padding: 5px 8px; border-radius: 3px; cursor: pointer; font-weight: bold;">+30 Dias</button>
-                                    </div>
-                                </div>
+            try {
+                const res = await fetch(SCRIPT_URL + '?acao=listar_barbearias');
+                const barbearias = await res.json();
+                container.innerHTML = '';
+                if (barbearias && barbearias.length > 0) {
+                    barbearias.forEach(b => {
+                        const st = String(b.status || 'ativo').toLowerCase();
+                        const ativo = st !== "bloqueado" && st !== "bloqueio";
+                        const urlPainelUnidade = (b.id === 'kiko_barb' || b.id === 'kiko_barberia') ? `admin.html?id=${b.id}` : `https://${b.id}.kikobarbearia.com.br/admin.html`;
+                        
+                        let labelPlano = '';
+                        if (b.id === 'kiko_barb' || b.id === 'kiko_barberia') {
+                            labelPlano = '<span style="color:#ffd700;">👑 Master Vitalício</span>';
+                        } else if (!ativo) {
+                            labelPlano = '<span style="color:#ff4c4c;">🔒 Bloqueado / Vencido</span>';
+                        } else if (st === 'trial') {
+                            labelPlano = `<span style="color:#00bfff;">🎁 Teste 7 Dias (Vence: ${b.vencimento || '-'})</span>`;
+                        } else {
+                            labelPlano = `<span style="color:#28a745;">✅ Ativo (Vence: ${b.vencimento || '-'})</span>`;
+                        }
+
+                        const div = document.createElement('div');
+                        div.className = 'linha-item';
+                        div.style.flexWrap = 'wrap';
+                        div.style.gap = '8px';
+                        div.innerHTML = `
+                            <div style="flex: 1; min-width: 170px;">
+                                <strong>${b.nome}</strong>
+                                <br><span style="font-size:0.65rem; color:#aaa;">ID: ${b.id} | ${labelPlano}</span>
+                            </div>
+                            <div style="display:flex; gap:5px; flex-wrap: wrap;">
+                                <a href="${urlPainelUnidade}" style="background:#00bfff; color:#000; padding:5px 8px; border-radius:4px; font-size:0.65rem; font-weight:bold; text-decoration:none;">Aceder</a>
+                                ${b.id !== 'kiko_barb' && b.id !== 'kiko_barberia' ? `<button type="button" onclick="renovarAssinatura30Dias('${b.id}', '${b.nome}')" style="background:#25D366; color:#000; border:none; padding:5px 8px; border-radius:4px; font-size:0.65rem; font-weight:bold; cursor:pointer;">💳 +30 Dias</button>` : ''}
+                                <button type="button" onclick="alternarBloqueio('${b.id}', '${ativo ? 'bloqueado' : 'ativo'}')" style="background:${ativo ? '#ff4c4c' : '#28a745'}; color:#fff; border:none; padding:5px 8px; border-radius:4px; font-size:0.65rem; font-weight:bold; cursor:pointer;">${ativo ? 'Bloquear' : 'Ativar'}</button>
+                                <button type="button" onclick="excluirBarbearia('${b.id}')" style="background:#8b0000; color:#fff; border:none; padding:5px 8px; border-radius:4px; font-size:0.65rem; font-weight:bold; cursor:pointer;">🗑️</button>
                             </div>
                         `;
+                        container.appendChild(div);
                     });
-                    container.innerHTML = html;
-                })
-                .catch(() => {
-                    container.innerHTML = "<p style='font-size:0.75rem; color:#ff4c4c;'>Erro ao carregar unidades.</p>";
-                });
+                } else {
+                    container.innerHTML = '<p style="font-size:0.75rem; color:#888;">Nenhuma unidade registada.</p>';
+                }
+            } catch (e) {
+                container.innerHTML = '<p style="font-size:0.75rem; color:#ff4c4c;">Erro ao carregar lista.</p>';
+            }
         }
 
-        function salvarNovaBarbearia() {
-            const idNova = document.getElementById('nova-id-barbearia').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-            const nomeNova = document.getElementById('novo-nome-barbearia').value.trim();
-            const senhaNova = document.getElementById('nova-senha-barbearia').value.trim();
-            if (!idNova || !nomeNova || !senhaNova) { alert("Preencha todos os campos!"); return; }
-
-            const fd = new URLSearchParams();
-            fd.append('acao', 'cadastrar_barbearia');
-            fd.append('id_barbearia', idNova);
-            fd.append('nome_barbearia', nomeNova);
-            fd.append('senha', senhaNova);
-
-            fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === 'sucesso') {
-                        alert("Unidade criada com 7 dias de teste grátis!");
-                        fecharModal('modal-nova-barbearia');
-                        carregarListaBarbeariasMaster();
-                    } else {
-                        alert("Erro: " + data.msg);
-                    }
-                });
-        }
-
-        function renovarBarbeariaMaster(idAlvo) {
-            if (!confirm("Confirma a renovação por +30 dias para a unidade [" + idAlvo + "]?")) return;
+        async function renovarAssinatura30Dias(idB, nomeB) {
+            if (!confirm(`Confirmar pagamento de ${VALOR_MENSALIDADE_SAAS} e liberar +30 dias de acesso para "${nomeB}" (${idB})?`)) return;
             const fd = new URLSearchParams();
             fd.append('acao', 'renovar_assinatura');
-            fd.append('id_barbearia', idAlvo);
+            fd.append('id_barbearia', idB);
             fd.append('dias', '30');
+            try {
+                const res = await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() });
+                const data = await res.json();
+                if (data.status === 'sucesso') {
+                    alert(`✅ Assinatura renovada com sucesso!
+Novo vencimento de ${nomeB}: ${data.novo_vencimento}`);
+                } else {
+                    alert(data.msg || 'Renovação enviada!');
+                }
+            } catch (e) {
+                alert('✅ Comando de renovação (+30 dias) enviado!');
+            }
+            carregarListaBarbeariasMaster();
+        }
 
-            fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === 'sucesso') {
-                        alert("Renovado por +30 dias! Novo vencimento: " + data.novo_vencimento);
-                        carregarListaBarbeariasMaster();
-                    }
-                });
+        async function alternarBloqueio(idB, novoStatus) {
+            if (!confirm(`Deseja alterar o status da unidade ${idB} para ${novoStatus}?`)) return;
+            const fd = new URLSearchParams();
+            fd.append('acao', 'mudar_status_barbearia');
+            fd.append('id_barbearia', idB);
+            fd.append('status', novoStatus);
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' });
+            alert('Atualizado com sucesso!');
+            carregarListaBarbeariasMaster();
+        }
+
+        async function excluirBarbearia(idDaBarbearia) {
+            if (confirm("Tem certeza que quer DELETAR esta unidade? Todos os dados vão desaparecer e não tem como voltar atrás!")) {
+                const fd = new URLSearchParams();
+                fd.append('acao', 'excluir_barbearia');
+                fd.append('id_barbearia', idDaBarbearia);
+                await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' });
+                alert('Unidade excluída com sucesso!');
+                carregarListaBarbeariasMaster();
+            }
+        }
+
+        async function salvarNovaBarbearia() {
+            const idB = document.getElementById('nova-id-barbearia').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+            const nomeB = document.getElementById('novo-nome-barbearia').value.trim();
+            const senhaB = document.getElementById('nova-senha-barbearia').value.trim();
+            if (!idB || !nomeB || !senhaB) return alert("Preencha todos os campos!");
+            const fd = new URLSearchParams();
+            fd.append('acao', 'criar_barbearia');
+            fd.append('id_barbearia', idB);
+            fd.append('nome', nomeB);
+            fd.append('senha', senhaB);
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' });
+            alert(`Unidade criada com 7 dias grátis!
+Link do cliente: https://${idB}.kikobarbearia.com.br`);
+            fecharModal('modal-nova-barbearia');
+            carregarListaBarbeariasMaster();
         }
 
         function atualizarBannerAssinatura(dados) {
