@@ -42,13 +42,14 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--fonte-principal); }
-        body { background-color: #0d0d0d; color: #ffffff; display: flex; justify-content: center; min-height: 100vh; padding: 20px 10px; position: relative; }
+        body { background-color: #0d0d0d; color: #ffffff; display: flex; justify-content: center; min-height: 100vh; padding: 0; margin: 0; position: relative; overflow-x: hidden; }
         
-        .admin-container { width: 100%; max-width: 520px; background-color: #0d0d0d; border: 1px solid var(--cor-principal); border-radius: 8px; padding: 20px; display: block; }
+        .admin-container { width: 100%; max-width: 100%; min-height: 100vh; background-color: #0d0d0d; border: none; border-radius: 0; padding: 16px 20px; display: block; }
         
         @media (min-width: 768px) {
-            .admin-container { max-width: 1280px; }
+            .admin-container { width: 100%; max-width: 100%; padding: 20px 32px; }
             .dashboard-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            .pe-grade-colunas { min-width: 100% !important; }
         }
 
         h1.logo { text-align: center; color: var(--cor-principal); font-size: 1.2rem; letter-spacing: 2px; margin-bottom: 18px; text-transform: uppercase; }
@@ -455,9 +456,29 @@
     </style>
 </head>
 <body>
+    <!-- VISUALIZADOR INTEGRADO DO SITE NORMAL (SEM TARJA BRANCA DO NAVEGADOR) -->
+    <div id="apk-site-integrado-view" style="display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; background: #0d0d0d; z-index: 99999; flex-direction: column;">
+        <div style="background: #111111; border-bottom: 1px solid var(--cor-principal); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px;">
+            <button type="button" onclick="fecharSiteIntegradoNoApk()" style="background: var(--cor-principal); color: #000000; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 800; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                ⬅️ Voltar ao Painel
+            </button>
+            <span id="apk-site-url-label" style="font-size: 0.75rem; color: #aaa; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+            <button type="button" onclick="recarregarSiteIntegradoNoApk()" style="background: #222; color: #fff; border: 1px solid #444; padding: 6px 10px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+                🔄 Atualizar
+            </button>
+        </div>
+        <iframe id="iframe-site-integrado" src="about:blank" style="flex: 1; width: 100%; height: 100%; border: none; background: #0d0d0d;"></iframe>
+    </div>
+
     <!-- PAINEL PRINCIPAL UNIFICADO -->
     <div class="admin-container" id="main-dashboard">
-        <h1 class="logo" id="titulo-barbearia">A Carregar...</h1>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;">
+            <div style="width: 150px;"></div>
+            <h1 class="logo" id="titulo-barbearia" style="margin-bottom: 0; flex: 1;">A Carregar...</h1>
+            <button type="button" onclick="abrirSiteIntegradoNoApk()" style="background: #171717; color: var(--cor-principal); border: 1px solid var(--cor-principal); padding: 8px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;">
+                🌐 Ver Site Normal
+            </button>
+        </div>
 
         <!-- ========================================================= -->
         <!-- ABA 1: PAINEL ADMINISTRATIVO COMPLETO                     -->
@@ -590,6 +611,7 @@
 
                 <div class="pe-topbar-left">
                     <button type="button" class="pe-btn" style="border-color: var(--cor-principal); color: var(--cor-principal);" onclick="alternarAbaPrincipal('admin')">⬅️ Voltar ao Administrativo</button>
+                    <button type="button" class="pe-btn" style="border-color: #00bfff; color: #00bfff;" onclick="abrirSiteIntegradoNoApk()">🌐 Ver Site</button>
                     <div class="pe-seletor-wrap" id="pe-seletor-empresa-master" style="display: none;">
                         <label for="peSelectEmpresa">Unidade / Empresa:</label>
                         <select id="peSelectEmpresa" onchange="peTrocarEmpresa()"></select>
@@ -1506,6 +1528,46 @@
         window.ultimoVideoBlob = null;
 
         // =========================================================================
+        // NAVEGAÇÃO INTEGRADA PARA O SITE NORMAL (SEM BARRA BRANCA CUSTOM TAB)
+        // =========================================================================
+        function abrirSiteIntegradoNoApk(urlCustom) {
+            const urlDestino = urlCustom || gerarLinkPublicoUnidade(idBarbearia);
+            const container = document.getElementById('apk-site-integrado-view');
+            const iframe = document.getElementById('iframe-site-integrado');
+            const label = document.getElementById('apk-site-url-label');
+            if (label) label.textContent = urlDestino.replace(/^https?:\/\//, '');
+            if (iframe) iframe.src = urlDestino;
+            if (container) container.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function fecharSiteIntegradoNoApk() {
+            const container = document.getElementById('apk-site-integrado-view');
+            const iframe = document.getElementById('iframe-site-integrado');
+            if (container) container.style.display = 'none';
+            if (iframe) iframe.src = 'about:blank';
+            document.body.style.overflow = '';
+        }
+
+        function recarregarSiteIntegradoNoApk() {
+            const iframe = document.getElementById('iframe-site-integrado');
+            if (iframe && iframe.src && iframe.src !== 'about:blank') {
+                iframe.src = iframe.src;
+            }
+        }
+
+        document.addEventListener('click', function(ev) {
+            const link = ev.target.closest('a[href]');
+            if (!link) return;
+            const href = link.getAttribute('href') || '';
+            if (href.includes('wa.me') || href.includes('whatsapp.com')) return;
+            if (href.includes('index.html') || (href.includes('kikobarbearia.com.br') && !href.includes('admin') && !href.includes('login'))) {
+                ev.preventDefault();
+                abrirSiteIntegradoNoApk(link.href);
+            }
+        });
+
+        // =========================================================================
         // CONTROLE DE ABAS INTERLIGADAS (PAINEL ADMIN <-> PAINEL EMPRESA)
         // =========================================================================
         function alternarAbaPrincipal(aba) {
@@ -1998,7 +2060,7 @@
                         telefone: telefone,
                         servico: servico,
                         valor_total: String(valor),
-                        duracao_total: "0",
+                        duracao_total: String(duracao),
                         profissional: profNome
                     });
                 }
@@ -3649,11 +3711,30 @@
         }
 
         async function salvarAgendamento() { 
-            const nome = document.getElementById('agend-nome').value || "Bloqueio"; const prof = document.getElementById('agend-profissional').value; const data = document.getElementById('agend-data').value; const hora = document.getElementById('agend-hora').value; const dur = document.getElementById('agend-duracao').value || 20; 
+            const nome = document.getElementById('agend-nome').value || "Bloqueio";
+            const prof = document.getElementById('agend-profissional').value || "Equipe";
+            const data = document.getElementById('agend-data').value;
+            const hora = (document.getElementById('agend-hora').value || "").substring(0, 5);
+            const dur = document.getElementById('agend-duracao').value || "20"; 
             if(!data || !hora) return alert("Preencha data e hora!"); 
-            const fd = new URLSearchParams(); fd.append('acao', 'agendar'); fd.append('id_barbearia', idBarbearia); fd.append('nome', nome); fd.append('profissional', prof); fd.append('servico', 'Manual/Bloqueio'); fd.append('data', data); fd.append('hora', hora); fd.append('duracao_total', dur); fd.append('valor_total', '0');
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
-            alert('Confirmado!'); fecharModal('modal-agendar'); atualizarPainelAdmin(); peSincronizarComGoogleScript(true);
+            const fd = new URLSearchParams();
+            fd.append('acao', 'agendar');
+            fd.append('origem', 'painel_admin');
+            fd.append('encaixe', 'true');
+            fd.append('ignorar_conflito', 'true');
+            fd.append('id_barbearia', idBarbearia);
+            fd.append('nome', nome);
+            fd.append('profissional', prof);
+            fd.append('servico', 'Manual/Bloqueio');
+            fd.append('data', data);
+            fd.append('hora', hora);
+            fd.append('duracao_total', String(dur));
+            fd.append('valor_total', '0');
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
+            alert('✅ Horário agendado e bloqueado no site e WhatsApp!');
+            fecharModal('modal-agendar');
+            atualizarPainelAdmin();
+            peSincronizarComGoogleScript(true);
         }
 
         async function abrirModalPdv() { 
