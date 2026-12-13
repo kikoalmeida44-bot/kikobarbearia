@@ -2245,32 +2245,58 @@
             function peEstimularDuracaoMinutos(agItem) {
                 if (!agItem) return 20;
                 const explicita = parseInt(agItem.duracaoMin ?? agItem.duracao_total ?? agItem.duracao ?? agItem.tempo ?? 0, 10);
-                if (!isNaN(explicita) && explicita > 0) return explicita;
-                const servLower = (agItem.servico || "").toLowerCase();
+                const servTexto = (agItem.servico || "").toString().trim();
+                const servLower = servTexto.toLowerCase();
+
+                const matchInicio = servLower.match(/^\s*(\d+)\s*(?:x\s*)?(?:(.+))$/i);
+                const matchQtdServico = servLower.match(/(\d+)\s*(?:x\b|\bcortes?\b|\bservi[cç][oa]s?\b|\bhoras?\b|\bmin(?:utos)?\b)/i);
+
+                let qtd = 1;
+                let nomeBase = servLower;
+
+                if (matchQtdServico) {
+                    qtd = Math.max(1, parseInt(matchQtdServico[1], 10) || 1);
+                } else if (matchInicio) {
+                    qtd = Math.max(1, parseInt(matchInicio[1], 10) || 1);
+                    nomeBase = (matchInicio[2] || "").trim();
+                }
+
+                let duracaoUnitaria = 20;
                 if (Array.isArray(window.peServicosCache) && window.peServicosCache.length > 0) {
-                    const partes = servLower.split("+").map(x => x.trim()).filter(Boolean);
+                    const partes = nomeBase.split("+").map(x => x.trim()).filter(Boolean);
                     if (partes.length > 0) {
                         let soma = 0;
                         let achouAlgum = false;
                         partes.forEach(pt => {
-                            const found = window.peServicosCache.find(s => (s.nome || "").toLowerCase() === pt || pt.includes((s.nome || "").toLowerCase()));
+                            const found = window.peServicosCache.find(s => {
+                                const sNome = (s.nome || "").toLowerCase().trim();
+                                return sNome === pt || pt.includes(sNome) || sNome.includes(pt);
+                            });
                             if (found) {
-                                soma += (parseInt(found.duracao, 10) || 20);
+                                soma += (parseInt(found.duracao || found.tempo, 10) || 20);
                                 achouAlgum = true;
                             }
                         });
-                        if (achouAlgum && soma > 0) return soma;
+                        if (achouAlgum && soma > 0) duracaoUnitaria = soma;
                     }
                 }
-                const matchMult = servLower.match(/(\d+)\s*(?:x|corte|cortes|servi)/);
-                if (matchMult) {
-                    const qtd = parseInt(matchMult[1], 10) || 1;
-                    return Math.max(20, qtd * 20);
+
+                if (!isNaN(explicita) && explicita > 0) {
+                    if (qtd > 1 && explicita <= duracaoUnitaria) {
+                        return qtd * explicita;
+                    }
+                    return explicita;
                 }
+
+                if (qtd > 1) {
+                    return qtd * duracaoUnitaria;
+                }
+
                 if (agItem.valor && Number(agItem.valor) >= 80) {
                     return Math.max(20, Math.round(Number(agItem.valor) / 40) * 20);
                 }
-                return 20;
+
+                return duracaoUnitaria;
             }
 
             const bloqueiosPorProf = {};
