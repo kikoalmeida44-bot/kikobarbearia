@@ -459,16 +459,6 @@
     <div class="admin-container" id="main-dashboard">
         <h1 class="logo" id="titulo-barbearia">A Carregar...</h1>
 
-        <!-- ABAS INTERLIGADAS: PAINEL ADMINISTRATIVO <-> PAINEL EMPRESA -->
-        <nav class="admin-main-tabs" aria-label="Navegação entre Painel Administrativo e Painel Empresa">
-            <button type="button" id="aba-btn-admin" class="admin-main-tab-btn active" onclick="alternarAbaPrincipal('admin')">
-                ⚙️ PAINEL ADMINISTRATIVO &amp; FINANCEIRO
-            </button>
-            <button type="button" id="aba-btn-empresa" class="admin-main-tab-btn" onclick="alternarAbaPrincipal('empresa')">
-                🏢 PAINEL EMPRESA (GRADE POR PROFISSIONAL)
-            </button>
-        </nav>
-
         <!-- ========================================================= -->
         <!-- ABA 1: PAINEL ADMINISTRATIVO COMPLETO                     -->
         <!-- ========================================================= -->
@@ -503,6 +493,16 @@
                     <button type="button" onclick="copiarLinkCliente()" style="background: #00bfff; color: #000; border: none; padding: 10px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.3s;">Copiar</button>
                 </div>
             </div>
+
+            <!-- BOTÕES DE ACESSO AO PAINEL (POSICIONADOS ABAIXO DO LINK) -->
+            <nav class="admin-main-tabs" aria-label="Navegação entre Painel Administrativo e Painel Empresa" style="margin-top: 4px; margin-bottom: 20px;">
+                <button type="button" id="aba-btn-admin" class="admin-main-tab-btn active" onclick="alternarAbaPrincipal('admin')">
+                    ⚙️ PAINEL ADMINISTRATIVO &amp; FINANCEIRO
+                </button>
+                <button type="button" id="aba-btn-empresa" class="admin-main-tab-btn" onclick="alternarAbaPrincipal('empresa')">
+                    🏢 PAINEL EMPRESA (GRADE POR PROFISSIONAL)
+                </button>
+            </nav>
 
             <!-- CONEXÃO WHATSAPP SAAS -->
             <div class="section-card" style="border-color: #ffd700; background: rgba(10,10,10,0.9); padding: 15px; border-radius: 6px; margin-bottom: 20px; text-align: center;">
@@ -590,13 +590,14 @@
                 </div>
 
                 <div class="pe-topbar-left">
-                    <div class="pe-seletor-wrap">
+                    <button type="button" class="pe-btn" style="border-color: var(--cor-principal); color: var(--cor-principal);" onclick="alternarAbaPrincipal('admin')">⬅️ Voltar ao Administrativo</button>
+                    <div class="pe-seletor-wrap" id="pe-seletor-empresa-master" style="display: none;">
                         <label for="peSelectEmpresa">Unidade / Empresa:</label>
                         <select id="peSelectEmpresa" onchange="peTrocarEmpresa()"></select>
                     </div>
                     <button type="button" class="pe-btn" onclick="peSincronizarComGoogleScript(false)">🔄 Atualizar Planilha</button>
                     <button type="button" class="pe-btn" onclick="peAbrirModal('peModalProfissional')">+ Profissional</button>
-                    <button type="button" class="pe-btn" onclick="peAbrirModal('peModalEmpresa')">+ Nova Empresa</button>
+                    <button type="button" class="pe-btn" id="pe-btn-nova-empresa-master" style="display: none;" onclick="peAbrirModal('peModalEmpresa')">+ Nova Empresa</button>
                     <button type="button" class="pe-btn pe-btn-primary" onclick="peAbrirModal('peModalAgendamento')">+ Novo Agendamento</button>
                 </div>
             </header>
@@ -1464,7 +1465,30 @@
             return `https://${idUnidade}.kikobarbearia.com.br`;
         }
 
+        function isAcessoMasterSaaS(idCheck) {
+            const val = String(idCheck || '').trim().toLowerCase();
+            return val === 'kiko_barberia' || val === 'kiko_barb' || val === 'master';
+        }
+
+        function obterIdUnidadeUrlOuHost() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const idParam = urlParams.get('id') || urlParams.get('id_barbearia');
+            if (idParam) return idParam.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+
+            const host = window.location.hostname.toLowerCase();
+            const partes = host.split('.');
+            if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && !host.endsWith('github.io') && !host.endsWith('workers.dev')) {
+                return partes[0].replace(/[^a-z0-9_-]/g, '');
+            }
+            return '';
+        }
+
+        const ID_UNIDADE_FIXO_URL = obterIdUnidadeUrlOuHost();
         let idBarbearia = detectarIdBarbeariaSaaS();
+        if (ID_UNIDADE_FIXO_URL && !isAcessoMasterSaaS(ID_UNIDADE_FIXO_URL)) {
+            idBarbearia = ID_UNIDADE_FIXO_URL;
+        }
+        const MODO_MESTRE_ATIVO = isAcessoMasterSaaS(idBarbearia) && (!ID_UNIDADE_FIXO_URL || isAcessoMasterSaaS(ID_UNIDADE_FIXO_URL));
         localStorage.setItem('id_barbearia_ativo', idBarbearia);
 
         window.todosClientes = []; 
@@ -1609,6 +1633,10 @@
         }
 
         function peTrocarEmpresa() {
+            if (!MODO_MESTRE_ATIVO) {
+                peEstado.empresaAtivaId = idBarbearia;
+                return;
+            }
             const novoId = document.getElementById("peSelectEmpresa").value;
             peEstado.empresaAtivaId = novoId;
             idBarbearia = novoId;
@@ -1623,6 +1651,21 @@
 
         function pePopularSelectEmpresas() {
             const sel = document.getElementById("peSelectEmpresa");
+            const wrap = document.getElementById("pe-seletor-empresa-master");
+            const btnNova = document.getElementById("pe-btn-nova-empresa-master");
+            if (!MODO_MESTRE_ATIVO) {
+                if (wrap) wrap.style.display = "none";
+                if (btnNova) btnNova.style.display = "none";
+                peEstado.empresaAtivaId = idBarbearia;
+                peEstado.empresas = peEstado.empresas.filter(emp => String(emp.id).toLowerCase() === String(idBarbearia).toLowerCase());
+                if (sel) {
+                    const atual = peEmpresaAtual();
+                    sel.innerHTML = `<option value="${atual.id}" selected>${atual.nome}</option>`;
+                }
+                return;
+            }
+            if (wrap) wrap.style.display = "flex";
+            if (btnNova) btnNova.style.display = "inline-flex";
             if (!sel) return;
             sel.innerHTML = peEstado.empresas.map(emp =>
                 `<option value="${emp.id}" ${emp.id === peEstado.empresaAtivaId ? "selected" : ""}>${emp.nome}</option>`
@@ -1686,7 +1729,7 @@
                 const textos = await respTextos.json();
                 const listaBarbs = await respBarbs.json();
 
-                if (Array.isArray(listaBarbs) && listaBarbs.length > 0) {
+                if (MODO_MESTRE_ATIVO && Array.isArray(listaBarbs) && listaBarbs.length > 0) {
                     listaBarbs.forEach(b => {
                         const bId = (b.id || "").toString().trim();
                         if (!bId) return;
@@ -1778,6 +1821,7 @@
 
             try {
                 const res = await peEnviarPostGas({
+                    acao: "agendar",
                     id_barbearia: emp.id,
                     data: peEstado.dataSelecionada,
                     hora: hora,
@@ -3062,15 +3106,24 @@
         }
 
         function liberarEntradaPainel() {
+            if (!MODO_MESTRE_ATIVO && ID_UNIDADE_FIXO_URL) {
+                idBarbearia = ID_UNIDADE_FIXO_URL;
+            }
             localStorage.setItem('id_barbearia_ativo', idBarbearia);
             peEstado.empresaAtivaId = idBarbearia;
+            if (!MODO_MESTRE_ATIVO) {
+                peEstado.empresas = peEstado.empresas.filter(emp => String(emp.id).toLowerCase() === String(idBarbearia).toLowerCase());
+            }
             pePopularSelectEmpresas();
             pePopularSelectsModal();
             peRenderizarPainel();
 
-            if(idBarbearia === 'kiko_barberia' || idBarbearia === 'kiko_barb') {
-                document.getElementById('painel-master-saas').style.display = 'block';
+            const cardMaster = document.getElementById('painel-master-saas');
+            if (MODO_MESTRE_ATIVO) {
+                if (cardMaster) cardMaster.style.display = 'block';
                 carregarListaBarbeariasMaster();
+            } else {
+                if (cardMaster) cardMaster.style.display = 'none';
             }
             atualizarPainelAdmin();
             verificarNotificacoesPendentes();
@@ -3114,6 +3167,7 @@
         }
 
         function selecionarUnidadeNoPainel(idB) {
+            if (!MODO_MESTRE_ATIVO) return;
             idBarbearia = idB;
             localStorage.setItem('id_barbearia_ativo', idB);
             peEstado.empresaAtivaId = idB;
