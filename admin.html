@@ -372,6 +372,38 @@
             transition: background 0.12s ease;
         }
         .pe-celula-slot:hover { background: #1d1d1d; }
+        .pe-slot-fechado {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(239, 68, 68, 0.08),
+                rgba(239, 68, 68, 0.08) 8px,
+                rgba(239, 68, 68, 0.16) 8px,
+                rgba(239, 68, 68, 0.16) 16px
+            ) !important;
+            border-bottom-color: rgba(239, 68, 68, 0.28) !important;
+        }
+        .pe-slot-fechado:hover {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(239, 68, 68, 0.14),
+                rgba(239, 68, 68, 0.14) 8px,
+                rgba(239, 68, 68, 0.24) 8px,
+                rgba(239, 68, 68, 0.24) 16px
+            ) !important;
+        }
+        .pe-badge-fechado {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(239, 68, 68, 0.20);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+        }
 
         .pe-card-ag {
             border-radius: 8px;
@@ -2168,33 +2200,112 @@
                 ...agsFiltrados.map(a => a.hora).filter(h => /^\d{2}:\d{2}$/.test(h))
             ])).sort();
 
+            // Calcula intervalos ocupados por profissional no dia (incluindo agendamentos cancelados/concluídos conforme filtro ativo)
+            function peHoraParaMinutos(hStr) {
+                const m = /^(\d{2}):(\d{2})$/.exec((hStr || "").trim());
+                if (!m) return null;
+                return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+            }
+
+            function peEstimularDuracaoMinutos(agItem) {
+                const servLower = (agItem.servico || "").toLowerCase();
+                if (Array.isArray(window.peServicosCache) && window.peServicosCache.length > 0) {
+                    const partes = servLower.split("+").map(x => x.trim()).filter(Boolean);
+                    if (partes.length > 0) {
+                        let soma = 0;
+                        let achouAlgum = false;
+                        partes.forEach(pt => {
+                            const found = window.peServicosCache.find(s => (s.nome || "").toLowerCase() === pt || pt.includes((s.nome || "").toLowerCase()));
+                            if (found) {
+                                soma += (parseInt(found.duracao, 10) || 20);
+                                achouAlgum = true;
+                            }
+                        });
+                        if (achouAlgum && soma > 0) return soma;
+                    }
+                }
+                const matchMult = servLower.match(/(\d+)\s*(?:x|corte|cortes|servi)/);
+                if (matchMult) {
+                    const qtd = parseInt(matchMult[1], 10) || 1;
+                    return Math.max(20, qtd * 20);
+                }
+                if (agItem.valor && Number(agItem.valor) >= 80) {
+                    return Math.max(20, Math.round(Number(agItem.valor) / 40) * 20);
+                }
+                return 20;
+            }
+
+            const bloqueiosPorProf = {};
+            profs.forEach((p, profIdx) => {
+                const chaveProf = p.nome.toLowerCase();
+                bloqueiosPorProf[chaveProf] = [];
+                agsFiltrados.forEach(a => {
+                    if (a.status === "cancelado" && peEstado.filtroStatus !== "cancelado") return;
+                    const pAg = (a.profNome || "Equipe").toLowerCase();
+                    const pertenceAQUI = (pAg === chaveProf) || (profIdx === 0 && !profs.some(pr => pr.nome.toLowerCase() === pAg));
+                    if (!pertenceAQUI) return;
+
+                    const iniMin = peHoraParaMinutos(a.hora);
+                    if (iniMin === null) return;
+                    const durMin = peEstimularDuracaoMinutos(a);
+                    const fimMin = iniMin + durMin;
+
+                    bloqueiosPorProf[chaveProf].push({
+                        iniMin,
+                        fimMin,
+                        ag: a
+                    });
+                });
+            });
+
             corpoHtml = `<div class="pe-corpo-horarios" style="grid-template-columns:${templateCols}">
                 <div class="pe-coluna-horas">
                     ${horariosUnificados.map(h => `<div class="pe-slot-hora-label">${h}</div>`).join("")}
                 </div>`;
 
             profs.forEach((p, profIdx) => {
+                const chaveProf = p.nome.toLowerCase();
+                const blocosProf = bloqueiosPorProf[chaveProf] || [];
                 corpoHtml += `<div class="pe-coluna-prof">`;
                 horariosUnificados.forEach(h => {
+                    const slotMin = peHoraParaMinutos(h);
                     const cardsSlot = agsFiltrados.filter(a => {
                         if (a.hora !== h) return false;
                         const pAg = (a.profNome || "Equipe").toLowerCase();
-                        if (pAg === p.nome.toLowerCase()) return true;
+                        if (pAg === chaveProf) return true;
                         if (profIdx === 0 && !profs.some(pr => pr.nome.toLowerCase() === pAg)) return true;
                         return false;
                     });
+
+                    // Verifica se este slot está dentro de algum intervalo de agendamento (mesmo que tenha iniciado no slot anterior, ex.: 19:00 com 3 cortes = 60 min -> ocupa 19:00 e 19:20)
+                    const ocupacoesCobertas = slotMin !== null
+                        ? blocosProf.filter(b => slotMin >= b.iniMin && slotMin < b.fimMin)
+                        : [];
+                    const ehFechadoPorAgendamento = ocupacoesCobertas.length > 0 && cardsSlot.length === 0;
+
+                    const classeFechado = ehFechadoPorAgendamento ? " pe-slot-fechado" : "";
+                    const tituloCelula = ehFechadoPorAgendamento
+                        ? `Horário ocupado/fechado (${h}) — clique para encaixar ou agendar por fora com ${p.nome}`
+                        : `Clique para agendar às ${h} com ${p.nome}`;
+
                     corpoHtml += `
-                        <div class="pe-celula-slot" onclick="peAbrirModal('peModalAgendamento', '${p.nome.replace(/'/g, "\'")}', '${h}')" title="Clique para agendar às ${h} com ${p.nome}">
+                        <div class="pe-celula-slot${classeFechado}" onclick="peAbrirModal('peModalAgendamento', '${p.nome.replace(/'/g, "\\'")}', '${h}')" title="${tituloCelula}">
                             ${cardsSlot.map(c => `
                                 <div class="pe-card-ag st-${c.status}" onclick="peAlternarStatusAgendamento('${c.id}', event)" title="Clique para concluir ou cancelar na planilha">
                                     <span class="cliente-nome">${c.hora} - ${c.cliente}</span>
                                     <span class="servico-meta">${c.servico} • R$ ${Number(c.valor).toFixed(0)}</span>
                                 </div>
                             `).join("")}
+                            ${ehFechadoPorAgendamento ? `
+                                <div class="pe-badge-fechado" title="Horário fechado por agendamento (${ocupacoesCobertas.map(o => o.ag.hora + ' - ' + o.ag.cliente).join(', ')})">
+                                    🔒 FECHADO • Encaixar
+                                </div>
+                            ` : ""}
                         </div>`;
                 });
                 corpoHtml += `</div>`;
-            });            corpoHtml += `</div>`;
+            });
+            corpoHtml += `</div>`;
             grade.innerHTML = headerHtml + corpoHtml;
         }
 
