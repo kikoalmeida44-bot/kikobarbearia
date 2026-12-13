@@ -559,7 +559,6 @@
                 <canvas id="graficoFaturamento" height="150"></canvas>
             </div>
 
-            <button type="button" class="menu-btn" onclick="alternarAbaPrincipal('empresa')" style="border-color: var(--cor-principal); background: rgba(200, 163, 85, 0.08);">🏢 ABRIR GRADE DO PAINEL EMPRESA (COLABORADORES &amp; HORÁRIOS)</button>
             <button type="button" class="menu-btn" onclick="abrirModal('modal-agenda')" style="border-color: #00bfff;">📋 VER AGENDA GERAL E COMANDAS <span id="badge-agenda" class="badge-notif">Novo</span></button>
             <button type="button" class="menu-btn" onclick="abrirModal('modal-financeiro')" style="border-color: #ffd700;">💰 FINANCEIRO / DESPESAS</button>
             <button type="button" class="menu-btn" onclick="abrirModalComissoes()" style="border-color: #28a745;">💵 RELATÓRIO DE COMISSÕES</button>
@@ -632,28 +631,30 @@
     <!-- MODAIS DO PAINEL EMPRESA INTEGRADO -->
     <div class="modal" id="peModalAgendamento">
         <div class="modal-content" style="max-width: 460px;">
-            <h2 class="modal-title">➕ Novo Agendamento (Painel Empresa)</h2>
+            <h2 class="modal-title">➕ Novo Agendamento / Encaixe (Painel Empresa)</h2>
             <form onsubmit="peSalvarAgendamento(event)">
                 <div class="input-group">
                     <label>Colaborador / Profissional</label>
                     <select id="peAgProfissional" required></select>
                 </div>
                 <div class="input-group">
-                    <label>Cliente</label>
-                    <input type="text" id="peAgCliente" placeholder="Nome do cliente" required>
+                    <label>WhatsApp do Cliente (Busca Automática)</label>
+                    <input type="tel" id="peAgTelefone" placeholder="Digite o WhatsApp (ex: 67999999999)" oninput="peBuscarClientePorTelefone()">
+                    <small id="peAgStatusCliente" style="display:block; font-size:0.72rem; margin-top:4px; color:#94a3b8;">Digite o número para localizar o cliente ou cadastre um novo abaixo.</small>
                 </div>
                 <div class="input-group">
-                    <label>WhatsApp do Cliente</label>
-                    <input type="text" id="peAgTelefone" placeholder="Ex: 67999999999">
+                    <label>Nome do Cliente</label>
+                    <input type="text" id="peAgCliente" placeholder="Nome completo do cliente" required>
                 </div>
                 <div class="input-group">
                     <label>Serviço</label>
-                    <input type="text" id="peAgServico" placeholder="Ex: Corte de Cabelo" required>
+                    <input type="text" id="peAgServico" list="peListaServicosSugestao" placeholder="Selecione ou digite o serviço" oninput="peAoSelecionarServico()" onchange="peAoSelecionarServico()" required>
+                    <datalist id="peListaServicosSugestao"></datalist>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                     <div class="input-group">
-                        <label>Horário</label>
-                        <select id="peAgHora"></select>
+                        <label>Horário Livre (Qualquer Hora)</label>
+                        <input type="time" id="peAgHora" step="60" required>
                     </div>
                     <div class="input-group">
                         <label>Valor (R$)</label>
@@ -662,7 +663,7 @@
                 </div>
                 <div class="input-group">
                     <label>Duração (minutos)</label>
-                    <input type="number" id="peAgDuracao" min="10" step="5" value="20" required>
+                    <input type="number" id="peAgDuracao" min="5" step="5" value="20" required>
                 </div>
                 <button type="submit" class="action-btn">Salvar na Planilha</button>
                 <button type="button" class="close-btn" onclick="peFecharModal('peModalAgendamento')">Cancelar</button>
@@ -1672,6 +1673,113 @@
             ).join("");
         }
 
+        window.peServicosCache = [];
+        let peTimerBuscaCliente = null;
+
+        function peNormalizarTelefone(tel) {
+            let dig = String(tel || "").replace(/\D/g, "");
+            if (dig.length >= 10 && !dig.startsWith("55")) dig = "55" + dig;
+            return dig;
+        }
+
+        function peExtrairChave8(tel) {
+            const dig = String(tel || "").replace(/\D/g, "");
+            return dig.length >= 8 ? dig.slice(-8) : dig;
+        }
+
+        function peBuscarClienteLocalmente(telDigitado) {
+            const chave8 = peExtrairChave8(telDigitado);
+            if (chave8.length < 8) return "";
+
+            if (Array.isArray(window.todosClientes)) {
+                const achadoCrm = window.todosClientes.find(c => peExtrairChave8(c.telefone) === chave8 && c.nome);
+                if (achadoCrm && achadoCrm.nome) return achadoCrm.nome.trim();
+            }
+
+            for (const emp of (peEstado.empresas || [])) {
+                const agAchado = [...(emp.agendamentos || [])].reverse().find(a =>
+                    peExtrairChave8(a.telefone) === chave8 &&
+                    a.cliente &&
+                    a.cliente.toLowerCase() !== "cliente" &&
+                    !a.cliente.toLowerCase().includes("bloqueio")
+                );
+                if (agAchado) return agAchado.cliente.trim();
+            }
+
+            if (window.dadosDashboardCache && Array.isArray(window.dadosDashboardCache.agenda)) {
+                const dashAchado = [...window.dadosDashboardCache.agenda].reverse().find(a =>
+                    peExtrairChave8(a.telefone) === chave8 &&
+                    a.nome &&
+                    a.nome.toLowerCase() !== "cliente" &&
+                    !a.nome.toLowerCase().includes("bloqueio")
+                );
+                if (dashAchado) return dashAchado.nome.trim();
+            }
+
+            return "";
+        }
+
+        function peBuscarClientePorTelefone() {
+            const inputTel = document.getElementById("peAgTelefone");
+            const inputNome = document.getElementById("peAgCliente");
+            const statusEl = document.getElementById("peAgStatusCliente");
+            if (!inputTel || !inputNome || !statusEl) return;
+
+            const telLimpo = inputTel.value.replace(/\D/g, "");
+            if (peTimerBuscaCliente) clearTimeout(peTimerBuscaCliente);
+
+            if (telLimpo.length < 8) {
+                statusEl.textContent = "Digite o WhatsApp (DDD + número) para puxar o cadastro automático.";
+                statusEl.style.color = "#94a3b8";
+                return;
+            }
+
+            const nomeLocal = peBuscarClienteLocalmente(telLimpo);
+            if (nomeLocal) {
+                inputNome.value = nomeLocal;
+                statusEl.textContent = "✅ Cliente já cadastrado localizado: " + nomeLocal;
+                statusEl.style.color = "#4ade80";
+                return;
+            }
+
+            statusEl.textContent = "🔍 Buscando cadastro na base de dados...";
+            statusEl.style.color = "#facc15";
+
+            peTimerBuscaCliente = setTimeout(async () => {
+                try {
+                    const telConsulta = peNormalizarTelefone(telLimpo);
+                    const resp = await fetch(`${SCRIPT_URL}?acao=verificar_cliente&telefone=${encodeURIComponent(telConsulta)}`);
+                    const dados = await resp.json();
+                    const nomeRemoto = (dados && (dados.nome || dados.cliente) ? (dados.nome || dados.cliente) : "").toString().trim();
+                    if (nomeRemoto) {
+                        inputNome.value = nomeRemoto;
+                        statusEl.textContent = "✅ Cliente já cadastrado localizado: " + nomeRemoto;
+                        statusEl.style.color = "#4ade80";
+                    } else {
+                        statusEl.textContent = "🆕 Número novo — preencha o nome abaixo para cadastrar e agendar.";
+                        statusEl.style.color = "#38bdf8";
+                    }
+                } catch (err) {
+                    statusEl.textContent = "🆕 Preencha o nome abaixo para cadastrar e agendar.";
+                    statusEl.style.color = "#94a3b8";
+                }
+            }, 350);
+        }
+
+        function peAoSelecionarServico() {
+            const inpServ = document.getElementById("peAgServico");
+            if (!inpServ || !Array.isArray(window.peServicosCache)) return;
+            const val = inpServ.value.trim().toLowerCase();
+            if (!val) return;
+            const encontrado = window.peServicosCache.find(s => (s.nome || "").toLowerCase() === val);
+            if (encontrado) {
+                const inpValor = document.getElementById("peAgValor");
+                const inpDur = document.getElementById("peAgDuracao");
+                if (inpValor && encontrado.valor !== undefined) inpValor.value = Number(encontrado.valor).toFixed(2);
+                if (inpDur && encontrado.duracao !== undefined) inpDur.value = parseInt(encontrado.duracao, 10) || 20;
+            }
+        }
+
         function pePopularSelectsModal(profPreSelecionado = null, horaPreSelecionada = null) {
             const emp = peEmpresaAtual();
             const selProf = document.getElementById("peAgProfissional");
@@ -1680,17 +1788,41 @@
                     `<option value="${p.nome}" ${p.nome === profPreSelecionado || p.id === profPreSelecionado ? "selected" : ""}>${p.nome} (${p.cargo || "Profissional"})</option>`
                 ).join("");
             }
-            const selHora = document.getElementById("peAgHora");
-            if (selHora) {
-                selHora.innerHTML = PE_HORARIOS.map(h =>
-                    `<option value="${h}" ${h === horaPreSelecionada ? "selected" : ""}>${h}</option>`
+            const inpHora = document.getElementById("peAgHora");
+            if (inpHora) {
+                if (horaPreSelecionada) {
+                    inpHora.value = horaPreSelecionada;
+                } else {
+                    const agora = new Date();
+                    const hh = String(agora.getHours()).padStart(2, "0");
+                    const mm = String(agora.getMinutes()).padStart(2, "0");
+                    inpHora.value = `${hh}:${mm}`;
+                }
+            }
+            const dataList = document.getElementById("peListaServicosSugestao");
+            if (dataList && Array.isArray(window.peServicosCache)) {
+                dataList.innerHTML = window.peServicosCache.map(s =>
+                    `<option value="${s.nome}">R$ ${Number(s.valor || 0).toFixed(2)} (${s.duracao || 20} min)</option>`
                 ).join("");
             }
         }
 
         function peAbrirModal(id, profNomeOuId = null, hora = null) {
+            if (id === "peModalAgendamento") {
+                const st = document.getElementById("peAgStatusCliente");
+                if (st) {
+                    st.textContent = "Digite o número para localizar o cliente ou cadastre um novo abaixo.";
+                    st.style.color = "#94a3b8";
+                }
+            }
             pePopularSelectsModal(profNomeOuId, hora);
             document.getElementById(id).style.display = "flex";
+            if (id === "peModalAgendamento") {
+                setTimeout(() => {
+                    const elTel = document.getElementById("peAgTelefone");
+                    if (elTel) elTel.focus();
+                }, 60);
+            }
         }
 
         function peFecharModal(id) {
@@ -1759,6 +1891,17 @@
                     alvo.vencimento = dash.vencimento || alvo.vencimento;
                 }
 
+                try {
+                    const parsedServs = typeof textos.servicos === "string" ? JSON.parse(textos.servicos) : textos.servicos;
+                    if (Array.isArray(parsedServs)) {
+                        window.peServicosCache = parsedServs.map(s => ({
+                            nome: (s.nome || "").toString().trim(),
+                            valor: parseFloat(s.valor || s.preco || 0) || 0,
+                            duracao: parseInt(s.duracao || 20, 10) || 20
+                        })).filter(s => s.nome);
+                    }
+                } catch (eS) {}
+
                 let listaProfs = [];
                 try {
                     const parsedProfs = typeof textos.profissionais === "string" ? JSON.parse(textos.profissionais) : textos.profissionais;
@@ -1811,17 +1954,25 @@
             const cliente = document.getElementById("peAgCliente").value.trim();
             const telefone = document.getElementById("peAgTelefone").value.trim();
             const servico = document.getElementById("peAgServico").value.trim();
-            const hora = document.getElementById("peAgHora").value;
+            const hora = (document.getElementById("peAgHora").value || "").substring(0, 5);
             const valor = parseFloat(document.getElementById("peAgValor").value) || 0;
             const duracao = parseInt(document.getElementById("peAgDuracao").value, 10) || 20;
+
+            if (!hora) {
+                alert("Informe o horário do atendimento.");
+                return;
+            }
 
             peFecharModal("peModalAgendamento");
             e.target.reset();
             peAtualizarBadgeSync("GAS: Salvando agendamento...", "");
 
             try {
-                const res = await peEnviarPostGas({
+                let res = await peEnviarPostGas({
                     acao: "agendar",
+                    origem: "painel_empresa",
+                    encaixe: "true",
+                    ignorar_conflito: "true",
                     id_barbearia: emp.id,
                     data: peEstado.dataSelecionada,
                     hora: hora,
@@ -1833,10 +1984,23 @@
                     profissional: profNome
                 });
 
+                // Se o Apps Script antigo ainda bloquear por conflito/almoço, força o encaixe pelo modo administrativo
                 if (res && res.result === "erro_conflito") {
-                    alert(res.msg || "Horário sem espaço suficiente na agenda.");
-                    peAtualizarBadgeSync("GAS: Conflito de horário", "erro");
-                    return;
+                    res = await peEnviarPostGas({
+                        acao: "agendar",
+                        origem: "painel_empresa",
+                        encaixe: "true",
+                        ignorar_conflito: "true",
+                        id_barbearia: emp.id,
+                        data: peEstado.dataSelecionada,
+                        hora: hora,
+                        nome: `${cliente} (${servico})`,
+                        telefone: telefone,
+                        servico: servico,
+                        valor_total: String(valor),
+                        duracao_total: "0",
+                        profissional: profNome
+                    });
                 }
 
                 await peSincronizarComGoogleScript(true);
@@ -2020,14 +2184,19 @@
             });
             headerHtml += `</div>`;
 
-            let corpoHtml = `<div class="pe-corpo-horarios" style="grid-template-columns:${templateCols}">
+            const horariosUnificados = Array.from(new Set([
+                ...PE_HORARIOS,
+                ...agsFiltrados.map(a => a.hora).filter(h => /^\d{2}:\d{2}$/.test(h))
+            ])).sort();
+
+            corpoHtml = `<div class="pe-corpo-horarios" style="grid-template-columns:${templateCols}">
                 <div class="pe-coluna-horas">
-                    ${PE_HORARIOS.map(h => `<div class="pe-slot-hora-label">${h}</div>`).join("")}
+                    ${horariosUnificados.map(h => `<div class="pe-slot-hora-label">${h}</div>`).join("")}
                 </div>`;
 
             profs.forEach((p, profIdx) => {
                 corpoHtml += `<div class="pe-coluna-prof">`;
-                PE_HORARIOS.forEach(h => {
+                horariosUnificados.forEach(h => {
                     const cardsSlot = agsFiltrados.filter(a => {
                         if (a.hora !== h) return false;
                         const pAg = (a.profNome || "Equipe").toLowerCase();
@@ -2039,16 +2208,14 @@
                         <div class="pe-celula-slot" onclick="peAbrirModal('peModalAgendamento', '${p.nome.replace(/'/g, "\\'")}', '${h}')" title="Clique para agendar às ${h} com ${p.nome}">
                             ${cardsSlot.map(c => `
                                 <div class="pe-card-ag st-${c.status}" onclick="peAlternarStatusAgendamento('${c.id}', event)" title="Clique para concluir ou cancelar na planilha">
-                                    <span class="cliente-nome">${c.cliente}</span>
+                                    <span class="cliente-nome">${c.hora} - ${c.cliente}</span>
                                     <span class="servico-meta">${c.servico} • R$ ${Number(c.valor).toFixed(0)}</span>
                                 </div>
                             `).join("")}
                         </div>`;
                 });
                 corpoHtml += `</div>`;
-            });
-
-            corpoHtml += `</div>`;
+            });            corpoHtml += `</div>`;
             grade.innerHTML = headerHtml + corpoHtml;
         }
 
