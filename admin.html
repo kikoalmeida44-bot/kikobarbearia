@@ -1956,6 +1956,8 @@
                             servico: (item.servico || "Atendimento").toString().trim(),
                             valor: Number(item.valor_total) || 0,
                             duracaoMin: duracaoFinal,
+                            durMin: duracaoFinal,
+                            duracao_total: duracaoFinal,
                             status: peMapearStatusUi(item.status)
                         };
                     });
@@ -2244,7 +2246,7 @@
 
             function peEstimularDuracaoMinutos(agItem) {
                 if (!agItem) return 20;
-                const explicita = parseInt(agItem.duracaoMin ?? agItem.duracao_total ?? agItem.duracao ?? agItem.tempo ?? 0, 10);
+                const explicita = parseInt(agItem.duracaoMin ?? agItem.durMin ?? agItem.duracao_total ?? agItem.duracao ?? agItem.tempo ?? 0, 10);
                 const servTexto = (agItem.servico || "").toString().trim();
                 const servLower = servTexto.toLowerCase();
 
@@ -2317,6 +2319,7 @@
                     bloqueiosPorProf[chaveProf].push({
                         iniMin,
                         fimMin,
+                        durMin,
                         ag: a
                     });
                 });
