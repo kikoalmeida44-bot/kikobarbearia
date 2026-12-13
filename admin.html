@@ -395,6 +395,26 @@
         .st-receber { background: var(--receber-bg); color: var(--receber-tx); border-left-color: var(--receber-tx); }
         .st-concluido { background: var(--concluido-bg); color: var(--concluido-tx); border-left-color: var(--concluido-tx); }
         .st-cancelado { background: var(--cancelado-bg); color: var(--cancelado-tx); border-left-color: var(--cancelado-tx); text-decoration: line-through; opacity: 0.78; }
+        .pe-card-fechado {
+            background: rgba(239, 68, 68, 0.14);
+            color: #fca5a5;
+            border-left: 4px solid #ef4444;
+            border-radius: 6px;
+            padding: 4px 7px;
+            font-size: 0.69rem;
+            font-weight: 700;
+            margin-top: 2px;
+            pointer-events: none;
+        }
+        .pe-celula-fechada {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(239, 68, 68, 0.06),
+                rgba(239, 68, 68, 0.06) 8px,
+                rgba(239, 68, 68, 0.13) 8px,
+                rgba(239, 68, 68, 0.13) 16px
+            );
+        }
 
         .master-barber-card { background: linear-gradient(135deg, #1a1a1a, #2a2211); border: 1px dashed #ffd700; border-radius: 6px; padding: 15px; margin-bottom: 20px; }
         .master-title { color: #ffd700; font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -1798,6 +1818,54 @@
             document.getElementById(id).style.display = "none";
         }
 
+                function peEstimarDuracaoMinutos(item, servicoTexto) {
+            const rawDur = item && (item.duracao_total ?? item.duracao ?? item.minutos ?? item.tempo);
+            const parsedNum = parseInt(rawDur, 10);
+            if (!isNaN(parsedNum) && parsedNum > 0) return parsedNum;
+
+            const txt = String(servicoTexto || (item && item.servico) || "").trim();
+            const lower = txt.toLowerCase();
+
+            // Verifica quantidade no início, ex: "3 corte masculino" ou "2x barba"
+            let qtd = 1;
+            const matchQtd = lower.match(/^(\d+)\s*(?:x|\s+)/);
+            if (matchQtd) {
+                const n = parseInt(matchQtd[1], 10);
+                if (n > 0 && n <= 20) qtd = n;
+            }
+
+            let durBase = 20;
+            if (Array.isArray(window.peServicosCache) && window.peServicosCache.length > 0) {
+                const servLimpo = lower.replace(/^\d+\s*(?:x|\s+)/, "").trim();
+                const matchServ = window.peServicosCache.find(s => {
+                    const sn = (s.nome || "").toLowerCase();
+                    return sn && (lower.includes(sn) || (servLimpo && sn.includes(servLimpo)));
+                });
+                if (matchServ && matchServ.duracao) {
+                    durBase = parseInt(matchServ.duracao, 10) || 20;
+                }
+            }
+
+            // Se não encontrou serviço cadastrado mas há quantidade > 1 (ex: "3 corte masculino"), cada corte padrão = 20 min
+            if (qtd > 1 && durBase === 20) {
+                return qtd * 20;
+            }
+            return Math.max(20, durBase * qtd);
+        }
+
+        function peHoraParaMinutos(hhmm) {
+            const m = String(hhmm || "").match(/^(\d{2}):(\d{2})$/);
+            if (!m) return null;
+            return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        }
+
+        function peMinutosParaHora(mins) {
+            const norm = ((mins % 1440) + 1440) % 1440;
+            const h = String(Math.floor(norm / 60)).padStart(2, "0");
+            const min = String(norm % 60).padStart(2, "0");
+            return `${h}:${min}`;
+        }
+
         function peMapearStatusUi(statusPlanilha) {
             const st = (statusPlanilha || "").toString().trim().toLowerCase();
             if (st === "concluído" || st === "concluido" || st === "pago" || st === "finalizado") return "concluido";
@@ -1891,17 +1959,26 @@
                         }
                     });
 
-                    alvo.agendamentos = dash.agenda.map((item, idx) => ({
-                        id: `ag-${item.data}-${item.hora}-${idx}`,
-                        data: item.data,
-                        hora: (item.hora || "").substring(0, 5),
-                        profNome: (item.profissional || "Equipe").toString().trim(),
-                        cliente: (item.nome || "Cliente").toString().trim(),
-                        telefone: (item.telefone || "").toString().trim(),
-                        servico: (item.servico || "Atendimento").toString().trim(),
-                        valor: Number(item.valor_total) || 0,
-                        status: peMapearStatusUi(item.status)
-                    }));
+                    alvo.agendamentos = dash.agenda.map((item, idx) => {
+                        const horaIni = (item.hora || "").substring(0, 5);
+                        const servStr = (item.servico || "Atendimento").toString().trim();
+                        const durMin = peEstimarDuracaoMinutos(item, servStr);
+                        const minIni = peHoraParaMinutos(horaIni);
+                        const horaFim = minIni !== null ? peMinutosParaHora(minIni + durMin) : "";
+                        return {
+                            id: `ag-${item.data}-${horaIni}-${idx}`,
+                            data: item.data,
+                            hora: horaIni,
+                            duracao: durMin,
+                            horaFim: horaFim,
+                            profNome: (item.profissional || "Equipe").toString().trim(),
+                            cliente: (item.nome || "Cliente").toString().trim(),
+                            telefone: (item.telefone || "").toString().trim(),
+                            servico: servStr,
+                            valor: Number(item.valor_total) || 0,
+                            status: peMapearStatusUi(item.status)
+                        };
+                    });
                 }
 
                 if (listaProfs.length > 0) alvo.profissionais = listaProfs;
@@ -2152,9 +2229,31 @@
             });
             headerHtml += `</div>`;
 
+            // Calcula slots extras cobertos pela duração dos agendamentos ativos (não cancelados)
+            const slotsBloqueadosPorDuracao = [];
+            const horasExpandidas = [];
+            agsFiltrados.forEach(a => {
+                if (a.status === "cancelado") return;
+                const minIni = peHoraParaMinutos(a.hora);
+                const durMin = parseInt(a.duracao, 10) || peEstimarDuracaoMinutos(a, a.servico);
+                if (minIni === null || durMin <= 20) return;
+                for (let offset = 20; offset < durMin; offset += 20) {
+                    const hSlot = peMinutosParaHora(minIni + offset);
+                    horasExpandidas.push(hSlot);
+                    slotsBloqueadosPorDuracao.push({
+                        horaSlot: hSlot,
+                        profNome: a.profNome || "Equipe",
+                        cliente: a.cliente,
+                        servico: a.servico,
+                        duracao: durMin
+                    });
+                }
+            });
+
             const horariosUnificados = Array.from(new Set([
                 ...PE_HORARIOS,
-                ...agsFiltrados.map(a => a.hora).filter(h => /^\d{2}:\d{2}$/.test(h))
+                ...agsFiltrados.map(a => a.hora).filter(h => /^\d{2}:\d{2}$/.test(h)),
+                ...horasExpandidas.filter(h => /^\d{2}:\d{2}$/.test(h))
             ])).sort();
 
             corpoHtml = `<div class="pe-corpo-horarios" style="grid-template-columns:${templateCols}">
@@ -2162,22 +2261,41 @@
                     ${horariosUnificados.map(h => `<div class="pe-slot-hora-label">${h}</div>`).join("")}
                 </div>`;
 
+            function pertenceAoProfissional(pAgRaw, p, profIdx) {
+                const pAg = (pAgRaw || "Equipe").toLowerCase();
+                if (pAg === p.nome.toLowerCase()) return true;
+                if (profIdx === 0 && !profs.some(pr => pr.nome.toLowerCase() === pAg)) return true;
+                return false;
+            }
+
             profs.forEach((p, profIdx) => {
                 corpoHtml += `<div class="pe-coluna-prof">`;
                 horariosUnificados.forEach(h => {
                     const cardsSlot = agsFiltrados.filter(a => {
                         if (a.hora !== h) return false;
-                        const pAg = (a.profNome || "Equipe").toLowerCase();
-                        if (pAg === p.nome.toLowerCase()) return true;
-                        if (profIdx === 0 && !profs.some(pr => pr.nome.toLowerCase() === pAg)) return true;
-                        return false;
+                        return pertenceAoProfissional(a.profNome, p, profIdx);
                     });
+
+                    const bloqueiosSlot = slotsBloqueadosPorDuracao.filter(b => {
+                        if (b.horaSlot !== h) return false;
+                        return pertenceAoProfissional(b.profNome, p, profIdx);
+                    });
+
+                    const temBloqueio = bloqueiosSlot.length > 0;
                     corpoHtml += `
-                        <div class="pe-celula-slot" onclick="peAbrirModal('peModalAgendamento', '${p.nome.replace(/'/g, "\'")}', '${h}')" title="Clique para agendar às ${h} com ${p.nome}">
-                            ${cardsSlot.map(c => `
+                        <div class="pe-celula-slot ${temBloqueio ? "pe-celula-fechada" : ""}" onclick="peAbrirModal('peModalAgendamento', '${p.nome.replace(/'/g, "\'")}', '${h}')" title="Clique para agendar ou encaixar às ${h} com ${p.nome}">
+                            ${cardsSlot.map(c => {
+                                const durExib = parseInt(c.duracao, 10) || peEstimarDuracaoMinutos(c, c.servico);
+                                const faixaHora = c.horaFim ? `${c.hora}–${c.horaFim}` : c.hora;
+                                return `
                                 <div class="pe-card-ag st-${c.status}" onclick="peAlternarStatusAgendamento('${c.id}', event)" title="Clique para concluir ou cancelar na planilha">
-                                    <span class="cliente-nome">${c.hora} - ${c.cliente}</span>
-                                    <span class="servico-meta">${c.servico} • R$ ${Number(c.valor).toFixed(0)}</span>
+                                    <span class="cliente-nome">${faixaHora} • ${c.cliente}</span>
+                                    <span class="servico-meta">${c.servico} • ${durExib} min • R$ ${Number(c.valor).toFixed(0)}</span>
+                                </div>`;
+                            }).join("")}
+                            ${bloqueiosSlot.map(b => `
+                                <div class="pe-card-fechado">
+                                    🔒 Fechado (${b.duracao} min) • ${b.cliente}
                                 </div>
                             `).join("")}
                         </div>`;
