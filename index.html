@@ -5,18 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Kiko Barbearia | Estilo e Tradição</title>
 
-  <!-- Preconnect para carregar fontes e imagens mais rápido -->
   <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <!-- Configuração do PWA / Aplicativo -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" type="image/jpeg">
   <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u">
   <meta name="theme-color" content="#050505">
 
-  <!-- ATIVADOR DO APLICATIVO (SERVICE WORKER) -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !window.location.hostname.includes('onecompiler')) {
       window.addEventListener('load', function() {
@@ -37,10 +34,8 @@
         }
       } catch (e) {}
     }
-
   </script>
 
-  <!-- OneSignal Web SDK Integration (carregamento leve e não bloqueante) -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -59,7 +54,6 @@
     });
   </script>
 
-  <!-- Fontes principais -->
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
   <style>
@@ -89,7 +83,6 @@
       background-color: #050505;
     }
 
-    /* TELA DE INICIALIZAÇÃO RÁPIDA (NÃO TRAVA CLIQUE) */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -130,7 +123,6 @@
       100% { transform: scale(1.04); }
     }
 
-    /* VÍDEO DE FUNDO IMERSIVO E LEVE */
     .video-background-container {
       position: fixed;
       top: 0;
@@ -584,7 +576,6 @@
       border-bottom: 1px dashed var(--cor-principal);
     }
 
-    /* FLUTUANTES PADRÃO */
     .chat-widget {
       position: fixed;
       bottom: 20px;
@@ -729,7 +720,6 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
     }
 
-    /* TEMA CLARO / KBS SISTEMA */
     body.tema-claro-ativo {
       background-color: #f4f7fb !important;
       color: #0f172a !important;
@@ -1112,14 +1102,12 @@
 </head>
 <body>
 
-  <!-- TELA DE INICIALIZAÇÃO RÁPIDA -->
   <div id="splash-screen" onclick="esconderSplashComSeguranca()">
     <div class="splash-logo-container">
       <img id="logo-splash" src="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" alt="Logo Kiko Barbearia" loading="eager" decoding="async">
     </div>
   </div>
 
-  <!-- VÍDEO DE FUNDO IMERSIVO EM TELA CHEIA -->
   <div class="video-background-container">
     <video autoplay loop muted playsinline preload="metadata" id="bg-video">
       Seu navegador não suporta vídeos em HTML5.
@@ -1153,14 +1141,12 @@
     </nav>
   </header>
 
-  <!-- BOTÃO FLUTUANTE DO WHATSAPP -->
   <div class="whatsapp-widget" id="wppWidget">
     <a id="whatsappFloatBtn" href="https://wa.me/5567999673200?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20tirar%20uma%20d%C3%BAvida." target="_blank" rel="noopener" class="whatsapp-btn-float">
       🟢 WhatsApp
     </a>
   </div>
 
-  <!-- CHAT ATENDIMENTO RÁPIDO -->
   <div class="chat-widget" id="chatWidget">
     <button type="button" class="chat-btn-toggle" onclick="alternarChat()">💬 Atendimento</button>
     <div class="chat-janela" id="chatJanela">
@@ -1183,7 +1169,6 @@
     </div>
   </div>
 
-  <!-- MODAL DEDICADO DO zap.html -->
   <div class="kbs-zap-modal-backdrop" id="kbsZapModal" onclick="if(event.target===this)kbsFecharZapModal()">
     <div class="kbs-zap-modal">
       <div style="background:linear-gradient(135deg,#075e54,#16a34a); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
@@ -1229,7 +1214,6 @@
     </div>
   </div>
 
-  <!-- APRESENTAÇÃO COMPLETA DO KBS SISTEMA -->
   <section id="kbs-sistema-showcase">
     <div class="kbs-grid-2">
       <div class="kbs-card-claro">
@@ -1331,7 +1315,6 @@
     </div>
   </section>
 
-  <!-- CONTEÚDO PADRÃO DA BARBEARIA / EMPRESAS -->
   <div id="conteudo-padrao">
     <div class="hero" id="hero-padrao">
       <div class="hero-content">
@@ -1451,8 +1434,6 @@
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
     const LOGO_PADRAO_URL = 'https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u';
 
-
-
     function esconderSplashComSeguranca() {
       const splash = document.getElementById('splash-screen');
       if (splash && !splash.classList.contains('oculto')) {
@@ -1463,7 +1444,6 @@
       }
     }
 
-    // Esconde splash rapidamente para não travar a abertura do site
     document.addEventListener('DOMContentLoaded', () => {
       setTimeout(esconderSplashComSeguranca, 250);
     });
@@ -1500,7 +1480,6 @@
       });
     }
 
-    // Aplica logo imediatamente na inicialização
     aplicarLogoGlobal(LOGO_PADRAO_URL);
 
     function detectarIdBarbeariaSaaS() {
@@ -1635,12 +1614,15 @@
     function kbsEscolher(tipo) {
       if (tipo === 'precos') {
         kbsAddU('💰 Preços e Serviços');
-        kbsAddB('Serviços configurados no painel:\n• Corte — R$ 50\n• Combo — R$ 85', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
+        kbsAddB('Serviços configurados no painel:
+• Corte — R$ 50
+• Combo — R$ 85', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
         return;
       }
       if (tipo === 'mapa') {
         kbsAddU('📍 Endereço e Mapa');
-        kbsAddB('Avenida Mato Grosso do Sul, 207 — Coxim/MS\nLink do Google Maps disponível no atendimento.', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
+        kbsAddB('Avenida Mato Grosso do Sul, 207 — Coxim/MS
+Link do Google Maps disponível no atendimento.', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
         return;
       }
       kbsAddU('📅 Agendar Horário');
@@ -1666,16 +1648,26 @@
       const hora = document.getElementById('kbsZapHora')?.value || '15:00';
       kbsFecharZapModal();
       kbsAddU(`Agendou no zap.html: ${nome} • ${hora}`);
-      kbsAddB(`✅ Agendamento confirmado para ${nome}!\n✂️ ${serv}\n⏰ ${dia} às ${hora}\n🔔 Lembretes automáticos ativados.`);
+      kbsAddB(`✅ Agendamento confirmado para ${nome}!
+✂️ ${serv}
+⏰ ${dia} às ${hora}
+🔔 Lembretes automáticos ativados.`);
     }
 
     const kbsPatraoRespostas = {
-      agenda: ['agenda', '📅 AGENDA DE HOJE\n⏰ 09:00 - Lucas (Corte)\n⏰ 15:00 - Carlos (Corte)'],
-      marcar: ['marcar João 15:00 Corte', '✅ HORÁRIO MARCADO PELO PATRÃO!\nCliente: João • 15:00 • Corte'],
-      bloquear: ['bloquear 12:00 as 14:00 almoço', '🔒 PERÍODO BLOQUEADO!\n12:00 às 14:00 • Motivo: almoço'],
-      caixa: ['caixa', '📊 FECHO DE CAIXA\n💰 Faturamento: R$ 450,00 • Comissões calculadas'],
-      estoque: ['entrada estoque Pomada 10', '📦 ESTOQUE ATUALIZADO!\n+10 un. de Pomada adicionadas'],
-      sumidos: ['sumidos', '🔄 RECUPERAÇÃO DE SUMIDOS\nMensagens enviadas para clientes ausentes há 25+ dias']
+      agenda: ['agenda', '📅 AGENDA DE HOJE
+⏰ 09:00 - Lucas (Corte)
+⏰ 15:00 - Carlos (Corte)'],
+      marcar: ['marcar João 15:00 Corte', '✅ HORÁRIO MARCADO PELO PATRÃO!
+Cliente: João • 15:00 • Corte'],
+      bloquear: ['bloquear 12:00 as 14:00 almoço', '🔒 PERÍODO BLOQUEADO!
+12:00 às 14:00 • Motivo: almoço'],
+      caixa: ['caixa', '📊 FECHO DE CAIXA
+💰 Faturamento: R$ 450,00 • Comissões calculadas'],
+      estoque: ['entrada estoque Pomada 10', '📦 ESTOQUE ATUALIZADO!
++10 un. de Pomada adicionadas'],
+      sumidos: ['sumidos', '🔄 RECUPERAÇÃO DE SUMIDOS
+Mensagens enviadas para clientes ausentes há 25+ dias']
     };
 
     function kbsRenderPatrao(cmd) {
@@ -1708,7 +1700,6 @@
       }
     }
 
-    // Garante tentativa de reprodução em qualquer interação do usuário
     document.addEventListener('click', () => {
       const videoBg = document.getElementById('bg-video');
       if (videoBg && videoBg.src && videoBg.paused) {
@@ -2159,7 +2150,7 @@
       }
     }
   </script>
-  <!-- BOTÃO SUPER DISCRETO DE TELA CHEIA (12x12px NO CANTO SUPERIOR DIREITO) -->
+
   <button
     id="btnFullscreenDiscreto"
     type="button"
