@@ -39,12 +39,13 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--fonte-principal); }
-        body { background-color: #0d0d0d; color: #ffffff; display: flex; justify-content: center; min-height: 100vh; padding: 20px 10px; position: relative; }
+        html, body { width: 100%; min-height: 100vh; margin: 0; padding: 0; background-color: #0d0d0d; color: #ffffff; overflow-x: hidden; }
+        body { display: flex; flex-direction: column; position: relative; }
         
-        .admin-container { width: 100%; max-width: 520px; background-color: #0d0d0d; border: 1px solid var(--cor-principal); border-radius: 8px; padding: 20px; display: block; }
+        .admin-container { width: 100%; max-width: 100%; min-height: 100vh; background-color: #0d0d0d; border: none; border-radius: 0; padding: 14px 12px; display: block; }
         
         @media (min-width: 768px) {
-            .admin-container { max-width: 1280px; }
+            .admin-container { max-width: 100%; padding: 22px 28px; }
             .dashboard-grid { grid-template-columns: repeat(2, 1fr) !important; }
         }
 
@@ -519,6 +520,9 @@
                 <button type="button" id="aba-btn-empresa" class="admin-main-tab-btn" onclick="alternarAbaPrincipal('empresa')">
                     🏢 PAINEL EMPRESA (GRADE POR PROFISSIONAL)
                 </button>
+                <button type="button" id="aba-btn-site-principal" class="admin-main-tab-btn" onclick="voltarParaSitePrincipal()">
+                    🌐 VOLTAR PARA O SITE PRINCIPAL
+                </button>
             </nav>
 
             <div class="section-card" style="border-color: #ffd700; background: rgba(10,10,10,0.9); padding: 15px; border-radius: 6px; margin-bottom: 20px; text-align: center;">
@@ -602,6 +606,7 @@
 
                 <div class="pe-topbar-left">
                     <button type="button" class="pe-btn" style="border-color: var(--cor-principal); color: var(--cor-principal);" onclick="alternarAbaPrincipal('admin')">⬅️ Voltar ao Administrativo</button>
+                    <button type="button" class="pe-btn" style="border-color: #00bfff; color: #00bfff;" onclick="voltarParaSitePrincipal()">🌐 Voltar para o Site Principal</button>
                     <div class="pe-seletor-wrap" id="pe-seletor-empresa-master" style="display: none;">
                         <label for="peSelectEmpresa">Unidade / Empresa:</label>
                         <select id="peSelectEmpresa" onchange="peTrocarEmpresa()"></select>
@@ -1519,6 +1524,15 @@
         // =========================================================================
         // ESTÚDIO DE ARTES & REELS ULTRA PRO + MODO LIVRE
         // =========================================================================
+        function voltarParaSitePrincipal() {
+            const urlDestino = gerarLinkPublicoUnidade(idBarbearia);
+            if (urlDestino && urlDestino.startsWith('http')) {
+                window.location.href = urlDestino;
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
         function alternarAbaPrincipal(aba) {
             const btnAdmin = document.getElementById('aba-btn-admin');
             const btnEmpresa = document.getElementById('aba-btn-empresa');
