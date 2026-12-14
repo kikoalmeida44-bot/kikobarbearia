@@ -1332,7 +1332,8 @@
                     <div class="input-group">
                         <label>Forma de Recebimento (Integrado ao Token):</label>
                         <select id="maq-metodo" onchange="atualizarModoPagamentoMaq()">
-                            <option value="pix_token">💠 Pix via Token (QR Code + Baixa Automática)</option>
+                            <option value="pix_token">💠 Pix via Token (QR Code na Tela + Baixa Automática)</option>
+                            <option value="pix_sistema">📱 Pix Direto na Tela do Sistema (QR Code Instantâneo)</option>
                             <option value="pix">💳 Pix na Maquininha Smart (Via Token)</option>
                             <option value="debito">💳 Cartão de Débito (Maquininha Smart)</option>
                             <option value="credito">💳 Cartão de Crédito (Maquininha Smart)</option>
@@ -1397,6 +1398,10 @@
                     <div class="input-group" id="grupo-maq-serial">
                         <label id="lbl-maq-serial">E-mail da Conta ou Número de Série da Maquininha (Opcional para Pix):</label>
                         <input type="text" id="cfg-maq-serial" placeholder="Ex: kikoalmeida44@gmail.com ou Serial da Smart">
+                    </div>
+                    <div class="input-group">
+                        <label style="color: #4ade80;">💠 Chave Pix Direta (Para QR Code Instantâneo na Tela do Sistema):</label>
+                        <input type="text" id="cfg-maq-chave-pix" placeholder="CPF, CNPJ, E-mail, Celular (+55...) ou Chave Aleatória">
                     </div>
                     <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; margin-bottom:14px; cursor:pointer; color: #fff;">
                         <input type="checkbox" id="cfg-maq-ativo" checked style="width: auto;"> Integração via Token ativada nesta unidade
@@ -4507,13 +4512,135 @@
                 if (metodo === 'pix_token') {
                     btn.style.background = '#28a745';
                     btn.style.color = '#fff';
-                    btn.innerText = '💠 Gerar Cobrança Pix pelo Token';
+                    btn.innerText = '💠 Gerar QR Code Pix na Tela (Via Token)';
+                } else if (metodo === 'pix_sistema') {
+                    btn.style.background = '#10b981';
+                    btn.style.color = '#fff';
+                    btn.innerText = '📱 Gerar QR Code Pix na Tela do Sistema';
                 } else {
                     btn.style.background = '#3b82f6';
                     btn.style.color = '#fff';
                     btn.innerText = '🚀 Enviar Cobrança para a Maquininha';
                 }
             }
+        }
+
+        function gerarPayloadPixEstaticoBR(chavePix, nomeRecebedor, cidade, valor, txid) {
+            function emv(id, val) {
+                const s = String(val);
+                return id + String(s.length).padStart(2, '0') + s;
+            }
+            function crc16(payload) {
+                let crc = 0xFFFF;
+                for (let i = 0; i < payload.length; i++) {
+                    crc ^= (payload.charCodeAt(i) << 8);
+                    for (let j = 0; j < 8; j++) {
+                        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+                        crc &= 0xFFFF;
+                    }
+                }
+                return crc.toString(16).toUpperCase().padStart(4, '0');
+            }
+            const limparTexto = (t, max) => String(t || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9 ]/g, '').trim().substring(0, max) || 'RECEBEDOR';
+
+            const gui = emv('00', 'br.gov.bcb.pix');
+            const key = emv('01', String(chavePix).trim());
+            const merchantAccount = emv('26', gui + key);
+            const merchantCategory = emv('52', '0000');
+            const currency = emv('53', '986');
+            const amount = valor > 0 ? emv('54', Number(valor).toFixed(2)) : '';
+            const country = emv('58', 'BR');
+            const name = emv('59', limparTexto(nomeRecebedor, 25));
+            const city = emv('60', limparTexto(cidade, 15));
+            const tx = emv('05', (String(txid || 'KBSPIX').replace(/[^a-zA-Z0-9]/g, '').substring(0, 25) || '***'));
+            const additionalData = emv('62', tx);
+
+            const semCrc = emv('00', '01') + merchantAccount + merchantCategory + currency + amount + country + name + city + additionalData + '6304';
+            return semCrc + crc16(semCrc);
+        }
+
+        function obterChavePixLocal() {
+            const empresaId = getEmpresaIdMaquininha();
+            const inp = document.getElementById('cfg-maq-chave-pix');
+            if (inp && inp.value.trim()) return inp.value.trim();
+            return localStorage.getItem('kbs_chave_pix_' + empresaId) || '';
+        }
+
+        function exibirQrCodePixDiretoSistema(valor, clienteNome, agendamentoId, motivoFallback) {
+            let chavePix = obterChavePixLocal();
+            if (!chavePix) {
+                const digitada = prompt('Informe a Chave Pix (CPF, CNPJ, E-mail, Celular ou Aleatória) para gerar o QR Code na tela do sistema:');
+                if (!digitada || !digitada.trim()) return false;
+                chavePix = digitada.trim();
+                const empresaId = getEmpresaIdMaquininha();
+                localStorage.setItem('kbs_chave_pix_' + empresaId, chavePix);
+                const inp = document.getElementById('cfg-maq-chave-pix');
+                if (inp) inp.value = chavePix;
+            }
+
+            const nomeUnidade = (document.getElementById('titulo-barbearia')?.innerText || 'KIKO BARBEARIA').trim();
+            const txid = (agendamentoId || ('KBS' + Date.now().toString().slice(-6)));
+            const payloadPix = gerarPayloadPixEstaticoBR(chavePix, nomeUnidade, 'COXIM', valor, txid);
+
+            const box = document.getElementById('status-maquininha-box');
+            const titulo = document.getElementById('status-maq-titulo');
+            const msg = document.getElementById('status-maq-msg');
+            const infoStatus = document.getElementById('info-status-token-ativo');
+
+            box.style.display = 'block';
+            box.style.borderColor = '#10b981';
+            titulo.style.color = '#4ade80';
+            titulo.innerText = `💠 QR Code Pix na Tela — R$ ${valor.toFixed(2).replace('.', ',')}`;
+            msg.innerText = motivoFallback
+                ? `${motivoFallback} Gerado automaticamente na tela do sistema para ${clienteNome}.`
+                : `Mostre a tela do sistema para ${clienteNome} escanear o QR Code ou envie o Pix Copia e Cola.`;
+
+            renderizarQrCodePixToken({
+                pix_copia_cola: payloadPix,
+                qr_code_url: ''
+            });
+
+            if (infoStatus) {
+                infoStatus.style.color = '#4ade80';
+                infoStatus.innerHTML = `✅ QR Code pronto na tela! Chave: <strong>${chavePix}</strong><br><button type="button" onclick="confirmarRecebimentoPixSistema(${valor.toFixed(2)}, '${String(clienteNome).replace(/'/g, "\'")}', '${String(agendamentoId || '').replace(/'/g, "\'")}')" style="margin-top:8px; background:#25D366; color:#000; border:none; border-radius:6px; padding:8px 14px; font-weight:bold; cursor:pointer; font-size:0.78rem;">✔ Confirmar Pagamento Recebido no Caixa</button>`;
+            }
+            return true;
+        }
+
+        async function confirmarRecebimentoPixSistema(valor, clienteNome, agendamentoId) {
+            const empresaId = getEmpresaIdMaquininha();
+            const agora = new Date();
+            const dataIso = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
+            const horaStr = String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
+
+            try {
+                const fd = new URLSearchParams();
+                fd.append('acao', 'registrar_pagamento_maquininha');
+                fd.append('id_barbearia', empresaId);
+                fd.append('cliente_nome', clienteNome || 'Cliente Pix');
+                fd.append('agendamento_id', agendamentoId || '');
+                fd.append('valor', Number(valor).toFixed(2));
+                fd.append('metodo', 'pix');
+                fd.append('status', 'aprovado');
+                fd.append('data', dataIso);
+                fd.append('hora', horaStr);
+                await fetch(SCRIPT_URL, { method: 'POST', body: fd, mode: 'no-cors' });
+            } catch (e) {}
+
+            const titulo = document.getElementById('status-maq-titulo');
+            const msg = document.getElementById('status-maq-msg');
+            const infoStatus = document.getElementById('info-status-token-ativo');
+            if (titulo) {
+                titulo.style.color = '#28a745';
+                titulo.innerText = '✅ PIX CONFIRMADO NO SISTEMA!';
+            }
+            if (msg) msg.innerText = `Recebimento de R$ ${Number(valor).toFixed(2).replace('.', ',')} registrado para ${clienteNome}.`;
+            if (infoStatus) infoStatus.innerHTML = '✅ Baixa concluída com sucesso!';
+
+            atualizarListaPagamentosMaq();
+            if (typeof atualizarPainelAdmin === 'function') atualizarPainelAdmin();
         }
 
         function abrirModalMaquininha(dadosPrePreenchidos) {
@@ -4629,6 +4756,9 @@
                 document.getElementById('cfg-maq-nome').value     = cfg.nome_terminal || '';
                 document.getElementById('cfg-maq-serial').value   = cfg.device_serial_id || '';
                 document.getElementById('cfg-maq-token').value    = cfg.access_token || '';
+                const chaveSalva = cfg.chave_pix || localStorage.getItem('kbs_chave_pix_' + empresaId) || '';
+                const inpChave = document.getElementById('cfg-maq-chave-pix');
+                if (inpChave) inpChave.value = chaveSalva;
                 document.getElementById('cfg-maq-ativo').checked  = (cfg.ativo !== false && cfg.ativo !== 'false');
                 atualizarCamposProvedorMaq();
             } catch (e) {
@@ -4639,8 +4769,12 @@
         async function salvarConfiguracaoMaquininha() {
             const empresaId = getEmpresaIdMaquininha();
             const token = document.getElementById('cfg-maq-token').value.trim();
-            if (!token) {
-                alert('Cole o Token de Produção da operadora antes de salvar.');
+            const chavePix = (document.getElementById('cfg-maq-chave-pix')?.value || '').trim();
+            if (chavePix) {
+                localStorage.setItem('kbs_chave_pix_' + empresaId, chavePix);
+            }
+            if (!token && !chavePix) {
+                alert('Informe o Token de Produção da operadora ou a Chave Pix antes de salvar.');
                 return;
             }
 
@@ -4651,6 +4785,7 @@
             fd.append('nome_terminal', document.getElementById('cfg-maq-nome').value.trim());
             fd.append('device_serial_id', document.getElementById('cfg-maq-serial').value.trim());
             fd.append('access_token', token);
+            fd.append('chave_pix', chavePix);
             fd.append('ativo', document.getElementById('cfg-maq-ativo').checked ? 'true' : 'false');
 
             try {
@@ -4721,7 +4856,15 @@
                 return;
             }
 
+            const clienteNome = document.getElementById('maq-cliente').value.trim() || 'Cliente Balcão';
+            const agendamentoId = document.getElementById('maq-agendamento-id').value.trim();
             const metodoSelecionado = document.getElementById('maq-metodo').value;
+
+            if (metodoSelecionado === 'pix_sistema') {
+                exibirQrCodePixDiretoSistema(valor, clienteNome, agendamentoId, '');
+                return;
+            }
+
             const isPixToken = (metodoSelecionado === 'pix_token');
             const metodoEnvio = isPixToken ? 'pix' : metodoSelecionado;
 
@@ -4736,14 +4879,14 @@
             box.style.borderColor = '#3b82f6';
             if (areaQr) areaQr.style.display = 'none';
             titulo.style.color = '#60a5fa';
-            titulo.innerText = isPixToken ? '💠 Gerando cobrança Pix pelo Token...' : '📡 Enviando cobrança para a maquininha...';
+            titulo.innerText = isPixToken ? '💠 Gerando QR Code Pix pelo Token...' : '📡 Enviando cobrança para a maquininha...';
             msg.innerText = 'Aguarde a resposta da operadora via Token.';
 
             const fd = new URLSearchParams();
             fd.append('acao', 'cobrar_maquininha');
             fd.append('id_barbearia', getEmpresaIdMaquininha());
-            fd.append('cliente_nome', document.getElementById('maq-cliente').value.trim() || 'Cliente Balcão');
-            fd.append('agendamento_id', document.getElementById('maq-agendamento-id').value.trim());
+            fd.append('cliente_nome', clienteNome);
+            fd.append('agendamento_id', agendamentoId);
             fd.append('valor', valor.toFixed(2));
             fd.append('metodo', metodoEnvio);
             fd.append('modo_cobranca', isPixToken ? 'pix_token' : 'terminal');
@@ -4755,24 +4898,45 @@
                 btn.disabled = false;
 
                 if (res && res.sucesso) {
+                    const qrUrl = res.qr_code_url || res.qrcode_url || (res.qr_codes && res.qr_codes[0]?.links?.find(l => l.rel === 'QRCODE.PNG')?.href) || '';
+                    const copiaCola = res.pix_copia_cola || res.qr_code || res.emv || (res.qr_codes && res.qr_codes[0]?.text) || '';
+                    const dadosNormalizados = { ...res, qr_code_url: qrUrl, pix_copia_cola: copiaCola };
+
+                    if (isPixToken && !qrUrl && !copiaCola) {
+                        const gerouLocal = exibirQrCodePixDiretoSistema(valor, clienteNome, agendamentoId, 'Token sem retorno de imagem Pix.');
+                        if (gerouLocal && res.pagamento_id) {
+                            iniciarVerificacaoMaquininha(res.pagamento_id);
+                        }
+                        return;
+                    }
+
                     titulo.style.color = '#ffd700';
-                    titulo.innerText = (res.qr_code_url || res.pix_copia_cola)
-                        ? `💠 QR Code Pix Gerado pelo Token — R$ ${valor.toFixed(2).replace('.', ',')}`
+                    titulo.innerText = (qrUrl || copiaCola)
+                        ? `💠 QR Code Pix Gerado na Tela — R$ ${valor.toFixed(2).replace('.', ',')}`
                         : '⏳ Aguardando pagamento na maquininha...';
                     msg.innerText = res.mensagem || (isPixToken
-                        ? 'Peça para o cliente apontar a câmera para o QR Code ou copiar o código Pix abaixo.'
+                        ? 'Peça para o cliente apontar a câmera para o QR Code na tela ou copiar o código Pix abaixo.'
                         : 'Peça para o cliente aproximar o cartão ou ler o QR Code na maquininha.');
-                    renderizarQrCodePixToken(res);
+                    renderizarQrCodePixToken(dadosNormalizados);
                     if (res.pagamento_id) {
                         iniciarVerificacaoMaquininha(res.pagamento_id);
                     }
                 } else {
+                    const erroTxt = (res && res.erro) ? res.erro : 'Verifique se o Token de Produção está cadastrado na aba "Token & Maquininha".';
+                    if (isPixToken) {
+                        const gerouLocal = exibirQrCodePixDiretoSistema(valor, clienteNome, agendamentoId, `Token indisponível (${erroTxt}).`);
+                        if (gerouLocal) return;
+                    }
                     titulo.style.color = '#ff4c4c';
                     titulo.innerText = '❌ Falha ao gerar cobrança pelo Token';
-                    msg.innerText = (res && res.erro) ? res.erro : 'Verifique se o Token de Produção está cadastrado na aba "Token & Maquininha".';
+                    msg.innerText = erroTxt;
                 }
             } catch (err) {
                 btn.disabled = false;
+                if (isPixToken) {
+                    const gerouLocal = exibirQrCodePixDiretoSistema(valor, clienteNome, agendamentoId, 'Sem resposta do Token no GAS.');
+                    if (gerouLocal) return;
+                }
                 titulo.style.color = '#ff4c4c';
                 titulo.innerText = '❌ Erro de comunicação';
                 msg.innerText = 'Não foi possível conectar ao servidor GAS para gerar a cobrança pelo Token.';
