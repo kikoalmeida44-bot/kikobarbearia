@@ -1257,17 +1257,17 @@
 
     <div id="modal-maquininha" class="modal">
         <div class="modal-content" style="max-width: 680px;">
-            <h2 class="modal-title" style="color: #60a5fa;">💳 Maquininha Smart &amp; Pix Integrado</h2>
+            <h2 class="modal-title" style="color: #60a5fa;">💳 Maquininha Smart &amp; Pix Integrado (Via Token)</h2>
             
             <div style="display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 16px;">
                 <button type="button" class="btn-tab-maq active" onclick="trocarSubAbaMaq('sub-recebimentos', this)" style="flex:1; min-width: 140px; padding: 9px 12px; border-radius: 6px; border: 1px solid #3b82f6; background: #3b82f6; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.78rem;">
                     📊 Recebimentos ao Vivo
                 </button>
                 <button type="button" class="btn-tab-maq" onclick="trocarSubAbaMaq('sub-cobrar', this)" style="flex:1; min-width: 140px; padding: 9px 12px; border-radius: 6px; border: 1px solid #444; background: #1a1a1a; color: #aaa; font-weight: bold; cursor: pointer; font-size: 0.78rem;">
-                    💸 Cobrar na Maquininha
+                    💸 Cobrar (Pix / Maquininha)
                 </button>
                 <button type="button" class="btn-tab-maq" onclick="trocarSubAbaMaq('sub-vincular', this)" style="flex:1; min-width: 140px; padding: 9px 12px; border-radius: 6px; border: 1px solid #444; background: #1a1a1a; color: #aaa; font-weight: bold; cursor: pointer; font-size: 0.78rem;">
-                    ⚙️ Vincular Maquininha
+                    🔑 Token &amp; Maquininha
                 </button>
             </div>
 
@@ -1314,7 +1314,7 @@
                 </div>
             </div>
 
-            <!-- SUB-ABA 2: ENVIAR COBRANÇA PARA A MAQUININHA -->
+            <!-- SUB-ABA 2: ENVIAR COBRANÇA PELO TOKEN (PIX AUTOMÁTICO OU MAQUININHA SMART) -->
             <div id="sub-cobrar" class="sub-aba-maq" style="display: none;">
                 <div style="background: #111; padding: 15px; border-radius: 8px; border: 1px solid #333;">
                     <div class="input-group">
@@ -1327,14 +1327,15 @@
                     </div>
                     <div class="input-group">
                         <label>Valor a Cobrar (R$):</label>
-                        <input type="number" step="0.01" id="maq-valor" placeholder="Ex: 45.00">
+                        <input type="number" step="0.01" id="maq-valor" placeholder="Ex: 50.00">
                     </div>
                     <div class="input-group">
-                        <label>Forma de Pagamento na Maquininha:</label>
-                        <select id="maq-metodo" onchange="document.getElementById('box-parcelas-maq').style.display = (this.value === 'credito' ? 'block' : 'none')">
-                            <option value="pix">Pix (Gera QR Code direto na Maquininha)</option>
-                            <option value="debito">Cartão de Débito</option>
-                            <option value="credito">Cartão de Crédito</option>
+                        <label>Forma de Recebimento (Integrado ao Token):</label>
+                        <select id="maq-metodo" onchange="atualizarModoPagamentoMaq()">
+                            <option value="pix_token">💠 Pix via Token (QR Code + Baixa Automática)</option>
+                            <option value="pix">💳 Pix na Maquininha Smart (Via Token)</option>
+                            <option value="debito">💳 Cartão de Débito (Maquininha Smart)</option>
+                            <option value="credito">💳 Cartão de Crédito (Maquininha Smart)</option>
                         </select>
                     </div>
                     <div id="box-parcelas-maq" class="input-group" style="display:none;">
@@ -1350,14 +1351,17 @@
                     </div>
 
                     <button type="button" id="btn-disparar-maq" class="action-btn" style="background: #28a745; color: #fff;" onclick="dispararCobrancaMaquininha()">
-                        🚀 Enviar Valor para a Maquininha
+                        💠 Gerar Cobrança Pix pelo Token
                     </button>
 
                     <div id="status-maquininha-box" style="display:none; margin-top: 14px; padding: 14px; border-radius: 8px; background: #0a0a0a; border: 1px dashed #3b82f6; text-align: center;">
-                        <div id="status-maq-titulo" style="font-weight: bold; color: #60a5fa; font-size: 0.9rem;">Conectando...</div>
-                        <div id="status-maq-msg" style="font-size: 0.78rem; color: #aaa; margin-top: 5px;">Aguarde a resposta do terminal...</div>
+                        <div id="status-maq-titulo" style="font-weight: bold; color: #60a5fa; font-size: 0.9rem;">Conectando via Token...</div>
+                        <div id="status-maq-msg" style="font-size: 0.78rem; color: #aaa; margin-top: 5px;">Aguarde a resposta da operadora...</div>
+
                         <div id="area-qr-pagbank-maq" style="display:none; margin-top: 12px;">
-                            <img id="img-qr-pagbank-maq" src="" alt="QR Code Pix PagBank" style="width: 210px; height: 210px; border-radius: 8px; background: #fff; padding: 8px; margin: 0 auto; display: block;">
+                            <div id="canvas-qr-pix-token" style="width: 210px; height: 210px; border-radius: 8px; background: #fff; padding: 10px; margin: 0 auto; display: none; align-items: center; justify-content: center;"></div>
+                            <img id="img-qr-pagbank-maq" src="" alt="QR Code Pix" style="width: 210px; height: 210px; border-radius: 8px; background: #fff; padding: 8px; margin: 0 auto; display: none;">
+                            <div id="info-status-token-ativo" style="font-size: 0.74rem; color: #38bdf8; margin-top: 8px; font-weight: bold;">🔄 Monitorando confirmação automática pelo Token...</div>
                             <div style="margin-top: 8px; display: flex; gap: 6px;">
                                 <input type="text" id="txt-pix-copia-cola-maq" readonly style="flex:1; background:#161616; color:#fff; border:1px solid #444; border-radius:6px; padding:7px; font-size:0.72rem;">
                                 <button type="button" onclick="copiarPixPagBankMaq()" style="background:#28a745; color:#fff; border:none; border-radius:6px; padding:7px 12px; font-size:0.74rem; font-weight:bold; cursor:pointer;">Copiar Pix</button>
@@ -1367,39 +1371,39 @@
                 </div>
             </div>
 
-            <!-- SUB-ABA 3: VINCULAR MAQUININHA DA UNIDADE -->
+            <!-- SUB-ABA 3: VINCULAR TOKEN E MAQUININHA DA UNIDADE -->
             <div id="sub-vincular" class="sub-aba-maq" style="display: none;">
                 <div style="background: #111; padding: 15px; border-radius: 8px; border: 1px solid #333;">
-                    <p style="font-size: 0.75rem; color: #aaa; margin-bottom: 14px;">Configure abaixo a maquininha Smart desta unidade (<strong style="color: var(--cor-principal);" id="lbl-unidade-maq"></strong>) para envio automático de cobranças Pix e Cartão:</p>
+                    <p style="font-size: 0.75rem; color: #aaa; margin-bottom: 14px;">Configure o <strong>Token de Produção</strong> para recebimento automático via Pix (QR Code + Baixa Automática no Caixa) e/ou Maquininha Smart desta unidade (<strong style="color: var(--cor-principal);" id="lbl-unidade-maq"></strong>):</p>
                     
                     <div class="input-group">
-                        <label>Operadora da Maquininha / Pix API:</label>
+                        <label>Operadora / Gateway (Recebimento pelo Token):</label>
                         <select id="cfg-maq-provedor" onchange="atualizarCamposProvedorMaq()">
-                            <option value="pagbank_pix">PagBank (Minizinha Chip 3 / API Pix &amp; Checkout)</option>
-                            <option value="pagbank">PagBank (Moderninha Smart)</option>
-                            <option value="mercadopago">Mercado Pago (Point Smart / Point Pro 2)</option>
-                            <option value="stone">Stone (Connect)</option>
-                            <option value="cielo">Cielo (LIO)</option>
+                            <option value="pagbank_pix">PagBank (API Pix via Token + Minizinha / Checkout)</option>
+                            <option value="pagbank">PagBank (Moderninha Smart + API Pix via Token)</option>
+                            <option value="mercadopago">Mercado Pago (API Pix via Token + Point Smart)</option>
+                            <option value="stone">Stone (Connect via Token)</option>
+                            <option value="cielo">Cielo (LIO via Token)</option>
                         </select>
+                    </div>
+                    <div class="input-group">
+                        <label id="lbl-maq-token" style="color: #38bdf8;">🔑 Token de Produção (Obrigatório para Pix e Maquininha):</label>
+                        <input type="password" id="cfg-maq-token" placeholder="Cole aqui seu Token de Produção (PagBank ou Mercado Pago)">
                     </div>
                     <div class="input-group">
                         <label>Nome do Caixa / Bancada:</label>
                         <input type="text" id="cfg-maq-nome" placeholder="Ex: Recepção Principal">
                     </div>
                     <div class="input-group" id="grupo-maq-serial">
-                        <label id="lbl-maq-serial">E-mail da Conta PagBank (ou Série da Maquininha):</label>
-                        <input type="text" id="cfg-maq-serial" placeholder="Ex: kikoalmeida44@gmail.com">
-                    </div>
-                    <div class="input-group">
-                        <label id="lbl-maq-token">Token de Produção PagBank (Bearer Token):</label>
-                        <input type="password" id="cfg-maq-token" placeholder="Cole aqui o Token gerado no PagBank">
+                        <label id="lbl-maq-serial">E-mail da Conta ou Número de Série da Maquininha (Opcional para Pix):</label>
+                        <input type="text" id="cfg-maq-serial" placeholder="Ex: kikoalmeida44@gmail.com ou Serial da Smart">
                     </div>
                     <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; margin-bottom:14px; cursor:pointer; color: #fff;">
-                        <input type="checkbox" id="cfg-maq-ativo" checked style="width: auto;"> Integração com maquininha ativada nesta unidade
+                        <input type="checkbox" id="cfg-maq-ativo" checked style="width: auto;"> Integração via Token ativada nesta unidade
                     </label>
 
                     <button type="button" class="action-btn" style="background: #3b82f6; color: #fff;" onclick="salvarConfiguracaoMaquininha()">
-                        💾 Salvar Configuração da Maquininha
+                        💾 Salvar Token e Configuração
                     </button>
                 </div>
             </div>
@@ -4478,7 +4482,7 @@
         }
 
         // =========================================================================
-        // MÓDULO MAQUININHA SMART & PIX INTEGRADO AO SAAS (VIA SCRIPT_URL)
+        // MÓDULO MAQUININHA SMART & PIX INTEGRADO PELO TOKEN (VIA SCRIPT_URL)
         // =========================================================================
         let timerMonitorMaq = null;
 
@@ -4486,13 +4490,37 @@
             const selPe = document.getElementById('peSelectEmpresa');
             if (selPe && selPe.value) return selPe.value;
             if (typeof idBarbearia !== 'undefined' && idBarbearia) return idBarbearia;
-            return localStorage.getItem('id_barbearia') || 'kiko';
+            return localStorage.getItem('id_barbearia') || 'kiko_barb';
+        }
+
+        function atualizarModoPagamentoMaq() {
+            const selMetodo = document.getElementById('maq-metodo');
+            const boxParcelas = document.getElementById('box-parcelas-maq');
+            const btn = document.getElementById('btn-disparar-maq');
+            if (!selMetodo) return;
+
+            const metodo = selMetodo.value;
+            if (boxParcelas) {
+                boxParcelas.style.display = (metodo === 'credito' ? 'block' : 'none');
+            }
+            if (btn) {
+                if (metodo === 'pix_token') {
+                    btn.style.background = '#28a745';
+                    btn.style.color = '#fff';
+                    btn.innerText = '💠 Gerar Cobrança Pix pelo Token';
+                } else {
+                    btn.style.background = '#3b82f6';
+                    btn.style.color = '#fff';
+                    btn.innerText = '🚀 Enviar Cobrança para a Maquininha';
+                }
+            }
         }
 
         function abrirModalMaquininha(dadosPrePreenchidos) {
             const lblUnidade = document.getElementById('lbl-unidade-maq');
             if (lblUnidade) lblUnidade.innerText = getEmpresaIdMaquininha();
             abrirModal('modal-maquininha');
+            atualizarModoPagamentoMaq();
 
             if (dadosPrePreenchidos && dadosPrePreenchidos.valor) {
                 const btnCobrar = document.querySelectorAll('.btn-tab-maq')[1];
@@ -4519,7 +4547,7 @@
             const nomeProd = selProd && selProd.selectedIndex > 0 ? selProd.options[selProd.selectedIndex].text.split(' - ')[0] : 'Venda Balcão PDV';
             const preco = parseFloat(document.getElementById('pdv-produto-preco').value || '0');
             if (!preco || preco <= 0) {
-                alert('Informe ou selecione um produto com valor válido antes de enviar para a maquininha.');
+                alert('Informe ou selecione um produto com valor válido antes de enviar para cobrança.');
                 return;
             }
             fecharModal('modal-pdv');
@@ -4547,6 +4575,7 @@
 
             if (idAba === 'sub-vincular') carregarConfigMaq();
             if (idAba === 'sub-recebimentos') atualizarListaPagamentosMaq();
+            if (idAba === 'sub-cobrar') atualizarModoPagamentoMaq();
         }
 
         function atualizarCamposProvedorMaq() {
@@ -4560,17 +4589,17 @@
             if (prov === 'pagbank_pix') {
                 lblSerial.innerText = 'E-mail da Conta PagBank (ou Identificador do Caixa):';
                 inpSerial.placeholder = 'Ex: kikoalmeida44@gmail.com';
-                lblToken.innerText = 'Token de Produção PagBank (Bearer Token):';
+                lblToken.innerText = '🔑 Token de Produção PagBank (Obrigatório):';
                 inpToken.placeholder = 'Cole aqui o Token gerado no PagBank';
             } else if (prov === 'pagbank') {
-                lblSerial.innerText = 'Número de Série da Moderninha Smart:';
+                lblSerial.innerText = 'Número de Série da Moderninha Smart (Opcional para Pix via Token):';
                 inpSerial.placeholder = 'Ex: 1234567890';
-                lblToken.innerText = 'Token de Produção PagBank:';
+                lblToken.innerText = '🔑 Token de Produção PagBank (Obrigatório):';
                 inpToken.placeholder = 'Cole aqui o Token PagBank';
             } else {
-                lblSerial.innerText = 'Número de Série / Device ID da Maquininha:';
+                lblSerial.innerText = 'Número de Série / Device ID da Maquininha (Opcional para Pix via Token):';
                 inpSerial.placeholder = 'Ex: PAX_A910__SMARTPOS123456';
-                lblToken.innerText = 'Access Token de Produção:';
+                lblToken.innerText = '🔑 Access Token de Produção (Obrigatório):';
                 inpToken.placeholder = 'APP_USR-...';
             }
         }
@@ -4603,19 +4632,25 @@
                 document.getElementById('cfg-maq-ativo').checked  = (cfg.ativo !== false && cfg.ativo !== 'false');
                 atualizarCamposProvedorMaq();
             } catch (e) {
-                console.warn('Configuração da maquininha ainda não cadastrada no backend:', e);
+                console.warn('Configuração do Token ainda não cadastrada:', e);
             }
         }
 
         async function salvarConfiguracaoMaquininha() {
             const empresaId = getEmpresaIdMaquininha();
+            const token = document.getElementById('cfg-maq-token').value.trim();
+            if (!token) {
+                alert('Cole o Token de Produção da operadora antes de salvar.');
+                return;
+            }
+
             const fd = new URLSearchParams();
             fd.append('acao', 'salvar_config_maquininha');
             fd.append('id_barbearia', empresaId);
             fd.append('provedor', document.getElementById('cfg-maq-provedor').value);
             fd.append('nome_terminal', document.getElementById('cfg-maq-nome').value.trim());
             fd.append('device_serial_id', document.getElementById('cfg-maq-serial').value.trim());
-            fd.append('access_token', document.getElementById('cfg-maq-token').value.trim());
+            fd.append('access_token', token);
             fd.append('ativo', document.getElementById('cfg-maq-ativo').checked ? 'true' : 'false');
 
             try {
@@ -4625,12 +4660,57 @@
                 try { res = JSON.parse(texto); } catch (_) {}
 
                 if (res.sucesso || res.status === 'sucesso' || res.result === 'success') {
-                    alert(res.mensagem || res.msg || 'Configuração da maquininha salva com sucesso!');
+                    alert(res.mensagem || res.msg || '✅ Token e configuração salvos com sucesso!');
                 } else {
-                    alert('Erro: ' + (res.erro || res.msg || texto || 'Falha ao salvar.'));
+                    alert('❌ Não foi possível salvar no servidor: ' + (res.erro || res.msg || texto || 'Verifique a conexão GAS.'));
                 }
             } catch (e) {
-                alert('Erro de rede ao conectar com o Script: ' + e.message);
+                alert('❌ Erro de comunicação ao salvar o Token: ' + e.message);
+            }
+        }
+
+        function renderizarQrCodePixToken(res) {
+            const areaQr = document.getElementById('area-qr-pagbank-maq');
+            const canvasDiv = document.getElementById('canvas-qr-pix-token');
+            const imgQr = document.getElementById('img-qr-pagbank-maq');
+            const txtPix = document.getElementById('txt-pix-copia-cola-maq');
+            const infoStatus = document.getElementById('info-status-token-ativo');
+
+            if (!areaQr) return;
+            const qrUrl = res.qr_code_url || '';
+            const copiaCola = res.pix_copia_cola || '';
+
+            if (!qrUrl && !copiaCola) {
+                areaQr.style.display = 'none';
+                return;
+            }
+
+            areaQr.style.display = 'block';
+            if (txtPix) txtPix.value = copiaCola;
+            if (infoStatus) infoStatus.innerText = '🔄 Aguardando pagamento Pix... baixa automática pelo Token assim que pago.';
+
+            if (qrUrl) {
+                if (canvasDiv) canvasDiv.style.display = 'none';
+                imgQr.src = qrUrl;
+                imgQr.style.display = 'block';
+            } else if (copiaCola && typeof qrcode !== 'undefined' && canvasDiv) {
+                imgQr.style.display = 'none';
+                canvasDiv.style.display = 'flex';
+                canvasDiv.innerHTML = '';
+                const qr = qrcode(0, 'M');
+                qr.addData(copiaCola);
+                qr.make();
+                canvasDiv.innerHTML = qr.createImgTag(5, 4);
+                const imgGerada = canvasDiv.querySelector('img');
+                if (imgGerada) {
+                    imgGerada.style.width = '190px';
+                    imgGerada.style.height = '190px';
+                    imgGerada.style.display = 'block';
+                }
+            } else if (copiaCola) {
+                if (canvasDiv) canvasDiv.style.display = 'none';
+                imgQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(copiaCola)}`;
+                imgQr.style.display = 'block';
             }
         }
 
@@ -4641,16 +4721,23 @@
                 return;
             }
 
+            const metodoSelecionado = document.getElementById('maq-metodo').value;
+            const isPixToken = (metodoSelecionado === 'pix_token');
+            const metodoEnvio = isPixToken ? 'pix' : metodoSelecionado;
+
             const btn = document.getElementById('btn-disparar-maq');
             const box = document.getElementById('status-maquininha-box');
             const titulo = document.getElementById('status-maq-titulo');
             const msg = document.getElementById('status-maq-msg');
+            const areaQr = document.getElementById('area-qr-pagbank-maq');
 
             btn.disabled = true;
             box.style.display = 'block';
+            box.style.borderColor = '#3b82f6';
+            if (areaQr) areaQr.style.display = 'none';
             titulo.style.color = '#60a5fa';
-            titulo.innerText = '📡 Enviando valor para a maquininha...';
-            msg.innerText = 'Aguarde a comunicação com o terminal Smart.';
+            titulo.innerText = isPixToken ? '💠 Gerando cobrança Pix pelo Token...' : '📡 Enviando cobrança para a maquininha...';
+            msg.innerText = 'Aguarde a resposta da operadora via Token.';
 
             const fd = new URLSearchParams();
             fd.append('acao', 'cobrar_maquininha');
@@ -4658,7 +4745,8 @@
             fd.append('cliente_nome', document.getElementById('maq-cliente').value.trim() || 'Cliente Balcão');
             fd.append('agendamento_id', document.getElementById('maq-agendamento-id').value.trim());
             fd.append('valor', valor.toFixed(2));
-            fd.append('metodo', document.getElementById('maq-metodo').value);
+            fd.append('metodo', metodoEnvio);
+            fd.append('modo_cobranca', isPixToken ? 'pix_token' : 'terminal');
             fd.append('parcelas', document.getElementById('maq-parcelas').value || '1');
 
             try {
@@ -4668,36 +4756,26 @@
 
                 if (res && res.sucesso) {
                     titulo.style.color = '#ffd700';
-                    titulo.innerText = res.qr_code_url || res.pix_copia_cola ? '📱 QR Code Pix PagBank Gerado!' : '⏳ Aguardando pagamento na maquininha...';
-                    msg.innerText = res.mensagem || 'Peça para o cliente aproximar o cartão ou ler o QR Code Pix.';
-                    const areaQr = document.getElementById('area-qr-pagbank-maq');
-                    const imgQr = document.getElementById('img-qr-pagbank-maq');
-                    const txtPix = document.getElementById('txt-pix-copia-cola-maq');
-                    if (areaQr && (res.qr_code_url || res.pix_copia_cola)) {
-                        areaQr.style.display = 'block';
-                        if (res.qr_code_url) {
-                            imgQr.src = res.qr_code_url;
-                            imgQr.style.display = 'block';
-                        } else {
-                            imgQr.style.display = 'none';
-                        }
-                        if (txtPix) txtPix.value = res.pix_copia_cola || '';
-                    } else if (areaQr) {
-                        areaQr.style.display = 'none';
-                    }
+                    titulo.innerText = (res.qr_code_url || res.pix_copia_cola)
+                        ? `💠 QR Code Pix Gerado pelo Token — R$ ${valor.toFixed(2).replace('.', ',')}`
+                        : '⏳ Aguardando pagamento na maquininha...';
+                    msg.innerText = res.mensagem || (isPixToken
+                        ? 'Peça para o cliente apontar a câmera para o QR Code ou copiar o código Pix abaixo.'
+                        : 'Peça para o cliente aproximar o cartão ou ler o QR Code na maquininha.');
+                    renderizarQrCodePixToken(res);
                     if (res.pagamento_id) {
                         iniciarVerificacaoMaquininha(res.pagamento_id);
                     }
                 } else {
                     titulo.style.color = '#ff4c4c';
-                    titulo.innerText = '❌ Falha ao enviar cobrança';
-                    msg.innerText = (res && res.erro) ? res.erro : 'Verifique se a maquininha está vinculada e ligada.';
+                    titulo.innerText = '❌ Falha ao gerar cobrança pelo Token';
+                    msg.innerText = (res && res.erro) ? res.erro : 'Verifique se o Token de Produção está cadastrado na aba "Token & Maquininha".';
                 }
             } catch (err) {
                 btn.disabled = false;
                 titulo.style.color = '#ff4c4c';
                 titulo.innerText = '❌ Erro de comunicação';
-                msg.innerText = 'Não foi possível conectar ao servidor GAS. Verifique a implantação.';
+                msg.innerText = 'Não foi possível conectar ao servidor GAS para gerar a cobrança pelo Token.';
             }
         }
 
@@ -4714,13 +4792,18 @@
 
                     const titulo = document.getElementById('status-maq-titulo');
                     const msg = document.getElementById('status-maq-msg');
+                    const infoStatus = document.getElementById('info-status-token-ativo');
 
                     if (pag.status === 'aprovado') {
                         clearInterval(timerMonitorMaq);
                         timerMonitorMaq = null;
                         titulo.style.color = '#28a745';
-                        titulo.innerText = '✅ PAGAMENTO APROVADO!';
-                        msg.innerText = 'Comprovante / NSU: ' + (pag.nsu_comprovante || 'Confirmado e lançado no caixa!');
+                        titulo.innerText = '✅ PAGAMENTO APROVADO PELO TOKEN!';
+                        msg.innerText = 'Comprovante / NSU: ' + (pag.nsu_comprovante || 'Confirmado e lançado no caixa automaticamente!');
+                        if (infoStatus) {
+                            infoStatus.style.color = '#4ade80';
+                            infoStatus.innerText = '✅ Pago e confirmado automaticamente!';
+                        }
                         atualizarListaPagamentosMaq();
                         if (typeof atualizarPainelAdmin === 'function') atualizarPainelAdmin();
                     } else if (pag.status === 'recusado' || pag.status === 'cancelado') {
@@ -4728,11 +4811,11 @@
                         timerMonitorMaq = null;
                         titulo.style.color = '#ff4c4c';
                         titulo.innerText = '❌ PAGAMENTO RECUSADO OU CANCELADO';
-                        msg.innerText = 'Operação não concluída no terminal. Tente novamente.';
+                        msg.innerText = 'Operação não concluída. Tente novamente.';
                         atualizarListaPagamentosMaq();
                     }
                 } catch (e) {
-                    console.warn('Aguardando retorno da maquininha...', e);
+                    console.warn('Aguardando retorno pelo Token...', e);
                 }
             }, 3000);
         }
@@ -4751,7 +4834,7 @@
                 let total = 0, pix = 0, credito = 0, debito = 0;
 
                 if (!Array.isArray(lista) || lista.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" style="padding:12px; color:#888; text-align:center;">Nenhum lançamento registrado hoje na maquininha.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" style="padding:12px; color:#888; text-align:center;">Nenhum lançamento registrado hoje.</td></tr>';
                 } else {
                     lista.forEach(item => {
                         const val = parseFloat(item.valor || 0);
