@@ -583,6 +583,7 @@
             <button type="button" class="menu-btn" onclick="abrirModalComissoes()" style="border-color: #28a745;">💵 RELATÓRIO DE COMISSÕES</button>
             <button type="button" class="menu-btn" onclick="abrirModal('modal-clientes')" style="border-color: #28a745;">👥 CRM / PACOTES CLIENTES</button>
             <button type="button" class="menu-btn" onclick="abrirModalPdv()" style="border-color: #ff6b6b;">🛒 CAIXA PDV / ESTOQUE</button>
+            <button type="button" class="menu-btn" onclick="abrirModalMaquininha()" style="border-color: #3b82f6; color: #60a5fa;">💳 MAQUININHA SMART &amp; PIX (PDV)</button>
             <button type="button" class="menu-btn" onclick="abrirCriadorPosts()" style="border-color: #e1306c; color: #ff6b9d;">🎨 ESTÚDIO DE ARTES &amp; REELS ULTRA PRO</button>
             <hr style="border: 0; border-top: 1px solid #333; margin: 20px 0;">
             
@@ -615,6 +616,7 @@
                     <button type="button" class="pe-btn" onclick="peAbrirModal('peModalProfissional')">+ Profissional</button>
                     <button type="button" class="pe-btn" id="pe-btn-nova-empresa-master" style="display: none;" onclick="peAbrirModal('peModalEmpresa')">+ Nova Empresa</button>
                     <button type="button" class="pe-btn pe-btn-primary" onclick="peAbrirModal('peModalAgendamento')">+ Novo Agendamento</button>
+                    <button type="button" class="pe-btn" style="border-color: #3b82f6; color: #60a5fa;" onclick="abrirModalMaquininha()">💳 Maquininha</button>
                 </div>
             </header>
 
@@ -1253,6 +1255,151 @@
         </div>
     </div>
 
+    <div id="modal-maquininha" class="modal">
+        <div class="modal-content" style="max-width: 680px;">
+            <h2 class="modal-title" style="color: #60a5fa;">💳 Maquininha Smart &amp; Pix Integrado</h2>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 16px;">
+                <button type="button" class="btn-tab-maq active" onclick="trocarSubAbaMaq('sub-recebimentos', this)" style="flex:1; min-width: 140px; padding: 9px 12px; border-radius: 6px; border: 1px solid #3b82f6; background: #3b82f6; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.78rem;">
+                    📊 Recebimentos ao Vivo
+                </button>
+                <button type="button" class="btn-tab-maq" onclick="trocarSubAbaMaq('sub-cobrar', this)" style="flex:1; min-width: 140px; padding: 9px 12px; border-radius: 6px; border: 1px solid #444; background: #1a1a1a; color: #aaa; font-weight: bold; cursor: pointer; font-size: 0.78rem;">
+                    💸 Cobrar na Maquininha
+                </button>
+                <button type="button" class="btn-tab-maq" onclick="trocarSubAbaMaq('sub-vincular', this)" style="flex:1; min-width: 140px; padding: 9px 12px; border-radius: 6px; border: 1px solid #444; background: #1a1a1a; color: #aaa; font-weight: bold; cursor: pointer; font-size: 0.78rem;">
+                    ⚙️ Vincular Maquininha
+                </button>
+            </div>
+
+            <!-- SUB-ABA 1: MONITOR DE PAGAMENTOS DA UNIDADE -->
+            <div id="sub-recebimentos" class="sub-aba-maq">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 15px;">
+                    <div style="background: #111; padding: 12px; border-radius: 8px; border: 1px solid #28a745;">
+                        <div style="font-size: 0.68rem; color: #aaa;">TOTAL APROVADO HOJE</div>
+                        <div id="maq-total-hoje" style="font-size: 1.15rem; font-weight: bold; color: #28a745; margin-top: 4px;">R$ 0,00</div>
+                    </div>
+                    <div style="background: #111; padding: 12px; border-radius: 8px; border: 1px solid #333;">
+                        <div style="font-size: 0.68rem; color: #aaa;">PIX CONFIRMADO</div>
+                        <div id="maq-total-pix" style="font-size: 1.15rem; font-weight: bold; color: #00bfff; margin-top: 4px;">R$ 0,00</div>
+                    </div>
+                    <div style="background: #111; padding: 12px; border-radius: 8px; border: 1px solid #333;">
+                        <div style="font-size: 0.68rem; color: #aaa;">CARTÃO CRÉDITO</div>
+                        <div id="maq-total-credito" style="font-size: 1.15rem; font-weight: bold; color: #ffd700; margin-top: 4px;">R$ 0,00</div>
+                    </div>
+                    <div style="background: #111; padding: 12px; border-radius: 8px; border: 1px solid #333;">
+                        <div style="font-size: 0.68rem; color: #aaa;">CARTÃO DÉBITO</div>
+                        <div id="maq-total-debito" style="font-size: 1.15rem; font-weight: bold; color: #fff; margin-top: 4px;">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div style="background: #111; padding: 12px; border-radius: 8px; border: 1px solid #333; overflow-x: auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <strong style="font-size: 0.85rem; color: #fff;">Pagamentos Recebidos Hoje</strong>
+                        <button type="button" onclick="atualizarListaPagamentosMaq()" style="background: #333; color: #fff; border: 1px solid #555; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.72rem;">🔄 Atualizar</button>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid #333; color: #aaa; text-align: left;">
+                                <th style="padding: 8px;">Hora</th>
+                                <th style="padding: 8px;">Cliente / Comanda</th>
+                                <th style="padding: 8px;">Forma</th>
+                                <th style="padding: 8px;">Valor</th>
+                                <th style="padding: 8px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-pagamentos-maq">
+                            <tr><td colspan="5" style="padding: 12px; color: #888; text-align: center;">Clique em Atualizar ou aguarde o carregamento...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 2: ENVIAR COBRANÇA PARA A MAQUININHA -->
+            <div id="sub-cobrar" class="sub-aba-maq" style="display: none;">
+                <div style="background: #111; padding: 15px; border-radius: 8px; border: 1px solid #333;">
+                    <div class="input-group">
+                        <label>Nome do Cliente / Serviço / Produto:</label>
+                        <input type="text" id="maq-cliente" placeholder="Ex: Corte + Barba - João">
+                    </div>
+                    <div class="input-group">
+                        <label>ID do Agendamento / Comanda (Opcional):</label>
+                        <input type="text" id="maq-agendamento-id" placeholder="Ex: AG-1042">
+                    </div>
+                    <div class="input-group">
+                        <label>Valor a Cobrar (R$):</label>
+                        <input type="number" step="0.01" id="maq-valor" placeholder="Ex: 45.00">
+                    </div>
+                    <div class="input-group">
+                        <label>Forma de Pagamento na Maquininha:</label>
+                        <select id="maq-metodo" onchange="document.getElementById('box-parcelas-maq').style.display = (this.value === 'credito' ? 'block' : 'none')">
+                            <option value="pix">Pix (Gera QR Code direto na Maquininha)</option>
+                            <option value="debito">Cartão de Débito</option>
+                            <option value="credito">Cartão de Crédito</option>
+                        </select>
+                    </div>
+                    <div id="box-parcelas-maq" class="input-group" style="display:none;">
+                        <label>Parcelas (Crédito):</label>
+                        <select id="maq-parcelas">
+                            <option value="1">1x à vista</option>
+                            <option value="2">2x</option>
+                            <option value="3">3x</option>
+                            <option value="4">4x</option>
+                            <option value="5">5x</option>
+                            <option value="6">6x</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="btn-disparar-maq" class="action-btn" style="background: #28a745; color: #fff;" onclick="dispararCobrancaMaquininha()">
+                        🚀 Enviar Valor para a Maquininha
+                    </button>
+
+                    <div id="status-maquininha-box" style="display:none; margin-top: 14px; padding: 14px; border-radius: 8px; background: #0a0a0a; border: 1px dashed #3b82f6; text-align: center;">
+                        <div id="status-maq-titulo" style="font-weight: bold; color: #60a5fa; font-size: 0.9rem;">Conectando...</div>
+                        <div id="status-maq-msg" style="font-size: 0.78rem; color: #aaa; margin-top: 5px;">Aguarde a resposta do terminal...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-ABA 3: VINCULAR MAQUININHA DA UNIDADE -->
+            <div id="sub-vincular" class="sub-aba-maq" style="display: none;">
+                <div style="background: #111; padding: 15px; border-radius: 8px; border: 1px solid #333;">
+                    <p style="font-size: 0.75rem; color: #aaa; margin-bottom: 14px;">Configure abaixo a maquininha Smart desta unidade (<strong style="color: var(--cor-principal);" id="lbl-unidade-maq"></strong>) para envio automático de cobranças Pix e Cartão:</p>
+                    
+                    <div class="input-group">
+                        <label>Operadora da Maquininha:</label>
+                        <select id="cfg-maq-provedor">
+                            <option value="mercadopago">Mercado Pago (Point Smart / Point Pro 2)</option>
+                            <option value="pagbank">PagBank (Moderninha Smart)</option>
+                            <option value="stone">Stone (Connect)</option>
+                            <option value="cielo">Cielo (LIO)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Nome do Caixa / Bancada:</label>
+                        <input type="text" id="cfg-maq-nome" placeholder="Ex: Recepção Principal">
+                    </div>
+                    <div class="input-group">
+                        <label>Número de Série / Device ID da Maquininha:</label>
+                        <input type="text" id="cfg-maq-serial" placeholder="Ex: PAX_A910__SMARTPOS123456">
+                    </div>
+                    <div class="input-group">
+                        <label>Access Token de Produção:</label>
+                        <input type="password" id="cfg-maq-token" placeholder="APP_USR-...">
+                    </div>
+                    <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; margin-bottom:14px; cursor:pointer; color: #fff;">
+                        <input type="checkbox" id="cfg-maq-ativo" checked style="width: auto;"> Integração com maquininha ativada nesta unidade
+                    </label>
+
+                    <button type="button" class="action-btn" style="background: #3b82f6; color: #fff;" onclick="salvarConfiguracaoMaquininha()">
+                        💾 Salvar Configuração da Maquininha
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" class="close-btn" style="margin-top: 15px;" onclick="fecharModalMaquininha()">Fechar</button>
+        </div>
+    </div>
+
     <div id="modal-pdv" class="modal">
         <div class="modal-content">
             <h2 class="modal-title" style="color: #ff6b6b;">🛒 Venda de Balcão (PDV) e Estoque</h2>
@@ -1273,6 +1420,7 @@
                     <input type="number" id="pdv-produto-preco" placeholder="Valor (R$)" step="0.01">
                 </div>
                 <button type="button" class="action-btn" style="background-color: #ff6b6b; color: white;" onclick="salvarVendaPdv()">💲 Registar Venda</button>
+                <button type="button" class="action-btn" style="background-color: #3b82f6; color: white; margin-top: 8px;" onclick="cobrarPdvNaMaquininha()">💳 Enviar Venda para Maquininha Smart / Pix</button>
             </div>
             <hr style="border: 0; border-top: 1px solid #333; margin: 20px 0;">
             <h3 style="font-size: 0.9rem; margin-bottom: 10px; color: #aaa;">📦 Gerenciar Estoque e Custos</h3>
@@ -4319,6 +4467,253 @@
             const fd = new URLSearchParams(); fd.append('acao', 'remover_foto'); fd.append('id_barbearia', idBarbearia); fd.append('url_foto', url);
             try { await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); setTimeout(() => { alert("Excluído!"); abrirModalGaleria(); }, 1500); }
             catch (err) { alert("Erro."); if(btnElement) { btnElement.innerText = "X"; btnElement.disabled = false; } }
+        }
+
+        // =========================================================================
+        // MÓDULO MAQUININHA SMART & PIX INTEGRADO AO SAAS (VIA SCRIPT_URL)
+        // =========================================================================
+        let timerMonitorMaq = null;
+
+        function getEmpresaIdMaquininha() {
+            const selPe = document.getElementById('peSelectEmpresa');
+            if (selPe && selPe.value) return selPe.value;
+            if (typeof idBarbearia !== 'undefined' && idBarbearia) return idBarbearia;
+            return localStorage.getItem('id_barbearia') || 'kiko';
+        }
+
+        function abrirModalMaquininha(dadosPrePreenchidos) {
+            const lblUnidade = document.getElementById('lbl-unidade-maq');
+            if (lblUnidade) lblUnidade.innerText = getEmpresaIdMaquininha();
+            abrirModal('modal-maquininha');
+
+            if (dadosPrePreenchidos && dadosPrePreenchidos.valor) {
+                const btnCobrar = document.querySelectorAll('.btn-tab-maq')[1];
+                trocarSubAbaMaq('sub-cobrar', btnCobrar);
+                document.getElementById('maq-cliente').value = dadosPrePreenchidos.cliente || '';
+                document.getElementById('maq-agendamento-id').value = dadosPrePreenchidos.agendamento_id || '';
+                document.getElementById('maq-valor').value = parseFloat(dadosPrePreenchidos.valor).toFixed(2);
+            } else {
+                const btnRec = document.querySelectorAll('.btn-tab-maq')[0];
+                trocarSubAbaMaq('sub-recebimentos', btnRec);
+            }
+        }
+
+        function fecharModalMaquininha() {
+            if (timerMonitorMaq) {
+                clearInterval(timerMonitorMaq);
+                timerMonitorMaq = null;
+            }
+            fecharModal('modal-maquininha');
+        }
+
+        function cobrarPdvNaMaquininha() {
+            const selProd = document.getElementById('pdv-produto-select');
+            const nomeProd = selProd && selProd.selectedIndex > 0 ? selProd.options[selProd.selectedIndex].text.split(' - ')[0] : 'Venda Balcão PDV';
+            const preco = parseFloat(document.getElementById('pdv-produto-preco').value || '0');
+            if (!preco || preco <= 0) {
+                alert('Informe ou selecione um produto com valor válido antes de enviar para a maquininha.');
+                return;
+            }
+            fecharModal('modal-pdv');
+            abrirModalMaquininha({
+                cliente: nomeProd,
+                agendamento_id: 'PDV-' + Date.now().toString().slice(-4),
+                valor: preco
+            });
+        }
+
+        function trocarSubAbaMaq(idAba, btn) {
+            document.querySelectorAll('.sub-aba-maq').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.btn-tab-maq').forEach(b => {
+                b.style.background = '#1a1a1a';
+                b.style.borderColor = '#444';
+                b.style.color = '#aaa';
+            });
+            const alvo = document.getElementById(idAba);
+            if (alvo) alvo.style.display = 'block';
+            if (btn) {
+                btn.style.background = '#3b82f6';
+                btn.style.borderColor = '#3b82f6';
+                btn.style.color = '#fff';
+            }
+
+            if (idAba === 'sub-vincular') carregarConfigMaq();
+            if (idAba === 'sub-recebimentos') atualizarListaPagamentosMaq();
+        }
+
+        async function carregarConfigMaq() {
+            const empresaId = getEmpresaIdMaquininha();
+            try {
+                const url = `${SCRIPT_URL}?acao=obter_config_maquininha&id_barbearia=${encodeURIComponent(empresaId)}&t=${Date.now()}`;
+                const resp = await fetch(url);
+                const cfg = await resp.json();
+                if (!cfg || cfg.erro) return;
+                document.getElementById('cfg-maq-provedor').value = cfg.provedor || 'mercadopago';
+                document.getElementById('cfg-maq-nome').value     = cfg.nome_terminal || '';
+                document.getElementById('cfg-maq-serial').value   = cfg.device_serial_id || '';
+                document.getElementById('cfg-maq-token').value    = cfg.access_token || '';
+                document.getElementById('cfg-maq-ativo').checked  = (cfg.ativo !== false && cfg.ativo !== 'false');
+            } catch (e) {
+                console.warn('Configuração da maquininha ainda não cadastrada no backend:', e);
+            }
+        }
+
+        async function salvarConfiguracaoMaquininha() {
+            const empresaId = getEmpresaIdMaquininha();
+            const fd = new URLSearchParams();
+            fd.append('acao', 'salvar_config_maquininha');
+            fd.append('id_barbearia', empresaId);
+            fd.append('provedor', document.getElementById('cfg-maq-provedor').value);
+            fd.append('nome_terminal', document.getElementById('cfg-maq-nome').value.trim());
+            fd.append('device_serial_id', document.getElementById('cfg-maq-serial').value.trim());
+            fd.append('access_token', document.getElementById('cfg-maq-token').value.trim());
+            fd.append('ativo', document.getElementById('cfg-maq-ativo').checked ? 'true' : 'false');
+
+            try {
+                const resp = await fetch(SCRIPT_URL, { method: 'POST', body: fd });
+                const res = await resp.json();
+                alert(res.sucesso ? (res.mensagem || 'Configuração da maquininha salva com sucesso!') : ('Erro: ' + (res.erro || 'Falha ao salvar.')));
+            } catch (e) {
+                alert('Configuração enviada para o servidor! Verifique a aba Config_Maquininhas na planilha.');
+            }
+        }
+
+        async function dispararCobrancaMaquininha() {
+            const valor = parseFloat(document.getElementById('maq-valor').value);
+            if (!valor || valor <= 0) {
+                alert('Informe um valor válido maior que zero.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-disparar-maq');
+            const box = document.getElementById('status-maquininha-box');
+            const titulo = document.getElementById('status-maq-titulo');
+            const msg = document.getElementById('status-maq-msg');
+
+            btn.disabled = true;
+            box.style.display = 'block';
+            titulo.style.color = '#60a5fa';
+            titulo.innerText = '📡 Enviando valor para a maquininha...';
+            msg.innerText = 'Aguarde a comunicação com o terminal Smart.';
+
+            const fd = new URLSearchParams();
+            fd.append('acao', 'cobrar_maquininha');
+            fd.append('id_barbearia', getEmpresaIdMaquininha());
+            fd.append('cliente_nome', document.getElementById('maq-cliente').value.trim() || 'Cliente Balcão');
+            fd.append('agendamento_id', document.getElementById('maq-agendamento-id').value.trim());
+            fd.append('valor', valor.toFixed(2));
+            fd.append('metodo', document.getElementById('maq-metodo').value);
+            fd.append('parcelas', document.getElementById('maq-parcelas').value || '1');
+
+            try {
+                const resp = await fetch(SCRIPT_URL, { method: 'POST', body: fd });
+                const res = await resp.json();
+                btn.disabled = false;
+
+                if (res && res.sucesso) {
+                    titulo.style.color = '#ffd700';
+                    titulo.innerText = '⏳ Aguardando pagamento na maquininha...';
+                    msg.innerText = res.mensagem || 'Peça para o cliente aproximar o cartão ou ler o QR Code Pix.';
+                    if (res.pagamento_id) {
+                        iniciarVerificacaoMaquininha(res.pagamento_id);
+                    }
+                } else {
+                    titulo.style.color = '#ff4c4c';
+                    titulo.innerText = '❌ Falha ao enviar cobrança';
+                    msg.innerText = (res && res.erro) ? res.erro : 'Verifique se a maquininha está vinculada e ligada.';
+                }
+            } catch (err) {
+                btn.disabled = false;
+                titulo.style.color = '#ff4c4c';
+                titulo.innerText = '❌ Erro de comunicação';
+                msg.innerText = 'Não foi possível conectar ao servidor GAS. Verifique a implantação.';
+            }
+        }
+
+        function iniciarVerificacaoMaquininha(pagamentoId) {
+            if (timerMonitorMaq) clearInterval(timerMonitorMaq);
+            const empresaId = getEmpresaIdMaquininha();
+
+            timerMonitorMaq = setInterval(async () => {
+                try {
+                    const url = `${SCRIPT_URL}?acao=status_pagamento_maquininha&id_barbearia=${encodeURIComponent(empresaId)}&pagamento_id=${encodeURIComponent(pagamentoId)}&t=${Date.now()}`;
+                    const resp = await fetch(url);
+                    const pag = await resp.json();
+                    if (!pag) return;
+
+                    const titulo = document.getElementById('status-maq-titulo');
+                    const msg = document.getElementById('status-maq-msg');
+
+                    if (pag.status === 'aprovado') {
+                        clearInterval(timerMonitorMaq);
+                        timerMonitorMaq = null;
+                        titulo.style.color = '#28a745';
+                        titulo.innerText = '✅ PAGAMENTO APROVADO!';
+                        msg.innerText = 'Comprovante / NSU: ' + (pag.nsu_comprovante || 'Confirmado e lançado no caixa!');
+                        atualizarListaPagamentosMaq();
+                        if (typeof atualizarPainelAdmin === 'function') atualizarPainelAdmin();
+                    } else if (pag.status === 'recusado' || pag.status === 'cancelado') {
+                        clearInterval(timerMonitorMaq);
+                        timerMonitorMaq = null;
+                        titulo.style.color = '#ff4c4c';
+                        titulo.innerText = '❌ PAGAMENTO RECUSADO OU CANCELADO';
+                        msg.innerText = 'Operação não concluída no terminal. Tente novamente.';
+                        atualizarListaPagamentosMaq();
+                    }
+                } catch (e) {
+                    console.warn('Aguardando retorno da maquininha...', e);
+                }
+            }, 3000);
+        }
+
+        async function atualizarListaPagamentosMaq() {
+            const tbody = document.getElementById('tbody-pagamentos-maq');
+            if (!tbody) return;
+            const empresaId = getEmpresaIdMaquininha();
+
+            try {
+                const url = `${SCRIPT_URL}?acao=listar_pagamentos_maquininha&id_barbearia=${encodeURIComponent(empresaId)}&t=${Date.now()}`;
+                const resp = await fetch(url);
+                const lista = await resp.json();
+
+                tbody.innerHTML = '';
+                let total = 0, pix = 0, credito = 0, debito = 0;
+
+                if (!Array.isArray(lista) || lista.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="padding:12px; color:#888; text-align:center;">Nenhum lançamento registrado hoje na maquininha.</td></tr>';
+                } else {
+                    lista.forEach(item => {
+                        const val = parseFloat(item.valor || 0);
+                        const st = String(item.status || '').toLowerCase();
+                        const met = String(item.metodo || '').toLowerCase();
+
+                        if (st === 'aprovado') {
+                            total += val;
+                            if (met === 'pix') pix += val;
+                            if (met === 'credito') credito += val;
+                            if (met === 'debito') debito += val;
+                        }
+
+                        const cor = st === 'aprovado' ? '#28a745' : ((st === 'recusado' || st === 'cancelado') ? '#ff4c4c' : '#ffd700');
+                        tbody.innerHTML += `
+                            <tr style="border-bottom: 1px solid #222;">
+                                <td style="padding: 8px; color: #ccc;">${item.hora || '--:--'}</td>
+                                <td style="padding: 8px; color: #fff;">${item.cliente_nome || 'Cliente'} ${item.agendamento_id ? '<small style="color:#888;">(' + item.agendamento_id + ')</small>' : ''}</td>
+                                <td style="padding: 8px; color: #00bfff;">${met.toUpperCase()} ${item.parcelas > 1 ? item.parcelas + 'x' : ''}</td>
+                                <td style="padding: 8px; font-weight: bold; color: #fff;">R$ ${val.toFixed(2).replace('.', ',')}</td>
+                                <td style="padding: 8px; font-weight: bold; color: ${cor};">${st.toUpperCase()}</td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                document.getElementById('maq-total-hoje').innerText    = 'R$ ' + total.toFixed(2).replace('.', ',');
+                document.getElementById('maq-total-pix').innerText     = 'R$ ' + pix.toFixed(2).replace('.', ',');
+                document.getElementById('maq-total-credito').innerText = 'R$ ' + credito.toFixed(2).replace('.', ',');
+                document.getElementById('maq-total-debito').innerText  = 'R$ ' + debito.toFixed(2).replace('.', ',');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5" style="padding:12px; color:#888; text-align:center;">Aguardando conexão com a rota listar_pagamentos_maquininha no GAS.</td></tr>';
+            }
         }
     </script>
 </body>
