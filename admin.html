@@ -4620,10 +4620,17 @@
 
             try {
                 const resp = await fetch(SCRIPT_URL, { method: 'POST', body: fd });
-                const res = await resp.json();
-                alert(res.sucesso ? (res.mensagem || 'Configuração da maquininha salva com sucesso!') : ('Erro: ' + (res.erro || 'Falha ao salvar.')));
+                const texto = await resp.text();
+                let res = {};
+                try { res = JSON.parse(texto); } catch (_) {}
+
+                if (res.sucesso || res.status === 'sucesso' || res.result === 'success') {
+                    alert(res.mensagem || res.msg || 'Configuração da maquininha salva com sucesso!');
+                } else {
+                    alert('Erro: ' + (res.erro || res.msg || texto || 'Falha ao salvar.'));
+                }
             } catch (e) {
-                alert('Configuração enviada para o servidor! Verifique a aba Config_Maquininhas na planilha.');
+                alert('Erro de rede ao conectar com o Script: ' + e.message);
             }
         }
 
