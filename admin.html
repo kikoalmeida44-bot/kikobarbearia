@@ -1330,13 +1330,13 @@
                         <input type="number" step="0.01" id="maq-valor" placeholder="Ex: 50.00">
                     </div>
                     <div class="input-group">
-                        <label>Forma de Recebimento:</label>
+                        <label>Forma de Recebimento (Integrado ao Token):</label>
                         <select id="maq-metodo" onchange="atualizarModoPagamentoMaq()">
                             <option value="pix_token">💠 Pix via Token (QR Code na Tela + Baixa Automática)</option>
                             <option value="pix_sistema">📱 Pix Direto na Tela do Sistema (QR Code Instantâneo)</option>
                             <option value="pix">💳 Pix na Maquininha Smart (Via Token)</option>
-                            <option value="minizinha_debito">💳 Débito na Minizinha Chip 3 (operação manual)</option>
-                            <option value="minizinha_credito">💳 Crédito na Minizinha Chip 3 (operação manual)</option>
+                            <option value="debito">💳 Cartão de Débito (Maquininha Smart)</option>
+                            <option value="credito">💳 Cartão de Crédito (Maquininha Smart)</option>
                         </select>
                     </div>
                     <div id="box-parcelas-maq" class="input-group" style="display:none;">
@@ -1380,8 +1380,8 @@
                     <div class="input-group">
                         <label>Operadora / Gateway (Recebimento pelo Token):</label>
                         <select id="cfg-maq-provedor" onchange="atualizarCamposProvedorMaq()">
-                            <option value="pagbank_pix">PagBank (API Pix via Token / Checkout)</option>
-                            <option value="pagbank">PagBank (API Pix via Token)</option>
+                            <option value="pagbank_pix">PagBank (API Pix via Token + Minizinha / Checkout)</option>
+                            <option value="pagbank">PagBank (Moderninha Smart + API Pix via Token)</option>
                             <option value="mercadopago">Mercado Pago (API Pix via Token + Point Smart)</option>
                             <option value="stone">Stone (Connect via Token)</option>
                             <option value="cielo">Cielo (LIO via Token)</option>
@@ -1406,6 +1406,18 @@
                     <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; margin-bottom:14px; cursor:pointer; color: #fff;">
                         <input type="checkbox" id="cfg-maq-ativo" checked style="width: auto;"> Integração via Token ativada nesta unidade
                     </label>
+                    <div class="input-group" style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed #333;">
+                        <label style="color: #fbbf24;">💠 Pix no Agendamento pelo Site / zap.html:</label>
+                        <select id="cfg-pix-agendamento-modo" onchange="salvarModoPixAgendamentoLocal()">
+                            <option value="nao" selected>Não (Padrão — Sem Pix no agendamento)</option>
+                            <option value="opcional">Opcional (Exibe Pix, mas permite agendar sem pagar agora)</option>
+                            <option value="obrigatorio">Sim / Obrigatório (Exige Pix antes de concluir o agendamento)</option>
+                        </select>
+                        <small style="display:block; color:#9ca3af; font-size:0.72rem; margin-top:4px;">
+                            Usa a Chave Pix configurada acima para gerar o QR Code / Copia e Cola no zap.html.
+                        </small>
+                    </div>
+
 
                     <button type="button" class="action-btn" style="background: #3b82f6; color: #fff;" onclick="salvarConfiguracaoMaquininha()">
                         💾 Salvar Token e Configuração
@@ -4491,6 +4503,33 @@
         // =========================================================================
         let timerMonitorMaq = null;
 
+        function getChaveModoPixAgendamento(empresaId) {
+            return 'kbs_pix_agd_modo_' + (empresaId || getEmpresaIdMaquininha());
+        }
+
+        function salvarModoPixAgendamentoLocal() {
+            const sel = document.getElementById('cfg-pix-agendamento-modo');
+            if (!sel) return;
+            const modo = sel.value || 'nao';
+            const empresaId = getEmpresaIdMaquininha();
+            try {
+                localStorage.setItem(getChaveModoPixAgendamento(empresaId), modo);
+            } catch (e) {}
+        }
+
+        function carregarModoPixAgendamentoLocal() {
+            const sel = document.getElementById('cfg-pix-agendamento-modo');
+            if (!sel) return;
+            const empresaId = getEmpresaIdMaquininha();
+            try {
+                const salvo = localStorage.getItem(getChaveModoPixAgendamento(empresaId));
+                sel.value = (salvo === 'opcional' || salvo === 'obrigatorio') ? salvo : 'nao';
+            } catch (e) {
+                sel.value = 'nao';
+            }
+        }
+
+
         function getEmpresaIdMaquininha() {
             const selPe = document.getElementById('peSelectEmpresa');
             if (selPe && selPe.value) return selPe.value;
@@ -4506,7 +4545,7 @@
 
             const metodo = selMetodo.value;
             if (boxParcelas) {
-                boxParcelas.style.display = (metodo === 'credito' || metodo === 'minizinha_credito' ? 'block' : 'none');
+                boxParcelas.style.display = (metodo === 'credito' ? 'block' : 'none');
             }
             if (btn) {
                 if (metodo === 'pix_token') {
@@ -4517,14 +4556,10 @@
                     btn.style.background = '#10b981';
                     btn.style.color = '#fff';
                     btn.innerText = '📱 Gerar QR Code Pix na Tela do Sistema';
-                } else if (metodo === 'minizinha_debito' || metodo === 'minizinha_credito') {
-                    btn.style.background = '#d97706';
-                    btn.style.color = '#fff';
-                    btn.innerText = '💳 Iniciar venda na Minizinha Chip 3';
                 } else {
                     btn.style.background = '#3b82f6';
                     btn.style.color = '#fff';
-                    btn.innerText = '🚀 Enviar Cobrança para a Maquininha Smart';
+                    btn.innerText = '🚀 Enviar Cobrança para a Maquininha';
                 }
             }
         }
@@ -4764,6 +4799,16 @@
                 const inpChave = document.getElementById('cfg-maq-chave-pix');
                 if (inpChave) inpChave.value = chaveSalva;
                 document.getElementById('cfg-maq-ativo').checked  = (cfg.ativo !== false && cfg.ativo !== 'false');
+                const selModoPix = document.getElementById('cfg-pix-agendamento-modo');
+                if (selModoPix) {
+                    const mSrv = String(cfg.pix_agendamento_modo || '').toLowerCase();
+                    if (mSrv === 'opcional' || mSrv === 'obrigatorio' || mSrv === 'nao') {
+                        selModoPix.value = mSrv;
+                        salvarModoPixAgendamentoLocal();
+                    } else {
+                        carregarModoPixAgendamentoLocal();
+                    }
+                }
                 atualizarCamposProvedorMaq();
             } catch (e) {
                 console.warn('Configuração do Token ainda não cadastrada:', e);
@@ -4790,6 +4835,9 @@
             fd.append('device_serial_id', document.getElementById('cfg-maq-serial').value.trim());
             fd.append('access_token', token);
             fd.append('chave_pix', chavePix);
+            const modoPixAgd = (document.getElementById('cfg-pix-agendamento-modo')?.value || 'nao');
+            salvarModoPixAgendamentoLocal();
+            fd.append('pix_agendamento_modo', modoPixAgd);
             fd.append('ativo', document.getElementById('cfg-maq-ativo').checked ? 'true' : 'false');
 
             try {
@@ -4878,33 +4926,6 @@
             const msg = document.getElementById('status-maq-msg');
             const areaQr = document.getElementById('area-qr-pagbank-maq');
 
-            // Minizinha Chip 3 (D188): não recebe comandos de cobrança de uma página HTML.
-            // O operador realiza a venda fisicamente e só então confirma o registro no KBS.
-            if (metodoSelecionado === 'minizinha_debito' || metodoSelecionado === 'minizinha_credito') {
-                const parcelas = metodoSelecionado === 'minizinha_credito'
-                    ? (document.getElementById('maq-parcelas').value || '1') : '1';
-                const metodoCartao = metodoSelecionado === 'minizinha_credito' ? 'credito' : 'debito';
-                box.style.display = 'block';
-                box.style.borderColor = '#d97706';
-                titulo.style.color = '#fbbf24';
-                titulo.innerText = '💳 Venda manual — Minizinha Chip 3';
-                msg.innerText = `Valor: R$ ${valor.toFixed(2).replace('.', ',')} | ${metodoCartao === 'credito' ? 'Crédito ' + parcelas + 'x' : 'Débito'}. Faça a cobrança diretamente na Minizinha. O KBS não envia o valor para o aparelho.`;
-                if (areaQr) areaQr.style.display = 'none';
-                const info = document.getElementById('info-status-token-ativo');
-                const area = document.getElementById('status-maquininha-box');
-                let acoes = document.getElementById('acoes-minizinha-manual');
-                if (!acoes) {
-                    acoes = document.createElement('div');
-                    acoes.id = 'acoes-minizinha-manual';
-                    acoes.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;';
-                    area.appendChild(acoes);
-                }
-                acoes.innerHTML = `<button type="button" id="btn-confirmar-minizinha" style="background:#16a34a;color:#fff;border:0;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer;">✔ Confirmar que aprovou na maquininha</button><button type="button" id="btn-cancelar-minizinha" style="background:#444;color:#fff;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;">Cancelar</button>`;
-                document.getElementById('btn-confirmar-minizinha').onclick = () => confirmarPagamentoMinizinhaManual(valor, clienteNome, agendamentoId, metodoCartao, parcelas);
-                document.getElementById('btn-cancelar-minizinha').onclick = () => { acoes.remove(); titulo.innerText = 'Operação cancelada'; msg.innerText = 'Nenhum pagamento foi confirmado no KBS.'; };
-                return;
-            }
-
             btn.disabled = true;
             box.style.display = 'block';
             box.style.borderColor = '#3b82f6';
@@ -4971,41 +4992,6 @@
                 titulo.style.color = '#ff4c4c';
                 titulo.innerText = '❌ Erro de comunicação';
                 msg.innerText = 'Não foi possível conectar ao servidor GAS para gerar a cobrança pelo Token.';
-            }
-        }
-
-        async function confirmarPagamentoMinizinhaManual(valor, clienteNome, agendamentoId, metodo, parcelas) {
-            const btn = document.getElementById('btn-confirmar-minizinha');
-            if (btn) { btn.disabled = true; btn.innerText = 'Registrando...'; }
-            const empresaId = getEmpresaIdMaquininha();
-            const agora = new Date();
-            const dataIso = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
-            const horaStr = String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
-            try {
-                // Reutiliza a mesma ação de registro que o módulo Pix já utiliza; nenhuma rota nova é criada.
-                const fd = new URLSearchParams();
-                fd.append('acao', 'registrar_pagamento_maquininha');
-                fd.append('id_barbearia', empresaId);
-                fd.append('cliente_nome', clienteNome || 'Cliente Balcão');
-                fd.append('agendamento_id', agendamentoId || '');
-                fd.append('valor', Number(valor).toFixed(2));
-                fd.append('metodo', metodo);
-                fd.append('parcelas', String(parcelas || '1'));
-                fd.append('status', 'aprovado');
-                fd.append('data', dataIso);
-                fd.append('hora', horaStr);
-                await fetch(SCRIPT_URL, { method: 'POST', body: fd, mode: 'no-cors' });
-                const titulo = document.getElementById('status-maq-titulo');
-                const msg = document.getElementById('status-maq-msg');
-                const acoes = document.getElementById('acoes-minizinha-manual');
-                if (acoes) acoes.remove();
-                if (titulo) { titulo.style.color = '#fbbf24'; titulo.innerText = '⚠️ Confirmação manual enviada ao KBS'; }
-                if (msg) msg.innerText = `O navegador enviou o registro de R$ ${Number(valor).toFixed(2).replace('.', ',')} (${metodo.toUpperCase()}) para o servidor. Como a conexão usa modo sem leitura da resposta, confira o lançamento no histórico antes de repetir.`;
-                atualizarListaPagamentosMaq();
-                if (typeof atualizarPainelAdmin === 'function') atualizarPainelAdmin();
-            } catch (e) {
-                if (btn) { btn.disabled = false; btn.innerText = '✔ Tentar registrar novamente'; }
-                alert('Não foi possível enviar o registro ao servidor: ' + e.message);
             }
         }
 
