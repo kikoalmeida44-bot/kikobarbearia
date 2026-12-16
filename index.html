@@ -1176,7 +1176,7 @@
     <div class="kbs-spinner"></div>
   </div>
 
-  <div id="splash-screen" onclick="esconderSplashComSeguranca()">
+  <div id="splash-screen" onclick="esconderSplashComSeguranca(true)">
     <div class="splash-logo-container">
       <img id="logo-splash" src="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" alt="Logo Kiko Barbearia" loading="eager" decoding="async">
     </div>
@@ -1508,7 +1508,54 @@
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
     const LOGO_PADRAO_URL = 'https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u';
 
+    function detectarIdBarbeariaSaaS() {
+      const urlParams = new URLSearchParams(window.location.search);
+      let idParam = urlParams.get('id') || urlParams.get('id_barbearia');
+      if (idParam) {
+        if (idParam.includes('http')) idParam = idParam.split('http')[0];
+        if (idParam.includes(']')) idParam = idParam.split(']')[0];
+        return idParam.replace(/[^a-zA-Z0-9_-]/g, '');
+      }
+
+      const host = window.location.hostname.toLowerCase();
+      const partes = host.split('.');
+      if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && !host.endsWith('github.io') && !host.endsWith('workers.dev') && !host.includes('onecompiler')) {
+        return partes[0].replace(/[^a-zA-Z0-9_-]/g, '');
+      }
+
+      return '';
+    }
+
+    function aplicarLogoGlobal(urlLogo) {
+      const urlFinal = (urlLogo && urlLogo.trim()) ? urlLogo.trim() : LOGO_PADRAO_URL;
+      document.documentElement.style.setProperty('--logo-sistema', `url("${urlFinal}")`);
+
+      const iconLink = document.querySelector('link[rel="icon"]');
+      if (iconLink) iconLink.href = urlFinal;
+
+      const appleIconLink = document.querySelector('link[rel="apple-touch-icon"]');
+      if (appleIconLink) appleIconLink.href = urlFinal;
+
+      ['logo-splash', 'logo-header', 'logo-zap-modal', 'logo-kbs-bot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.decoding = 'async';
+          el.loading = 'eager';
+          if (el.src !== urlFinal) el.src = urlFinal;
+        }
+      });
+    }
+
+    // Declarado ANTES de qualquer uso para evitar ReferenceError (tela travada no loading)
+    let idBarbearia = detectarIdBarbeariaSaaS();
     let _unidadeCarregada = false;
+
+    if (idBarbearia) {
+      localStorage.setItem('id_barbearia_ativo', idBarbearia);
+    } else {
+      localStorage.removeItem('id_barbearia_ativo');
+      aplicarLogoGlobal(LOGO_PADRAO_URL);
+    }
 
     function liberarTelaUnidade() {
       _unidadeCarregada = true;
@@ -1552,52 +1599,6 @@
       if (alvo) {
         alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    }
-
-    function aplicarLogoGlobal(urlLogo) {
-      const urlFinal = (urlLogo && urlLogo.trim()) ? urlLogo.trim() : LOGO_PADRAO_URL;
-      document.documentElement.style.setProperty('--logo-sistema', `url("${urlFinal}")`);
-
-      const iconLink = document.querySelector('link[rel="icon"]');
-      if (iconLink) iconLink.href = urlFinal;
-
-      const appleIconLink = document.querySelector('link[rel="apple-touch-icon"]');
-      if (appleIconLink) appleIconLink.href = urlFinal;
-
-      ['logo-splash', 'logo-header', 'logo-zap-modal', 'logo-kbs-bot'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.decoding = 'async';
-          el.loading = 'eager';
-          if (el.src !== urlFinal) el.src = urlFinal;
-        }
-      });
-    }
-
-    function detectarIdBarbeariaSaaS() {
-      const urlParams = new URLSearchParams(window.location.search);
-      let idParam = urlParams.get('id') || urlParams.get('id_barbearia');
-      if (idParam) {
-        if (idParam.includes('http')) idParam = idParam.split('http')[0];
-        if (idParam.includes(']')) idParam = idParam.split(']')[0];
-        return idParam.replace(/[^a-zA-Z0-9_-]/g, '');
-      }
-
-      const host = window.location.hostname.toLowerCase();
-      const partes = host.split('.');
-      if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && !host.endsWith('github.io') && !host.endsWith('workers.dev') && !host.includes('onecompiler')) {
-        return partes[0].replace(/[^a-zA-Z0-9_-]/g, '');
-      }
-
-      return '';
-    }
-
-    let idBarbearia = detectarIdBarbeariaSaaS();
-    if (idBarbearia) {
-      localStorage.setItem('id_barbearia_ativo', idBarbearia);
-    } else {
-      localStorage.removeItem('id_barbearia_ativo');
-      aplicarLogoGlobal(LOGO_PADRAO_URL);
     }
 
     function aplicarCacheImediatoUnidade() {
