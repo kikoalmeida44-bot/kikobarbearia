@@ -1099,6 +1099,42 @@
       }
     }
   </style>
+
+  <script>
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var idP = (params.get('id') || params.get('id_barbearia') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        var host = (window.location.hostname || '').toLowerCase();
+        var partes = host.split('.');
+        var idSub = '';
+        if (!idP && partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && !host.endsWith('github.io') && !host.endsWith('workers.dev') && !host.includes('onecompiler')) {
+          idSub = partes[0].replace(/[^a-zA-Z0-9_-]/g, '');
+        }
+        var idAtivo = idP || idSub || '';
+        var isKbs = (idAtivo.toLowerCase() === 'kbssistema' || params.get('kbs') === '1' || params.get('tema') === 'claro');
+
+        var styleHide = document.createElement('style');
+        styleHide.id = 'kbs-prepaint-style';
+        if (isKbs) {
+          styleHide.textContent = '#splash-screen{display:none!important;} #conteudo-padrao,.video-background-container,.overlay-global,#wppWidget,#chatWidget{display:none!important;} #kbs-sistema-showcase{display:block!important;} body{background:#f4f7fb!important;color:#0f172a!important;}';
+        } else if (idAtivo) {
+          // Esconde conteúdo padrão até carregar dados da unidade específica para não piscar Kiko Barbearia
+          styleHide.textContent = '#splash-screen{display:none!important;} #conteudo-padrao{opacity:0.08;transition:opacity 0.15s ease;}';
+          var cacheKey = 'kbs_cache_textos_' + idAtivo;
+          var cachedRaw = localStorage.getItem(cacheKey);
+          if (cachedRaw) {
+            var cObj = JSON.parse(cachedRaw);
+            if (cObj.cor_primaria) {
+              document.documentElement.style.setProperty('--cor-principal', cObj.cor_primaria);
+            }
+          }
+        }
+        document.head.appendChild(styleHide);
+      } catch (e) {}
+    })();
+  </script>
+
 </head>
 <body>
 
@@ -1436,11 +1472,13 @@
 
     function esconderSplashComSeguranca() {
       const splash = document.getElementById('splash-screen');
-      if (splash && !splash.classList.contains('oculto')) {
+      if (splash) {
         splash.classList.add('oculto');
-        setTimeout(() => {
-          splash.style.display = 'none';
-        }, 260);
+        splash.style.display = 'none';
+      }
+      const preSt = document.getElementById('kbs-prepaint-style');
+      if (preSt && (!idBarbearia || idBarbearia.toLowerCase() !== 'kbssistema')) {
+        preSt.textContent = '#splash-screen{display:none!important;} #conteudo-padrao{opacity:1!important;}';
       }
     }
 
@@ -1710,6 +1748,15 @@
       fetch(scriptURL + "?acao=obter_textos&id_barbearia=" + encodeURIComponent(idBarbearia))
         .then(res => res.json())
         .then(textos => {
+          try {
+            if (idBarbearia) {
+              localStorage.setItem('kbs_cache_textos_' + idBarbearia, JSON.stringify(textos));
+            }
+            const preStyle = document.getElementById('kbs-prepaint-style');
+            if (preStyle && idBarbearia.toLowerCase() !== 'kbssistema') {
+              preStyle.textContent = '#splash-screen{display:none!important;} #conteudo-padrao{opacity:1!important;}';
+            }
+          } catch (eCache) {}
           if (!corEhEscuraOuInvalida(textos.cor_primaria)) {
             document.documentElement.style.setProperty('--cor-principal', textos.cor_primaria);
           } else {
@@ -1810,6 +1857,10 @@
           document.getElementById('txt-horarios-info').innerHTML = `Aberto das <span>${configHorarios.abre} às ${configHorarios.almoco_inicio} e das ${configHorarios.almoco_fim} às ${configHorarios.fecha}</span>`;
         })
         .catch(() => {
+          const preStyleErr = document.getElementById('kbs-prepaint-style');
+          if (preStyleErr && idBarbearia.toLowerCase() !== 'kbssistema') {
+            preStyleErr.textContent = '#splash-screen{display:none!important;} #conteudo-padrao{opacity:1!important;}';
+          }
           configHorarios = {
             abre: "08:00",
             fecha: "19:40",
