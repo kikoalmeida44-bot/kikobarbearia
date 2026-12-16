@@ -452,6 +452,102 @@
             font-size: 0.94em;
         }
 
+
+        .pix-agendamento-box {
+            display: none;
+            margin-top: 14px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid var(--cor-principal);
+            transform: translateZ(24px);
+            box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.85);
+        }
+        .pix-agendamento-box h4 {
+            margin: 0 0 8px 0;
+            color: var(--cor-principal);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .pix-agendamento-box p {
+            margin: 6px 0;
+            font-size: 0.82em;
+            color: #e5e5e5;
+            line-height: 1.45;
+        }
+        .pix-qr-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .pix-qr-wrap img {
+            width: 170px;
+            height: 170px;
+            background: #fff;
+            padding: 8px;
+            border-radius: 10px;
+            display: none;
+        }
+        .pix-copia-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .pix-copia-row input {
+            flex: 1;
+            padding: 9px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: #111;
+            color: #fff;
+        }
+        .pix-copia-row button {
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: none;
+            background: var(--cor-principal);
+            color: #050505;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .pix-confirm-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 0.8em;
+            color: #f3f4f6;
+            cursor: pointer;
+        }
+        .pix-confirm-check input {
+            margin-top: 2px;
+            accent-color: var(--cor-principal);
+        }
+        .pix-badge-modo {
+            display: inline-block;
+            font-size: 0.72em;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .pix-badge-obrigatorio {
+            background: rgba(239, 68, 68, 0.22);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+        .pix-badge-opcional {
+            background: rgba(56, 189, 248, 0.18);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .container, #bg-video, .btn-gold, .checkbox-item, .form-group input, .form-group select {
                 transition: none !important;
@@ -538,12 +634,184 @@
             </select>
         </div>
 
+        
+        <div id="blocoPixAgendamento" class="pix-agendamento-box">
+            <span id="badgeModoPix" class="pix-badge-modo pix-badge-opcional">Pix</span>
+            <h4 id="tituloBlocoPix">💠 Pagamento via Pix</h4>
+            <p id="descricaoBlocoPix">Gere e copie o código Pix abaixo para confirmar o seu horário.</p>
+            <p><strong>Chave Pix:</strong> <span id="chavePixExibida">—</span> | <strong>Valor a pagar agora:</strong> <span id="valorPixExibido">R$ 0,00</span></p>
+            <div class="pix-qr-wrap">
+                <img id="imgQrCodePixZap" src="" alt="QR Code Pix">
+            </div>
+            <div class="pix-copia-row">
+                <input type="text" id="inputPixCopiaColaZap" readonly placeholder="Código Pix Copia e Cola será gerado aqui">
+                <button type="button" onclick="copiarPixZap()">Copiar</button>
+            </div>
+            <label class="pix-confirm-check" id="wrapConfirmacaoPixObrigatoria">
+                <input type="checkbox" id="chkPixRealizadoZap">
+                <span id="textoConfirmacaoPixZap">Confirmo que realizei o pagamento via Pix para este agendamento.</span>
+            </label>
+        </div>
+
         <button type="submit" id="btnSubmit" class="btn-gold">Confirmar Agendamento</button>
     </form>
 </div>
 
 <script>
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
+
+    // =========================================================================
+    // CONFIGURAÇÃO DE PIX NO AGENDAMENTO (PADRÃO: 'nao')
+    // Modos suportados: 'nao' | 'opcional' | 'obrigatorio'
+    // =========================================================================
+    let pixAgendamentoModo = 'nao';
+    let chavePixAgendamento = '';
+    let pixPercentualSinal = 100;
+    let tituloRecebedorPix = 'ESTABELECIMENTO';
+
+    function normalizarModoPix(modo) {
+        const m = String(modo || 'nao').trim().toLowerCase();
+        if (m === 'obrigatorio' || m === 'obrigatório' || m === 'sim' || m === 'true') return 'obrigatorio';
+        if (m === 'opcional') return 'opcional';
+        return 'nao';
+    }
+
+    function crc16PixZap(payload) {
+        let crc = 0xFFFF;
+        for (let i = 0; i < payload.length; i++) {
+            crc ^= payload.charCodeAt(i) << 8;
+            for (let j = 0; j < 8; j++) {
+                if ((crc & 0x8000) !== 0) {
+                    crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                } else {
+                    crc = (crc << 1) & 0xFFFF;
+                }
+            }
+        }
+        return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function montarPayloadPixZap(chave, nomeRecebedor, cidade, valor, txid) {
+        function emv(id, val) {
+            const s = String(val || '');
+            return id + String(s.length).padStart(2, '0') + s;
+        }
+        function limpar(str, max) {
+            return String(str || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9 ]/g, '').trim().substring(0, max) || 'RECEBEDOR';
+        }
+        const chaveLimpa = String(chave || '').trim();
+        if (!chaveLimpa) return '';
+        const gui = emv('00', 'br.gov.bcb.pix');
+        const key = emv('01', chaveLimpa);
+        const merchantAccount = emv('26', gui + key);
+        const merchantCategory = emv('52', '0000');
+        const currency = emv('53', '986');
+        const valNum = Number(valor || 0);
+        const amount = valNum > 0 ? emv('54', valNum.toFixed(2)) : '';
+        const country = emv('58', 'BR');
+        const name = emv('59', limpar(nomeRecebedor, 25));
+        const city = emv('60', limpar(cidade, 15));
+        const tx = emv('05', (String(txid || 'KBSAGD').replace(/[^a-zA-Z0-9]/g, '').substring(0, 25) || '***'));
+        const additionalData = emv('62', tx);
+        const semCrc = emv('00', '01') + merchantAccount + merchantCategory + currency + amount + country + name + city + additionalData + '6304';
+        return semCrc + crc16PixZap(semCrc);
+    }
+
+    function calcularValorPixAtual() {
+        const valorTotal = parseFloat(document.getElementById('valor_total_enviar')?.value || '0') || 0;
+        const perc = Number(pixPercentualSinal || 100);
+        const fator = (isNaN(perc) || perc <= 0 || perc > 100) ? 1 : (perc / 100);
+        return Number((valorTotal * fator).toFixed(2));
+    }
+
+    function atualizarBlocoPixAgendamento() {
+        const box = document.getElementById('blocoPixAgendamento');
+        const badge = document.getElementById('badgeModoPix');
+        const tituloEl = document.getElementById('tituloBlocoPix');
+        const descEl = document.getElementById('descricaoBlocoPix');
+        const chaveEl = document.getElementById('chavePixExibida');
+        const valorEl = document.getElementById('valorPixExibido');
+        const inputCopia = document.getElementById('inputPixCopiaColaZap');
+        const imgQr = document.getElementById('imgQrCodePixZap');
+        const chkWrap = document.getElementById('wrapConfirmacaoPixObrigatoria');
+        const chkInput = document.getElementById('chkPixRealizadoZap');
+        const btnSubmit = document.getElementById('btnSubmit');
+
+        if (!box) return;
+
+        const modoEfetivo = (pixAgendamentoModo !== 'nao' && chavePixAgendamento) ? pixAgendamentoModo : 'nao';
+
+        if (modoEfetivo === 'nao') {
+            box.style.display = 'none';
+            if (chkInput) chkInput.checked = false;
+            if (btnSubmit && !btnSubmit.disabled) btnSubmit.innerText = 'Confirmar Agendamento';
+            return;
+        }
+
+        const valorPix = calcularValorPixAtual();
+        const payload = montarPayloadPixZap(
+            chavePixAgendamento,
+            tituloRecebedorPix,
+            'COXIM',
+            valorPix,
+            'KBS' + Date.now().toString().slice(-6)
+        );
+
+        box.style.display = 'block';
+        if (chaveEl) chaveEl.innerText = chavePixAgendamento;
+        if (valorEl) valorEl.innerText = 'R$ ' + valorPix.toFixed(2).replace('.', ',');
+        if (inputCopia) inputCopia.value = payload;
+
+        if (imgQr) {
+            if (payload) {
+                imgQr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(payload);
+                imgQr.style.display = 'block';
+            } else {
+                imgQr.style.display = 'none';
+            }
+        }
+
+        if (modoEfetivo === 'obrigatorio') {
+            if (badge) {
+                badge.className = 'pix-badge-modo pix-badge-obrigatorio';
+                badge.innerText = 'Pix Obrigatório';
+            }
+            if (tituloEl) tituloEl.innerText = '💠 Pagamento Pix Obrigatório para Agendar';
+            if (descEl) descEl.innerText = 'Este estabelecimento exige pagamento antecipado via Pix para confirmar o horário.';
+            if (chkWrap) chkWrap.style.display = 'flex';
+            if (btnSubmit && !btnSubmit.disabled) btnSubmit.innerText = 'Confirmar Pagamento Pix e Agendar';
+        } else {
+            if (badge) {
+                badge.className = 'pix-badge-modo pix-badge-opcional';
+                badge.innerText = 'Pix Opcional';
+            }
+            if (tituloEl) tituloEl.innerText = '💠 Pagamento via Pix (Opcional)';
+            if (descEl) descEl.innerText = 'Se preferir adiantar pelo Pix, copie o código abaixo. Caso contrário, você pode agendar normalmente.';
+            if (chkWrap) chkWrap.style.display = 'flex';
+            if (btnSubmit && !btnSubmit.disabled) btnSubmit.innerText = 'Confirmar Agendamento';
+        }
+    }
+
+    function copiarPixZap() {
+        const inp = document.getElementById('inputPixCopiaColaZap');
+        if (!inp || !inp.value) return;
+        inp.select();
+        inp.setSelectionRange(0, 99999);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(inp.value).then(() => {
+                alert('✅ Código Pix Copia e Cola copiado!');
+            }).catch(() => {
+                document.execCommand('copy');
+                alert('✅ Código Pix Copia e Cola copiado!');
+            });
+        } else {
+            document.execCommand('copy');
+            alert('✅ Código Pix Copia e Cola copiado!');
+        }
+    }
+
     
     function detectarIdBarbeariaSaaS() {
         const urlParams = new URLSearchParams(window.location.search);
@@ -747,6 +1015,7 @@
         }
 
         if (textos.titulo) {
+            tituloRecebedorPix = textos.titulo;
             document.getElementById('titulo-empresa').innerText = textos.titulo;
             document.getElementById('subtitulo-empresa').innerText = "Agendamento Rápido via WhatsApp";
             document.title = textos.titulo + " | Agendamento Rápido";
@@ -799,9 +1068,14 @@
         if(!configHorarios.fecha) configHorarios.fecha = "19:40";
         if(!configHorarios.dias_abertos) configHorarios.dias_abertos = [1,2,3,4,5,6];
 
+        pixAgendamentoModo = normalizarModoPix(textos.pix_agendamento_modo);
+        chavePixAgendamento = String(textos.chave_pix_agendamento || textos.chave_pix || '').trim();
+        pixPercentualSinal = textos.pix_percentual_sinal ? Number(textos.pix_percentual_sinal) : 100;
+
         atualizarResumo();
         verificarHorarios();
         atualizarProgressoFlow();
+        atualizarBlocoPixAgendamento();
     }
 
     (function initInstantaneoFlow() {
@@ -946,6 +1220,7 @@
             resumoBox.style.display = 'none'; 
         }
 
+        if (typeof atualizarBlocoPixAgendamento === 'function') atualizarBlocoPixAgendamento();
         const dataEscolhida = document.getElementById('data').value;
         if (dataEscolhida && typeof agendamentosDaNuvem !== 'undefined') {
             renderizarDropdown(dataEscolhida, document.getElementById('hora'));
@@ -1094,6 +1369,13 @@
             alert("Selecione um horário disponível!");
             return;
         }
+
+        const modoPixAtivo = (pixAgendamentoModo !== 'nao' && chavePixAgendamento) ? pixAgendamentoModo : 'nao';
+        const pixMarcado = !!document.getElementById('chkPixRealizadoZap')?.checked;
+        if (modoPixAtivo === 'obrigatorio' && !pixMarcado) {
+            alert("Este estabelecimento exige Pix antecipado. Realize o Pix e marque a confirmação antes de concluir o agendamento.");
+            return;
+        }
         
         const btnSubmit = document.getElementById('btnSubmit');
         btnSubmit.disabled = true; 
@@ -1129,6 +1411,9 @@
         fd.append('valor_total', valorFinal);
         fd.append('duracao_total', duracaoFinal);
         fd.append('profissional', profFinal);
+        fd.append('pix_modo', modoPixAtivo);
+        fd.append('pix_confirmado', pixMarcado ? 'sim' : 'nao');
+        fd.append('pix_valor', calcularValorPixAtual().toFixed(2));
 
         fetch(scriptURL, { method: 'POST', body: fd.toString(), mode: 'no-cors', keepalive: true })
             .catch(() => console.log("Envio em fila de rede..."));
