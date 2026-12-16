@@ -105,6 +105,34 @@
       pointer-events: none;
     }
 
+    /* Loader neutro para unidades (não exibe logo/nome da Kiko Barbearia) */
+    #kbs-unit-loader {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #050505;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      z-index: 99998;
+    }
+
+    .kbs-spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid rgba(255, 255, 255, 0.16);
+      border-top-color: var(--cor-principal);
+      border-radius: 50%;
+      animation: kbsSpin 0.75s linear infinite;
+    }
+
+    @keyframes kbsSpin {
+      to { transform: rotate(360deg); }
+    }
+
     .splash-logo-container {
       text-align: center;
       animation: pulseLogoRapido 1s infinite alternate ease-in-out;
@@ -1117,16 +1145,22 @@
         var styleHide = document.createElement('style');
         styleHide.id = 'kbs-prepaint-style';
         if (isKbs) {
-          styleHide.textContent = '#splash-screen{display:none!important;} #conteudo-padrao,.video-background-container,.overlay-global,#wppWidget,#chatWidget{display:none!important;} #kbs-sistema-showcase{display:block!important;} body{background:#f4f7fb!important;color:#0f172a!important;}';
+          styleHide.textContent = '#splash-screen{display:none!important;} #kbs-unit-loader{display:none!important;} #conteudo-padrao,.video-background-container,.overlay-global,#wppWidget,#chatWidget{display:none!important;} #kbs-sistema-showcase{display:block!important;} body{background:#f4f7fb!important;color:#0f172a!important;}';
         } else if (idAtivo) {
-          // Esconde conteúdo padrão até carregar dados da unidade específica para não piscar Kiko Barbearia
-          styleHide.textContent = '#splash-screen{display:none!important;} #conteudo-padrao{opacity:0.08;transition:opacity 0.15s ease;}';
+          // Esconde header, conteúdo padrão, footer e widgets até carregar os dados da unidade (evita piscar Kiko Barbearia)
+          styleHide.textContent =
+            '#splash-screen{display:none!important;}' +
+            '#kbs-unit-loader{display:flex!important;}' +
+            'header,#conteudo-padrao,footer,#wppWidget,#chatWidget{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}';
           var cacheKey = 'kbs_cache_textos_' + idAtivo;
           var cachedRaw = localStorage.getItem(cacheKey);
           if (cachedRaw) {
             var cObj = JSON.parse(cachedRaw);
             if (cObj.cor_primaria) {
               document.documentElement.style.setProperty('--cor-principal', cObj.cor_primaria);
+            }
+            if (cObj.titulo) {
+              document.title = cObj.titulo;
             }
           }
         }
@@ -1137,6 +1171,10 @@
 
 </head>
 <body>
+
+  <div id="kbs-unit-loader" aria-live="polite" aria-label="Carregando...">
+    <div class="kbs-spinner"></div>
+  </div>
 
   <div id="splash-screen" onclick="esconderSplashComSeguranca()">
     <div class="splash-logo-container">
@@ -1156,7 +1194,7 @@
 
   <header>
     <div class="header-brand">
-      <img id="logo-header" src="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" alt="Logo Kiko Barbearia" loading="eager" decoding="async">
+      <img id="logo-header" src="https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u" alt="Logo" loading="eager" decoding="async">
       <h1 id="header-title">Kiko Barbearia</h1>
     </div>
     <nav id="nav-padrao">
@@ -1470,28 +1508,46 @@
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxbj0EtBYyEYBw1-d8TdA_Rd6bLN6fn893aG6YF12Gp99D8ME4jr7ZKjViCKV-q27C7DQ/exec';
     const LOGO_PADRAO_URL = 'https://lh3.googleusercontent.com/d/1zGn6D5D5nV1tU7ifekmgd01wmHzoqP6u';
 
-    function esconderSplashComSeguranca() {
+    let _unidadeCarregada = false;
+
+    function liberarTelaUnidade() {
+      _unidadeCarregada = true;
+      const loader = document.getElementById('kbs-unit-loader');
+      if (loader) loader.style.display = 'none';
+      const preSt = document.getElementById('kbs-prepaint-style');
+      if (preSt && (!idBarbearia || idBarbearia.toLowerCase() !== 'kbssistema')) {
+        preSt.textContent = '#splash-screen{display:none!important;} #kbs-unit-loader{display:none!important;} header,#conteudo-padrao,footer,#wppWidget,#chatWidget{opacity:1!important;visibility:visible!important;pointer-events:auto!important;}';
+      }
+    }
+
+    function esconderSplashComSeguranca(forcar) {
       const splash = document.getElementById('splash-screen');
       if (splash) {
         splash.classList.add('oculto');
         splash.style.display = 'none';
       }
-      const preSt = document.getElementById('kbs-prepaint-style');
-      if (preSt && (!idBarbearia || idBarbearia.toLowerCase() !== 'kbssistema')) {
-        preSt.textContent = '#splash-screen{display:none!important;} #conteudo-padrao{opacity:1!important;}';
+      // Se estiver em uma unidade específica (ex: davidtattoo), só libera a tela quando os dados da unidade carregarem (ou em fallback forçado)
+      if (!forcar && idBarbearia && idBarbearia.toLowerCase() !== 'kbssistema' && !_unidadeCarregada) {
+        return;
       }
+      liberarTelaUnidade();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      setTimeout(esconderSplashComSeguranca, 250);
+      if (!idBarbearia) {
+        setTimeout(esconderSplashComSeguranca, 250);
+      }
     });
     window.addEventListener('load', () => {
-      setTimeout(esconderSplashComSeguranca, 150);
+      if (!idBarbearia) {
+        setTimeout(esconderSplashComSeguranca, 150);
+      }
     });
-    setTimeout(esconderSplashComSeguranca, 900);
+    // Fallback de segurança caso a rede trave completamente
+    setTimeout(() => esconderSplashComSeguranca(true), idBarbearia ? 6000 : 900);
 
     function irParaSecao(idSecao) {
-      esconderSplashComSeguranca();
+      esconderSplashComSeguranca(true);
       const alvo = document.getElementById(idSecao);
       if (alvo) {
         alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1518,8 +1574,6 @@
       });
     }
 
-    aplicarLogoGlobal(LOGO_PADRAO_URL);
-
     function detectarIdBarbeariaSaaS() {
       const urlParams = new URLSearchParams(window.location.search);
       let idParam = urlParams.get('id') || urlParams.get('id_barbearia');
@@ -1543,6 +1597,37 @@
       localStorage.setItem('id_barbearia_ativo', idBarbearia);
     } else {
       localStorage.removeItem('id_barbearia_ativo');
+      aplicarLogoGlobal(LOGO_PADRAO_URL);
+    }
+
+    function aplicarCacheImediatoUnidade() {
+      if (!idBarbearia || idBarbearia.toLowerCase() === 'kbssistema') return;
+      try {
+        const cachedRaw = localStorage.getItem('kbs_cache_textos_' + idBarbearia);
+        if (!cachedRaw) return;
+        const textos = JSON.parse(cachedRaw);
+        if (!corEhEscuraOuInvalida(textos.cor_primaria)) {
+          document.documentElement.style.setProperty('--cor-principal', textos.cor_primaria);
+        }
+        if (textos.fonte_texto) {
+          document.documentElement.style.setProperty('--fonte-principal', `'${textos.fonte_texto}', sans-serif`);
+        }
+        const logoDinamica = textos.logo || textos.logo_url || textos.icone || textos.icone_url;
+        if (logoDinamica) aplicarLogoGlobal(logoDinamica);
+        if (textos.titulo) {
+          document.getElementById('txt_titulo').innerText = textos.titulo;
+          document.getElementById('header-title').innerText = textos.titulo;
+          document.getElementById('rodape-nome').innerText = textos.titulo;
+          document.title = textos.titulo + " | Estilo e Tradição";
+        }
+        if (textos.subtitulo) {
+          document.getElementById('txt_subtitulo').innerText = textos.subtitulo;
+        }
+        if (textos.sobre) {
+          document.getElementById('txt_sobre').innerText = textos.sobre;
+        }
+        liberarTelaUnidade();
+      } catch (e) {}
     }
 
     let numeroWhatsappDono = "5567999673200";
@@ -1591,6 +1676,9 @@
       return ['#000', '#000000', '#050505', '#0a0a0a', '#111', '#111111', 'black', 'transparent'].includes(c);
     }
 
+    // Aplica cache da unidade o mais rápido possível (sem piscar Kiko Barbearia)
+    aplicarCacheImediatoUnidade();
+
     function ativarModoKbsSistema() {
       const params = new URLSearchParams(window.location.search);
       const forcarKbs = idBarbearia.toLowerCase() === 'kbssistema' || params.get('kbs') === '1' || params.get('tema') === 'claro';
@@ -1607,6 +1695,7 @@
       document.getElementById('header-title').innerText = "KBS SISTEMA";
       document.getElementById('rodape-nome').innerText = "KBS Sistema";
       document.title = "KBS Sistema";
+      liberarTelaUnidade();
       kbsIniciarOi();
       kbsRenderPatrao('agenda');
     }
@@ -1666,7 +1755,7 @@
     }
 
     function kbsAbrirZapModal() {
-      esconderSplashComSeguranca();
+      esconderSplashComSeguranca(true);
       const m = document.getElementById('kbsZapModal');
       if (m) m.style.display = 'flex';
     }
@@ -1734,7 +1823,9 @@
     }, { passive: true });
 
     window.onload = function() {
-      aplicarLogoGlobal(LOGO_PADRAO_URL);
+      if (!idBarbearia) {
+        aplicarLogoGlobal(LOGO_PADRAO_URL);
+      }
       ativarModoKbsSistema();
 
       const hoje = new Date().toISOString().split('T')[0];
@@ -1751,10 +1842,6 @@
           try {
             if (idBarbearia) {
               localStorage.setItem('kbs_cache_textos_' + idBarbearia, JSON.stringify(textos));
-            }
-            const preStyle = document.getElementById('kbs-prepaint-style');
-            if (preStyle && idBarbearia.toLowerCase() !== 'kbssistema') {
-              preStyle.textContent = '#splash-screen{display:none!important;} #conteudo-padrao{opacity:1!important;}';
             }
           } catch (eCache) {}
           if (!corEhEscuraOuInvalida(textos.cor_primaria)) {
@@ -1855,12 +1942,11 @@
 
           document.getElementById('txt-dias-info').innerHTML = `Dias de atendimento: <span>${formatarDiasAbertosTexto(configHorarios.dias_abertos)}</span>`;
           document.getElementById('txt-horarios-info').innerHTML = `Aberto das <span>${configHorarios.abre} às ${configHorarios.almoco_inicio} e das ${configHorarios.almoco_fim} às ${configHorarios.fecha}</span>`;
+
+          // Agora sim libera a tela com os dados da unidade correta
+          liberarTelaUnidade();
         })
         .catch(() => {
-          const preStyleErr = document.getElementById('kbs-prepaint-style');
-          if (preStyleErr && idBarbearia.toLowerCase() !== 'kbssistema') {
-            preStyleErr.textContent = '#splash-screen{display:none!important;} #conteudo-padrao{opacity:1!important;}';
-          }
           configHorarios = {
             abre: "08:00",
             fecha: "19:40",
@@ -1869,6 +1955,7 @@
             dias_abertos: [1, 2, 3, 4, 5, 6],
             datas_fechadas: []
           };
+          liberarTelaUnidade();
         });
 
       fetch(scriptURL + "?acao=obter_fotos&id_barbearia=" + encodeURIComponent(idBarbearia))
@@ -1905,7 +1992,7 @@
     };
 
     function alternarChat() {
-      esconderSplashComSeguranca();
+      esconderSplashComSeguranca(true);
       const janela = document.getElementById('chatJanela');
       janela.style.display = (janela.style.display === 'block') ? 'none' : 'block';
     }
