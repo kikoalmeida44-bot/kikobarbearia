@@ -90,7 +90,7 @@
 
             const host = window.location.hostname.toLowerCase();
             const partes = host.split('.');
-            if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && !host.endsWith('github.io') && !host.endsWith('workers.dev')) {
+            if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && partes[0] !== 'kbssistema' && !host.endsWith('github.io') && !host.endsWith('workers.dev')) {
                 return partes[0].replace(/[^a-z0-9_-]/g, '');
             }
             return '';
@@ -102,8 +102,8 @@
 
         if (idInicial) {
             document.getElementById('id_barbearia').value = idInicial;
-            if (window.location.hostname.endsWith('kikobarbearia.com.br') && idInicial !== 'www' && idInicial !== 'kikobarbearia') {
-                document.getElementById('linkSitePublico').href = `https://${idInicial}.kikobarbearia.com.br`;
+            if ((window.location.hostname.endsWith('kbssistema.com.br') || window.location.hostname.endsWith('kikobarbearia.com.br')) && idInicial !== 'www' && idInicial !== 'kikobarbearia' && idInicial !== 'kbssistema') {
+                document.getElementById('linkSitePublico').href = `https://${idInicial}.kbssistema.com.br`;
             } else {
                 document.getElementById('linkSitePublico').href = `index.html`;
             }
@@ -165,8 +165,8 @@
                 if (dadosAssinatura.dias_restantes !== undefined) localStorage.setItem('dias_restantes_assinatura', dadosAssinatura.dias_restantes);
             }
             const host = window.location.hostname.toLowerCase();
-            if (host.endsWith('kikobarbearia.com.br') && idBarb !== 'kiko_barb' && idBarb !== 'master') {
-                window.location.href = `https://${idBarb}.kikobarbearia.com.br/admin.html`;
+            if ((host.endsWith('kbssistema.com.br') || host.endsWith('kikobarbearia.com.br')) && idBarb !== 'kiko_barb' && idBarb !== 'master') {
+                window.location.href = `https://${idBarb}.kbssistema.com.br/admin.html`;
             } else {
                 window.location.href = `admin.html?id=${idBarb}`;
             }
