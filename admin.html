@@ -1642,7 +1642,7 @@
 
             const host = window.location.hostname.toLowerCase();
             const partes = host.split('.');
-            if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && !host.endsWith('github.io') && !host.endsWith('workers.dev')) {
+            if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && partes[0] !== 'kbssistema' && !host.endsWith('github.io') && !host.endsWith('workers.dev')) {
                 return partes[0].replace(/[^a-z0-9_-]/g, '');
             }
             return localStorage.getItem('id_barbearia_ativo') || 'kiko_barb';
@@ -1652,7 +1652,7 @@
             if (!idUnidade || idUnidade === 'kiko_barb' || idUnidade === 'kiko_barberia' || idUnidade === 'master') {
                 return 'https://www.kikobarbearia.com.br';
             }
-            return `https://${idUnidade}.kikobarbearia.com.br`;
+            return `https://${idUnidade}.kbssistema.com.br`;
         }
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -1670,7 +1670,7 @@
 
             const host = window.location.hostname.toLowerCase();
             const partes = host.split('.');
-            if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && !host.endsWith('github.io') && !host.endsWith('workers.dev')) {
+            if (partes.length >= 3 && partes[0] !== 'www' && partes[0] !== 'kikobarbearia' && partes[0] !== 'kbssistema' && !host.endsWith('github.io') && !host.endsWith('workers.dev')) {
                 return partes[0].replace(/[^a-z0-9_-]/g, '');
             }
             return '';
@@ -3903,7 +3903,7 @@
                     barbearias.forEach(b => {
                         const st = String(b.status || 'ativo').toLowerCase();
                         const ativo = st !== "bloqueado" && st !== "bloqueio";
-                        const urlPainelUnidade = (b.id === 'kiko_barb' || b.id === 'kiko_barberia') ? `admin.html?id=${b.id}` : `https://${b.id}.kikobarbearia.com.br/admin.html`;
+                        const urlPainelUnidade = (b.id === 'kiko_barb' || b.id === 'kiko_barberia') ? `admin.html?id=${b.id}` : `https://${b.id}.kbssistema.com.br/admin.html`;
                         
                         let labelPlano = '';
                         if (b.id === 'kiko_barb' || b.id === 'kiko_barberia') {
@@ -3980,7 +3980,7 @@
             if(!idB || !nomeB || !senhaB) return alert("Preencha todos os campos!");
             const fd = new URLSearchParams(); fd.append('acao', 'criar_barbearia'); fd.append('id_barbearia', idB); fd.append('nome', nomeB); fd.append('senha', senhaB);
             await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' });
-            alert(`Unidade criada com 7 dias grátis!\nLink do cliente: https://${idB}.kikobarbearia.com.br`); fecharModal('modal-nova-barbearia'); carregarListaBarbeariasMaster();
+            alert(`Unidade criada com 7 dias grátis!\nLink do cliente: https://${idB}.kbssistema.com.br`); fecharModal('modal-nova-barbearia'); carregarListaBarbeariasMaster();
         }
 
         function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
