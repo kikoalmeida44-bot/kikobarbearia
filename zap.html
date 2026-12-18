@@ -1269,7 +1269,7 @@
         
         const script = document.createElement('script'); 
         script.id = callbackName; 
-        script.src = scriptURL + '?data=' + dataEscolhida + '&id_barbearia=' + idBarbearia + '&profissional=' + encodeURIComponent(profEscolhido) + '&callback=' + callbackName;
+        script.src = scriptURL + '?data=' + dataEscolhida + '&id_barbearia=' + encodeURIComponent(idBarbearia) + '&profissional=' + encodeURIComponent(profEscolhido) + '&callback=' + callbackName;
         script.onerror = function() { renderizarDropdown(dataEscolhida, selectHora); };
         document.body.appendChild(script);
     }
