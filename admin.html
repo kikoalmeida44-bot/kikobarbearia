@@ -10,6 +10,12 @@
     <meta name="theme-color" content="#0d0d0d">
     
     <script>
+    function parseSeguroJson(val, fallback) {
+        if (val === null || val === undefined || val === '') return fallback;
+        if (typeof val === 'object') return val;
+        try { return JSON.parse(val); } catch (e) { return fallback; }
+    }
+
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2095,7 +2101,7 @@
                 }
 
                 try {
-                    const parsedServs = typeof textos.servicos === "string" ? JSON.parse(textos.servicos) : textos.servicos;
+                    const parsedServs = typeof textos.servicos === "string" ? parseSeguroJson(textos.servicos, []) : textos.servicos;
                     if (Array.isArray(parsedServs)) {
                         window.peServicosCache = parsedServs.map(s => ({
                             nome: (s.nome || "").toString().trim(),
@@ -2107,7 +2113,7 @@
 
                 let listaProfs = [];
                 try {
-                    const parsedProfs = typeof textos.profissionais === "string" ? JSON.parse(textos.profissionais) : textos.profissionais;
+                    const parsedProfs = typeof textos.profissionais === "string" ? parseSeguroJson(textos.profissionais, []) : textos.profissionais;
                     if (Array.isArray(parsedProfs)) {
                         listaProfs = parsedProfs.map((p, idx) => ({
                             id: (p.nome || ("Prof_" + idx)).toString().trim(),
@@ -3961,14 +3967,14 @@
         async function alternarBloqueio(idB, novoStatus) {
             if(!confirm(`Deseja alterar o status da unidade ${idB} para ${novoStatus}?`)) return;
             const fd = new URLSearchParams(); fd.append('acao', 'mudar_status_barbearia'); fd.append('id_barbearia', idB); fd.append('status', novoStatus);
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' });
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() });
             alert('Atualizado com sucesso!'); carregarListaBarbeariasMaster();
         }
 
         async function excluirBarbearia(idDaBarbearia) {
             if (confirm("Tem certeza que quer DELETAR esta unidade? Todos os dados vão desaparecer e não tem como voltar atrás!")) {
                 const fd = new URLSearchParams(); fd.append('acao', 'excluir_barbearia'); fd.append('id_barbearia', idDaBarbearia);
-                await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' });
+                await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() });
                 alert('Unidade excluída com sucesso!'); carregarListaBarbeariasMaster();
             }
         }
@@ -3979,7 +3985,7 @@
             const senhaB = document.getElementById('nova-senha-barbearia').value;
             if(!idB || !nomeB || !senhaB) return alert("Preencha todos os campos!");
             const fd = new URLSearchParams(); fd.append('acao', 'criar_barbearia'); fd.append('id_barbearia', idB); fd.append('nome', nomeB); fd.append('senha', senhaB);
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' });
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() });
             alert(`Unidade criada com 7 dias grátis!\nLink do cliente: https://${idB}.kbssistema.com.br`); fecharModal('modal-nova-barbearia'); carregarListaBarbeariasMaster();
         }
 
@@ -3989,7 +3995,7 @@
 
         async function verificarNotificacoesPendentes() {
             try {
-                const res = await fetch(SCRIPT_URL + '?acao=dashboard&id_barbearia=' + idBarbearia);
+                const res = await fetch(SCRIPT_URL + '?acao=dashboard&id_barbearia=' + encodeURIComponent(idBarbearia));
                 const data = await res.json();
                 if(data.agenda && data.agenda.length > 0) {
                     const ultimaLeitura = localStorage.getItem('kiko_ultima_leitura_' + idBarbearia) || "";
@@ -4025,7 +4031,7 @@
                 
                 let servicosCarregados = [];
                 try {
-                    const resTex = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + idBarbearia);
+                    const resTex = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + encodeURIComponent(idBarbearia));
                     const tex = await resTex.json();
                     if(tex.servicos) servicosCarregados = JSON.parse(tex.servicos);
                     if(tex.titulo) document.getElementById('titulo-barbearia').innerText = tex.titulo;
@@ -4122,7 +4128,7 @@
             const selectProf = document.getElementById('comissao-profissional');
             selectProf.innerHTML = '<option value="todos">-- Todos os Profissionais --</option>';
             try {
-                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + idBarbearia);
+                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + encodeURIComponent(idBarbearia));
                 const data = await res.json();
                 if (data.profissionais) {
                     let profs = JSON.parse(data.profissionais);
@@ -4179,7 +4185,7 @@
             const btn = e ? e.target : document.querySelector('#modal-despesa .action-btn');  
             btn.innerText = "A registar..."; btn.disabled = true;  
             const fd = new URLSearchParams(); fd.append('acao', 'registrar_despesa'); fd.append('id_barbearia', idBarbearia || 'kiko_barb'); fd.append('descricao', desc); fd.append('valor', valor);  
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' });  
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() });  
             alert("Despesa registada!"); btn.innerText = "Confirmar Despesa"; btn.disabled = false;  
             document.getElementById('desp-desc').value = ''; document.getElementById('desp-valor').value = '';  
             fecharModal('modal-despesa'); setTimeout(() => { atualizarPainelAdmin(); }, 1000);
@@ -4192,7 +4198,7 @@
             const valor = prompt(`Qual o valor total pago pelos ${qtd} atendimentos? (Ex: 150.00)`); 
             if(!valor || isNaN(valor.replace(',','.'))) return; 
             const fd = new URLSearchParams(); fd.append('acao', 'vender_pacote'); fd.append('id_barbearia', idBarbearia); fd.append('telefone', telefone); fd.append('nome_cliente', nome); fd.append('qtd', qtd); fd.append('valor', valor); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert(`Pacote vendido para ${nome}!`); atualizarPainelAdmin(); 
         }
         
@@ -4201,7 +4207,7 @@
             if(saldoAtual <= 0) return alert("Sem saldo no pacote!"); 
             if(!confirm(`Descontar 1 sessão do pacote de ${nome}?`)) return; 
             const fd = new URLSearchParams(); fd.append('acao', 'atualizar_pacote_cliente'); fd.append('id_barbearia', idBarbearia); fd.append('telefone', telefone); fd.append('saldo', saldoAtual - 1); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert("Saldo descontado!"); atualizarPainelAdmin(); 
         }
 
@@ -4224,14 +4230,14 @@
         async function cancelarAgendamento(data, hora, nome) { 
             if (!confirm(`Cancelar o horário de ${nome} às ${hora}?`)) return; 
             const fd = new URLSearchParams(); fd.append('acao', 'cancelar_agendamento'); fd.append('id_barbearia', idBarbearia); fd.append('data', data); fd.append('hora', hora); fd.append('nome', nome); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert('Cancelado!'); atualizarPainelAdmin(); 
         }
         
         async function finalizarAgendamento(data, hora, nome) { 
             if (!confirm(`Dar baixa no atendimento de ${nome}?`)) return; 
             const fd = new URLSearchParams(); fd.append('acao', 'finalizar_agendamento'); fd.append('id_barbearia', idBarbearia); fd.append('data', data); fd.append('hora', hora); fd.append('nome', nome); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert('Baixa registada!'); atualizarPainelAdmin(); 
         }
         
@@ -4240,7 +4246,7 @@
             if (!val) return alert("Selecione um produto ou serviço!"); 
             const partes = val.split('|'); select.nextElementSibling.innerText = "⏳"; select.nextElementSibling.disabled = true; 
             const fd = new URLSearchParams(); fd.append('acao', 'adicionar_item_comanda'); fd.append('id_barbearia', idBarbearia); fd.append('data', data); fd.append('hora', hora); fd.append('nome_cliente', nomeCliente); fd.append('produto', partes[0]); fd.append('valor', parseFloat(partes[1])); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert('Lançado!'); atualizarPainelAdmin(); 
         }
         
@@ -4249,7 +4255,7 @@
             const selectProf = document.getElementById('agend-profissional');
             selectProf.innerHTML = '<option value="Equipe">👥 Equipe / Geral</option>';
             try {
-                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + idBarbearia);
+                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + encodeURIComponent(idBarbearia));
                 const data = await res.json();
                 if (data.profissionais) JSON.parse(data.profissionais).forEach(p => { selectProf.innerHTML += `<option value="${p.nome}">👤 ${p.nome}</option>`; });
             } catch(e) {}
@@ -4259,7 +4265,7 @@
             const nome = document.getElementById('agend-nome').value || "Bloqueio"; const prof = document.getElementById('agend-profissional').value; const data = document.getElementById('agend-data').value; const hora = document.getElementById('agend-hora').value; const dur = document.getElementById('agend-duracao').value || 20; 
             if(!data || !hora) return alert("Preencha data e hora!"); 
             const fd = new URLSearchParams(); fd.append('acao', 'agendar'); fd.append('id_barbearia', idBarbearia); fd.append('nome', nome); fd.append('profissional', prof); fd.append('servico', 'Manual/Bloqueio'); fd.append('data', data); fd.append('hora', hora); fd.append('duracao_total', dur); fd.append('valor_total', '0');
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert('Confirmado!'); fecharModal('modal-agendar'); atualizarPainelAdmin(); 
         }
 
@@ -4268,7 +4274,7 @@
             const selectPdv = document.getElementById('pdv-produto-select'); selectPdv.innerHTML = '<option value="">-- Selecione o Produto --</option>'; 
             const selectProfPdv = document.getElementById('pdv-profissional-select'); selectProfPdv.innerHTML = '<option value="Equipe">🏪 Loja / Equipe Geral</option>';
             try {
-                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + idBarbearia);
+                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + encodeURIComponent(idBarbearia));
                 const data = await res.json();
                 if (data.profissionais) JSON.parse(data.profissionais).forEach(p => { selectProfPdv.innerHTML += `<option value="${p.nome}">👤 ${p.nome}</option>`; });
             } catch(e) {}
@@ -4289,7 +4295,7 @@
             if (select.selectedIndex === 0 || !preco) return alert("Selecione um produto e informe o valor!"); 
             const n = select.options[select.selectedIndex].getAttribute('data-nome'); document.querySelector('#modal-pdv .action-btn').disabled = true; 
             const fd = new URLSearchParams(); fd.append('acao', 'vender_produto'); fd.append('id_barbearia', idBarbearia); fd.append('nome_produto', n); fd.append('valor_venda', preco); fd.append('profissional', prof);
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert('Venda registada!'); fecharModal('modal-pdv'); atualizarPainelAdmin(); 
         }
         
@@ -4300,13 +4306,13 @@
                 if(n) novos.push({nome: n, custo: c, preco: p, estoque: e}); 
             }); 
             const fd = new URLSearchParams(); fd.append('acao', 'salvar_produtos'); fd.append('id_barbearia', idBarbearia); fd.append('produtos_json', JSON.stringify(novos)); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert('Estoque guardado!'); fecharModal('modal-pdv'); atualizarPainelAdmin(); 
         }
 
         async function abrirModalServicos() { 
             abrirModal('modal-servicos'); document.getElementById('lista-servicos-container').innerHTML = '<p>A carregar...</p>'; 
-            const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + idBarbearia); const data = await res.json(); 
+            const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + encodeURIComponent(idBarbearia)); const data = await res.json(); 
             let servicos = JSON.parse(data.servicos || "[]"); document.getElementById('lista-servicos-container').innerHTML = ''; 
             servicos.forEach(s => adicionarLinhaServico(s.nome, s.preco, s.tempo || s.duracao, s.comissao_perc !== undefined ? s.comissao_perc : 50)); 
         }
@@ -4324,13 +4330,13 @@
                 if(n) novos.push({nome: n, valor: p, preco: p, duracao: t, tempo: t, comissao_perc: c}); 
             }); 
             const fd = new URLSearchParams(); fd.append('acao', 'salvar_servicos'); fd.append('id_barbearia', idBarbearia); fd.append('servicos_json', JSON.stringify(novos)); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert('Guardado com sucesso!'); fecharModal('modal-servicos'); 
         }
 
         async function abrirModalProfissionais() {
             abrirModal('modal-profissionais'); document.getElementById('lista-profissionais-container').innerHTML = '<p>A carregar...</p>';
-            const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + idBarbearia); const data = await res.json();
+            const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + encodeURIComponent(idBarbearia)); const data = await res.json();
             let profissionais = JSON.parse(data.profissionais || '[{"nome":"Equipe", "abre":"08:00", "fecha":"19:40"}]');
             document.getElementById('lista-profissionais-container').innerHTML = '';
             profissionais.forEach(pr => adicionarLinhaProfissional(pr.nome, pr.abre || '08:00', pr.fecha || '19:40'));
@@ -4350,14 +4356,14 @@
             });
             if(novos.length === 0) novos.push({nome: "Equipe", abre: "08:00", fecha: "19:40"});
             const fd = new URLSearchParams(); fd.append('acao', 'salvar_profissionais'); fd.append('id_barbearia', idBarbearia); fd.append('profissionais_json', JSON.stringify(novos));
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' });
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() });
             alert('Profissionais guardados!'); fecharModal('modal-profissionais');
         }
         
         async function abrirModalTextos() { 
             abrirModal('modal-textos'); 
             try { 
-                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + idBarbearia); const data = await res.json(); 
+                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + encodeURIComponent(idBarbearia)); const data = await res.json(); 
                 document.getElementById('edit-titulo').value = data.titulo || ""; 
                 document.getElementById('edit-subtitulo').value = data.subtitulo || ""; 
                 document.getElementById('edit-sobre').value = data.sobre || ""; 
@@ -4379,9 +4385,9 @@
             fd.append('telefone', document.getElementById('edit-telefone').value.trim()); 
             fd.append('endereco', document.getElementById('edit-endereco').value.trim()); 
             fd.append('link_google', document.getElementById('edit-link-google').value.trim()); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             const fd2 = new URLSearchParams(); fd2.append('acao', 'salvar_aparencia'); fd2.append('id_barbearia', idBarbearia); fd2.append('cor_primaria', document.getElementById('edit-cor-primaria').value); fd2.append('fonte_texto', document.getElementById('edit-fonte-texto').value);
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd2.toString(), mode: 'no-cors' });
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd2.toString() });
             alert('Guardado!'); fecharModal('modal-textos'); atualizarPainelAdmin(); 
         }
 
@@ -4418,7 +4424,7 @@
         async function abrirModalHorarios() {
             abrirModal('modal-horarios');
             try {
-                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + idBarbearia); const data = await res.json();
+                const res = await fetch(SCRIPT_URL + '?acao=obter_textos&id_barbearia=' + encodeURIComponent(idBarbearia)); const data = await res.json();
                 if (data.horarios) {
                     let h = JSON.parse(data.horarios);
                     if(h.abre) document.getElementById('edit-abre').value = h.abre;
@@ -4454,14 +4460,14 @@
             };
 
             const fd = new URLSearchParams(); fd.append('acao', 'salvar_horarios'); fd.append('id_barbearia', idBarbearia); fd.append('horarios_json', JSON.stringify(payloadHorarios)); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             alert('Dias e horários guardados!'); btn.innerText = "Guardar Dias e Horários"; btn.disabled = false; fecharModal('modal-horarios'); 
         }
 
         async function salvarFotoGaleria() { 
             const url = document.getElementById('nova-foto-url').value; if (!url) return; 
             const fd = new URLSearchParams(); fd.append('acao', 'salvar_foto'); fd.append('id_barbearia', idBarbearia); fd.append('url_foto', url); 
-            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); 
+            await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); 
             document.getElementById('nova-foto-url').value = ''; alert('Adicionado!'); abrirModalGaleria(); 
         }
         
@@ -4471,7 +4477,7 @@
             const r = new FileReader(); 
             r.onload = async function(evt) { 
                 const fd = new URLSearchParams(); fd.append('acao', 'upload_midia'); fd.append('id_barbearia', idBarbearia); fd.append('base64', evt.target.result); fd.append('nome', file.name); fd.append('mime', file.type); 
-                try { await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); alert('Enviado!'); fi.value = ''; btn.innerText = "📤 Enviar Ficheiro"; btn.disabled = false; setTimeout(() => { abrirModalGaleria(); }, 1500); }
+                try { await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); alert('Enviado!'); fi.value = ''; btn.innerText = "📤 Enviar Ficheiro"; btn.disabled = false; setTimeout(() => { abrirModalGaleria(); }, 1500); }
                 catch(err) { alert('Erro.'); btn.innerText = "📤 Enviar Ficheiro"; btn.disabled = false; } 
             }; r.readAsDataURL(file); 
         }
@@ -4479,7 +4485,7 @@
         async function abrirModalGaleria() { 
             abrirModal('modal-galeria'); const c = document.getElementById('lista-galeria-container'); c.innerHTML = '<p style="color:#aaa;">A carregar...</p>'; 
             try { 
-                const res = await fetch(SCRIPT_URL + '?acao=obter_fotos&id_barbearia=' + idBarbearia + '&_t=' + Date.now()); const fotos = await res.json(); c.innerHTML = ''; 
+                const res = await fetch(SCRIPT_URL + '?acao=obter_fotos&id_barbearia=' + encodeURIComponent(idBarbearia) + '&_t=' + Date.now()); const fotos = await res.json(); c.innerHTML = ''; 
                 if(fotos.length === 0) { c.innerHTML = '<p style="color:#aaa;">Nenhuma mídia.</p>'; return; } 
                 fotos.forEach(link => { 
                     const div = document.createElement('div'); div.className = 'linha-item'; 
@@ -4494,7 +4500,7 @@
             if(!confirm("Deseja apagar esta imagem/vídeo da galeria?")) return;
             if(btnElement) { btnElement.innerText = "⏳"; btnElement.disabled = true; }
             const fd = new URLSearchParams(); fd.append('acao', 'remover_foto'); fd.append('id_barbearia', idBarbearia); fd.append('url_foto', url);
-            try { await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString(), mode: 'no-cors' }); setTimeout(() => { alert("Excluído!"); abrirModalGaleria(); }, 1500); }
+            try { await fetch(SCRIPT_URL, { method: 'POST', body: fd.toString() }); setTimeout(() => { alert("Excluído!"); abrirModalGaleria(); }, 1500); }
             catch (err) { alert("Erro."); if(btnElement) { btnElement.innerText = "X"; btnElement.disabled = false; } }
         }
 
@@ -4665,7 +4671,7 @@
                 fd.append('status', 'aprovado');
                 fd.append('data', dataIso);
                 fd.append('hora', horaStr);
-                await fetch(SCRIPT_URL, { method: 'POST', body: fd, mode: 'no-cors' });
+                await fetch(SCRIPT_URL, { method: 'POST', body: fd });
             } catch (e) {}
 
             const titulo = document.getElementById('status-maq-titulo');
