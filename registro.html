@@ -44,7 +44,7 @@
                 <label for="id_barbearia">ID Único (Seu Subdomínio):</label>
                 <input type="text" id="id_barbearia" name="id_barbearia" placeholder="ex: barbeariaimperial" oninput="atualizarPreviewSubdominio()" required>
                 <div class="preview-subdominio">
-                    🌐 Seu link exclusivo: <strong id="texto-preview-url">https://suaunidade.kikobarbearia.com.br</strong>
+                    🌐 Seu link exclusivo: <strong id="texto-preview-url">https://suaunidade.kbssistema.com.br</strong>
                 </div>
             </div>
             <div class="form-group">
@@ -84,7 +84,7 @@
             const idLimpo = limparIdSubdominio(input.value);
             input.value = idLimpo;
             const preview = document.getElementById('texto-preview-url');
-            preview.innerText = `https://${idLimpo || 'suaunidade'}.kikobarbearia.com.br`;
+            preview.innerText = `https://${idLimpo || 'suaunidade'}.kbssistema.com.br`;
         }
 
         function registarBarbearia(e) {
@@ -132,12 +132,12 @@
             .then(data => {
                 if (data.status === "sucesso") {
                     const vencTxt = data.vencimento ? `\n📅 Seus 7 dias grátis vão até: ${data.vencimento}` : "";
-                    alert(`Unidade criada com sucesso!${vencTxt}\n🌐 Seu link exclusivo é: https://${idBarb}.kikobarbearia.com.br`);
+                    alert(`Unidade criada com sucesso!${vencTxt}\n🌐 Seu link exclusivo é: https://${idBarb}.kbssistema.com.br`);
                     localStorage.setItem('id_barbearia_ativo', idBarb);
                     if (data.vencimento) localStorage.setItem('vencimento_assinatura', data.vencimento);
                     if (data.status_assinatura) localStorage.setItem('status_assinatura', data.status_assinatura);
                     localStorage.setItem('dias_restantes_assinatura', '7');
-                    window.location.href = `https://${idBarb}.kikobarbearia.com.br/admin.html`;
+                    window.location.href = `https://${idBarb}.kbssistema.com.br/admin.html`;
                 } else {
                     msgErro.innerText = data.msg || "Erro ao registar unidade.";
                     msgErro.style.display = 'block';
