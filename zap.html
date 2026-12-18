@@ -669,6 +669,12 @@
     let pixPercentualSinal = 100;
     let tituloRecebedorPix = 'ESTABELECIMENTO';
 
+    function parseSeguroJson(val, fallback) {
+        if (val === null || val === undefined || val === '') return fallback;
+        if (typeof val === 'object') return val;
+        try { return JSON.parse(val); } catch (e) { return fallback; }
+    }
+
     function normalizarModoPix(modo) {
         const m = String(modo || 'nao').trim().toLowerCase();
         if (m === 'obrigatorio' || m === 'obrigatório' || m === 'sim' || m === 'true') return 'obrigatorio';
@@ -1027,7 +1033,7 @@
         );
 
         if (textos.servicos && textos.servicos !== "[]") {
-            let listaServicos = JSON.parse(textos.servicos);
+            let listaServicos = parseSeguroJson(textos.servicos, []);
             let htmlCaixas = "";
             listaServicos.forEach(servico => {
                 let precoServ = servico.preco !== undefined ? servico.preco : (servico.valor !== undefined ? servico.valor : 0);
@@ -1045,7 +1051,7 @@
         const profAnterior = selectProfissional.value;
         selectProfissional.innerHTML = '<option value="" disabled selected>Selecione um profissional...</option>';
         if (textos.profissionais && textos.profissionais !== "[]") {
-            window.listaProfissionaisGlobal = JSON.parse(textos.profissionais);
+            window.listaProfissionaisGlobal = parseSeguroJson(textos.profissionais, []);
             window.listaProfissionaisGlobal.forEach(prof => {
                 let opt = document.createElement('option');
                 opt.value = prof.nome;
@@ -1061,7 +1067,7 @@
             selectProfissional.add(opt);
         }
         
-        configHorarios = textos.horarios ? JSON.parse(textos.horarios) : {};
+        configHorarios = parseSeguroJson(textos.horarios, {});
         if(!configHorarios.almoco_inicio) configHorarios.almoco_inicio = "11:40";
         if(!configHorarios.almoco_fim) configHorarios.almoco_fim = "13:00";
         if(!configHorarios.abre) configHorarios.abre = "08:00";
@@ -1124,7 +1130,7 @@
     window.onload = function() {
         const cacheSalvo = localStorage.getItem(chaveCache);
 
-        fetch(scriptURL + "?acao=obter_textos&id_barbearia=" + idBarbearia)
+        fetch(scriptURL + "?acao=obter_textos&id_barbearia=" + encodeURIComponent(idBarbearia))
             .then(res => res.json())
             .then(textos => {
                 localStorage.setItem(chaveCache, JSON.stringify(textos));
@@ -1140,7 +1146,7 @@
                 }
             });
 
-        fetch(scriptURL + "?acao=obter_fotos&id_barbearia=" + idBarbearia)
+        fetch(scriptURL + "?acao=obter_fotos&id_barbearia=" + encodeURIComponent(idBarbearia))
         .then(res => res.json())
         .then(fotosBrutas => {
             let midiasSemRepetir = [...new Set(fotosBrutas)];
@@ -1415,42 +1421,73 @@
         fd.append('pix_confirmado', pixMarcado ? 'sim' : 'nao');
         fd.append('pix_valor', calcularValorPixAtual().toFixed(2));
 
-        fetch(scriptURL, { method: 'POST', body: fd.toString(), mode: 'no-cors', keepalive: true })
-            .catch(() => console.log("Envio em fila de rede..."));
-
         const dataBr = dataEscolhida ? dataEscolhida.split('-').reverse().join('/') : '';
         const linkZapVolta = "https://wa.me/" + numeroWhatsappDono;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-        const overlayEl = document.querySelector('.overlay-global');
-        const videoWrapEl = document.querySelector('.video-background-container');
-        document.body.innerHTML = `
-            ${videoWrapEl ? videoWrapEl.outerHTML : ''}
-            ${overlayEl ? overlayEl.outerHTML : ''}
-            <div class="tela-confirmacao-flow animacao-abertura-app">
-                <h1 style="color: var(--cor-principal); font-size: 2em; margin: 0 0 8px 0;">VAGA GARANTIDA! ✂️</h1>
-                <p style="color: #e5e5e5; font-size: 0.98em; margin: 0;">Voltando para o WhatsApp...</p>
-                <div class="card-resumo-flow">
-                    <div><strong>Cliente:</strong> ${nomeCliente}</div>
-                    <div><strong>WhatsApp:</strong> ${telFormatado}</div>
-                    <div><strong>Data:</strong> ${dataBr} às <strong>${horaEscolhida}</strong></div>
-                    <div><strong>Serviço:</strong> ${servicoResumo}</div>
-                    <div><strong>Profissional:</strong> ${profFinal}</div>
-                    <div><strong>Total:</strong> R$ ${valorFinal} (${duracaoFinal} min)</div>
-                </div>
-                <a href="${linkZapVolta}" class="btn-gold" style="text-decoration:none; display:block; text-align:center;">Abrir WhatsApp Agora</a>
-            </div>
-        `;
+        btnSubmit.innerText = "Confirmando...";
 
-        setTimeout(() => {
-            window.location.href = linkZapVolta;
-        }, 450);
+        fetch(scriptURL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: fd.toString(),
+            keepalive: true,
+            signal: controller.signal
+        })
+            .then(async (res) => {
+                clearTimeout(timeoutId);
+                const texto = await res.text();
+                let dados = null;
+                try { dados = JSON.parse(texto); } catch (e) {}
+                if (!res.ok) {
+                    throw new Error((dados && (dados.erro || dados.message)) || ("HTTP " + res.status));
+                }
+                if (dados && (dados.sucesso === false || dados.status === 'erro' || dados.erro)) {
+                    throw new Error(dados.erro || dados.mensagem || dados.message || "Falha ao confirmar agendamento.");
+                }
 
-        setTimeout(() => {
-            try {
-                window.open('', '_self').close();
-                window.close();
-            } catch(errClose) {}
-        }, 1200);
+                const overlayEl = document.querySelector('.overlay-global');
+                const videoWrapEl = document.querySelector('.video-background-container');
+                document.body.innerHTML = `
+                    ${videoWrapEl ? videoWrapEl.outerHTML : ''}
+                    ${overlayEl ? overlayEl.outerHTML : ''}
+                    <div class="tela-confirmacao-flow animacao-abertura-app">
+                        <h1 style="color: var(--cor-principal); font-size: 2em; margin: 0 0 8px 0;">VAGA GARANTIDA! ✂️</h1>
+                        <p style="color: #e5e5e5; font-size: 0.98em; margin: 0;">Voltando para o WhatsApp...</p>
+                        <div class="card-resumo-flow">
+                            <div><strong>Cliente:</strong> ${nomeCliente}</div>
+                            <div><strong>WhatsApp:</strong> ${telFormatado}</div>
+                            <div><strong>Data:</strong> ${dataBr} às <strong>${horaEscolhida}</strong></div>
+                            <div><strong>Serviço:</strong> ${servicoResumo}</div>
+                            <div><strong>Profissional:</strong> ${profFinal}</div>
+                            <div><strong>Total:</strong> R$ ${valorFinal} (${duracaoFinal} min)</div>
+                        </div>
+                        <a href="${linkZapVolta}" class="btn-gold" style="text-decoration:none; display:block; text-align:center;">Abrir WhatsApp Agora</a>
+                    </div>
+                `;
+
+                setTimeout(() => {
+                    window.location.href = linkZapVolta;
+                }, 450);
+
+                setTimeout(() => {
+                    try {
+                        window.open('', '_self').close();
+                        window.close();
+                    } catch(errClose) {}
+                }, 1200);
+            })
+            .catch((err) => {
+                clearTimeout(timeoutId);
+                if (err && err.name === 'AbortError') {
+                    alert("⚠️ O servidor demorou para responder. Verifique no WhatsApp ou na agenda se o agendamento foi salvo antes de tentar novamente.");
+                } else {
+                    alert("⚠️ Erro ao confirmar agendamento: " + ((err && err.message) ? err.message : "tente novamente em instantes."));
+                }
+                btnSubmit.disabled = false;
+                atualizarBlocoPixAgendamento();
+            });
     });
 
     /* =====================================================================
