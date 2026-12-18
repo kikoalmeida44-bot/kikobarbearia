@@ -1147,6 +1147,7 @@
         if (isKbs) {
           styleHide.textContent = '#splash-screen{display:none!important;} #kbs-unit-loader{display:none!important;} #conteudo-padrao,.video-background-container,.overlay-global,#wppWidget,#chatWidget{display:none!important;} #kbs-sistema-showcase{display:block!important;} body{background:#f4f7fb!important;color:#0f172a!important;}';
         } else if (idAtivo) {
+          // Esconde header, conteúdo padrão, footer e widgets até carregar os dados da unidade (evita piscar Kiko Barbearia)
           styleHide.textContent =
             '#splash-screen{display:none!important;}' +
             '#kbs-unit-loader{display:flex!important;}' +
@@ -1545,6 +1546,7 @@
       });
     }
 
+    // Declarado ANTES de qualquer uso para evitar ReferenceError (tela travada no loading)
     let idBarbearia = detectarIdBarbeariaSaaS();
     let _unidadeCarregada = false;
 
@@ -1571,6 +1573,7 @@
         splash.classList.add('oculto');
         splash.style.display = 'none';
       }
+      // Se estiver em uma unidade específica (ex: davidtattoo), só libera a tela quando os dados da unidade carregarem (ou em fallback forçado)
       if (!forcar && idBarbearia && idBarbearia.toLowerCase() !== 'kbssistema' && !_unidadeCarregada) {
         return;
       }
@@ -1587,6 +1590,7 @@
         setTimeout(esconderSplashComSeguranca, 150);
       }
     });
+    // Fallback de segurança caso a rede trave completamente
     setTimeout(() => esconderSplashComSeguranca(true), idBarbearia ? 6000 : 900);
 
     function irParaSecao(idSecao) {
@@ -1673,6 +1677,7 @@
       return ['#000', '#000000', '#050505', '#0a0a0a', '#111', '#111111', 'black', 'transparent'].includes(c);
     }
 
+    // Aplica cache da unidade o mais rápido possível (sem piscar Kiko Barbearia)
     aplicarCacheImediatoUnidade();
 
     function ativarModoKbsSistema() {
@@ -1737,12 +1742,15 @@
     function kbsEscolher(tipo) {
       if (tipo === 'precos') {
         kbsAddU('💰 Preços e Serviços');
-        kbsAddB('Serviços configurados no painel:\n• Corte — R$ 50\n• Combo — R$ 85', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
+        kbsAddB('Serviços configurados no painel:
+• Corte — R$ 50
+• Combo — R$ 85', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
         return;
       }
       if (tipo === 'mapa') {
         kbsAddU('📍 Endereço e Mapa');
-        kbsAddB('Avenida Mato Grosso do Sul, 207 — Coxim/MS\nLink do Google Maps disponível no atendimento.', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
+        kbsAddB('Avenida Mato Grosso do Sul, 207 — Coxim/MS
+Link do Google Maps disponível no atendimento.', `<button type="button" class="kbs-opt-btn" onclick="kbsAbrirZapModal()">🔗 Entrar no zap.html agora</button>`);
         return;
       }
       kbsAddU('📅 Agendar Horário');
@@ -1768,16 +1776,26 @@
       const hora = document.getElementById('kbsZapHora')?.value || '15:00';
       kbsFecharZapModal();
       kbsAddU(`Agendou no zap.html: ${nome} • ${hora}`);
-      kbsAddB(`✅ Agendamento confirmado para ${nome}!\n✂️ ${serv}\n⏰ ${dia} às ${hora}\n🔔 Lembretes automáticos ativados.`);
+      kbsAddB(`✅ Agendamento confirmado para ${nome}!
+✂️ ${serv}
+⏰ ${dia} às ${hora}
+🔔 Lembretes automáticos ativados.`);
     }
 
     const kbsPatraoRespostas = {
-      agenda: ['agenda', '📅 AGENDA DE HOJE\n⏰ 09:00 - Lucas (Corte)\n⏰ 15:00 - Carlos (Corte)'],
-      marcar: ['marcar João 15:00 Corte', '✅ HORÁRIO MARCADO PELO PATRÃO!\nCliente: João • 15:00 • Corte'],
-      bloquear: ['bloquear 12:00 as 14:00 almoço', '🔒 PERÍODO BLOQUEADO!\n12:00 às 14:00 • Motivo: almoço'],
-      caixa: ['caixa', '📊 FECHO DE CAIXA\n💰 Faturamento: R$ 450,00 • Comissões calculadas'],
-      estoque: ['entrada estoque Pomada 10', '📦 ESTOQUE ATUALIZADO!\n+10 un. de Pomada adicionadas'],
-      sumidos: ['sumidos', '🔄 RECUPERAÇÃO DE SUMIDOS\nMensagens enviadas para clientes ausentes há 25+ dias']
+      agenda: ['agenda', '📅 AGENDA DE HOJE
+⏰ 09:00 - Lucas (Corte)
+⏰ 15:00 - Carlos (Corte)'],
+      marcar: ['marcar João 15:00 Corte', '✅ HORÁRIO MARCADO PELO PATRÃO!
+Cliente: João • 15:00 • Corte'],
+      bloquear: ['bloquear 12:00 as 14:00 almoço', '🔒 PERÍODO BLOQUEADO!
+12:00 às 14:00 • Motivo: almoço'],
+      caixa: ['caixa', '📊 FECHO DE CAIXA
+💰 Faturamento: R$ 450,00 • Comissões calculadas'],
+      estoque: ['entrada estoque Pomada 10', '📦 ESTOQUE ATUALIZADO!
++10 un. de Pomada adicionadas'],
+      sumidos: ['sumidos', '🔄 RECUPERAÇÃO DE SUMIDOS
+Mensagens enviadas para clientes ausentes há 25+ dias']
     };
 
     function kbsRenderPatrao(cmd) {
@@ -1939,6 +1957,7 @@
           document.getElementById('txt-dias-info').innerHTML = `Dias de atendimento: <span>${formatarDiasAbertosTexto(configHorarios.dias_abertos)}</span>`;
           document.getElementById('txt-horarios-info').innerHTML = `Aberto das <span>${configHorarios.abre} às ${configHorarios.almoco_inicio} e das ${configHorarios.almoco_fim} às ${configHorarios.fecha}</span>`;
 
+          // Agora sim libera a tela com os dados da unidade correta
           liberarTelaUnidade();
         })
         .catch(() => {
@@ -2195,13 +2214,40 @@
       fd.append('valor_total', document.getElementById('valor_total_enviar').value);
       fd.append('duracao_total', document.getElementById('duracao_total').value);
       fd.append('profissional', document.getElementById('profissional').value);
-      fetch(scriptURL, { method: 'POST', body: fd.toString(), mode: 'no-cors' })
-        .then(() => {
-          alert("✅ Agendamento realizado com sucesso!");
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+      fetch(scriptURL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: fd.toString(),
+        signal: controller.signal
+      })
+        .then(async (res) => {
+          clearTimeout(timeoutId);
+          const textoResposta = await res.text();
+          let dados = null;
+          try {
+            dados = JSON.parse(textoResposta);
+          } catch (e) {}
+
+          if (!res.ok) {
+            throw new Error((dados && (dados.erro || dados.message)) || ("HTTP " + res.status));
+          }
+          if (dados && (dados.sucesso === false || dados.status === 'erro' || dados.erro)) {
+            throw new Error(dados.erro || dados.mensagem || dados.message || "Falha ao confirmar agendamento.");
+          }
+
+          alert((dados && dados.mensagem) ? ("✅ " + dados.mensagem) : "✅ Agendamento realizado com sucesso!");
           location.reload();
         })
-        .catch(() => {
-          alert("⚠️ Erro ao agendar.");
+        .catch((err) => {
+          clearTimeout(timeoutId);
+          if (err && err.name === 'AbortError') {
+            alert("⚠️ O servidor demorou para responder. Verifique no WhatsApp ou na agenda se o agendamento foi salvo antes de tentar novamente.");
+          } else {
+            alert("⚠️ Erro ao agendar: " + ((err && err.message) ? err.message : "tente novamente em instantes."));
+          }
           btnSubmit.disabled = false;
           btnSubmit.innerText = "Confirmar Agendamento";
         });
@@ -2236,7 +2282,7 @@
 
       const s = document.createElement('script');
       s.id = cbName;
-      s.src = scriptURL + "?acao=verificar_cliente&telefone=" + encodeURIComponent(telCom55) + "&callback=" + cbName;
+      s.src = scriptURL + "?acao=verificar_cliente&id_barbearia=" + encodeURIComponent(idBarbearia) + "&telefone=" + encodeURIComponent(telCom55) + "&callback=" + cbName;
       s.onerror = function() {
         delete window[cbName];
         s.remove();
